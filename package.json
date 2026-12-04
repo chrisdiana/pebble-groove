@@ -1,0 +1,39 @@
+{
+  "name": "pebble-groove",
+  "author": "Chris",
+  "version": "0.8.5",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {
+    "pebble-clay": "^1.0.4"
+  },
+  "pebble": {
+    "displayName": "PebbleGroove",
+    "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "resources": {
+      "media": []
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "messageKeys": {
+      "Op": 1,
+      "Session": 2,
+      "Offset": 3,
+      "Length": 4,
+      "Hash": 5,
+      "Data": 6,
+      "Status": 7
+    }
+  }
+}

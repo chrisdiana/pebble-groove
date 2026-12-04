@@ -1,0 +1,12 @@
+build/
+node_modules/
+artifacts/*
+!artifacts/.gitkeep
+.lock-waf*
+.waf*
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+screenshot_emery.png

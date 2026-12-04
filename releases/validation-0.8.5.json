@@ -1,0 +1,17 @@
+{
+  "version": "0.8.5",
+  "saved_format_version": 7,
+  "pbw_bytes": 362120,
+  "pbw_sha256": "8ff913855d25fb1f4a52196d313a70e6b450383dca7fae9ad3a620f9b9c8710a",
+  "change": "When instrument is Chords, chord quality is the second field in step details, after Note. Duplicate Sound and Voice/chord quality fields are hidden for this instrument.",
+  "scope": "Chord quality remains track-wide; other instruments retain their existing chord controls.",
+  "emulator_tests": [
+    "Held UP opens Note then Chord(track)",
+    "Minor changed to Major with Note/Hit unchanged",
+    "Locks opens and Back returns to More locks",
+    "Sound omits Chord; Oscillators opens and returns correctly",
+    "Voice/chord omits Quality; inversion/voicing navigation verified",
+    "Lead note editor retains Note then Hit"
+  ],
+  "watch_install": "Succeeded via authenticated CloudPebble connection; installer exit 0."
+}

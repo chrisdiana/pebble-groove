@@ -1,0 +1,301 @@
+# PebbleGroove
+
+Version **0.8.5** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. No phone audio service is needed.
+
+## Play and navigate
+
+**Hold SELECT** to play or stop from any screen. The app opens stopped.
+
+- UP/DOWN selects a track or field. SELECT opens it or enters value editing.
+- While editing, UP increases and DOWN decreases; hold to repeat. SELECT or BACK finishes editing.
+- BACK returns one level; from the overview it exits and saves.
+- In the step grid, SELECT toggles a hit and **hold UP** opens note, velocity and cutoff-lock details.
+- Scroll past the eight tracks to **Mixer** and **Session / Patterns**. From the first track, UP twice reaches Mixer quickly.
+
+There are four independent, saved 16-step patterns, A1–A4. Session controls tempo (40–240 BPM), swing (0–50%), speaker volume, bar-boundary pattern switching and pattern copying. Hold SELECT to stop and save before copying or explicitly saving.
+
+## Eight tracks
+
+| Track | Default sound |
+|---|---|
+| 1 Lead | Four-operator FM |
+| 2 Bass | Three-oscillator Analog synth |
+| 3 Chords | Up to seven simultaneous chord tones |
+| 4 Kick | Pitch-swept sine drum |
+| 5 Snare | Noise and pitched body |
+| 6 Hat | High-passed noise |
+| 7 Perc | Metallic percussion; Toms remains selectable |
+| 8 Arp | Chord arpeggiator using a selectable synth source |
+
+Each track can use any instrument. Track names describe their intended roles. The chord instrument plays up to seven simultaneous tones. For the Chords instrument, hold UP in Steps and choose **Chord (track)** directly below **Note**. Quality is shared by the track; each step supplies its root note. **Sound → Voice / chord** contains inversions and the voicing editor. Other instruments retain their Sound chord controls.
+
+There are **30 chord types**: minor, major, sus2, sus4, diminished, augmented, power, major/minor sixths, dominant/major/minor/minor-major sevenths, half-diminished and diminished sevenths, dominant/major/minor ninths, add9/minor add9, dominant/minor/major elevenths and thirteenths, 7sus4, quartal, cluster and Custom. Custom supports 1–7 intervals, each −24…+36 semitones. Inversions 0–6 raise the lowest tone by an octave per inversion; spreads are Close, Open (alternate tones raised), Drop 2 and Wide. The custom interval editor is always available; select **Custom** quality to hear its intervals.
+
+**Chord enabled** also applies the selected shape to Synth, Analog and FM engines, with one synth voice per tone. The Chords instrument always uses its internal chord generator. Voice mode offers Mono, Legato and Poly; Polyphony sets the per-track overlapping-note limit (1–7). A chord reserves at least its number of tones. There are eight dedicated voices plus **12 shared extra voices**, so the whole app is bounded at 20 simultaneous synth voices. Extra notes steal older voices under load; eight seven-note Analog/FM chords cannot all sustain their full voicings at once. The dedicated Chords engine generates up to seven tones inside one voice and is the more economical choice for several chord tracks.
+
+Sound editing retains waveform (sine/triangle/saw/square), tuning, attack, decay, filter cutoff/resonance and FM amount/ratio. Sound changes apply at the next triggered hit. Waveform affects Synth and Chords; when Analog is selected it aliases oscillator 1 waveform. FM amount controls routing depth on FM2/FM4; in FM4, Sound → Op2 ratio aliases operator 2 ratio. Level is in the Mixer.
+
+Each step has a note (C0–C7), velocity (0–127; zero means rest), cutoff lock (Off or 1–100), gate length and tie, plus six additional parameter locks. Toggling a step on sets velocity to 100. The initial installation includes four eight-track demo patterns.
+
+## Oscillators, FM operators and LFOs
+
+Select **Sound → Instrument → Analog** or **FM 4** for the new engines. Existing **Synth** (one oscillator) and **FM 2** (two operators) remain available for old patches. Sound also provides dedicated Oscillators, FM operators and LFOs submenus.
+
+### Analog
+
+**Sound → Oscillators** has three independent oscillators, each with:
+
+- Sine, triangle, saw or pulse (Square) waveform.
+- Octave −2…+2 and detune −50…+50 cents.
+- Level 0–100%; zero disables that oscillator.
+- Pulse width 5–95%, used by the pulse waveform.
+
+The three oscillators feed the existing amp envelope and resonant filter. Mixing uses a fixed division by three, so changing one oscillator's level changes its contribution rather than renormalizing the others. Saw/pulse use PolyBLEP corrections to reduce aliasing. Effective pulse width is bounded at high pitches, and frequencies are bounded below Nyquist; triangle and strong PWM can still alias at this sample rate.
+
+### Four-operator FM
+
+**Sound → FM operators** provides Algorithm, Feedback and four operator editors. Each operator has a ratio (0.5:1 or 1:1–8:1), level, and independent decay. Decay's **Amp env** setting follows the main envelope without an extra decay; other values add an operator-specific decay, allowing timbre to change during a note.
+
+| Algorithm | Routing |
+|---|---|
+| Stack | 4 → 3 → 2 → 1 |
+| Pairs | 2 → 1 plus 4 → 3 |
+| Branch | 2, 3 and 4 → 1 |
+| Mixed | 4 → 3 → 1 plus carrier 2 |
+| Additive | Four carriers |
+
+Feedback uses operator 4's previous sample. Sound → FM amount is the global modulation depth; feedback remains an independent control. Carrier mixing is normalized by the algorithm's carrier count. Synthesis and operator changes apply on the next hit. Strong FM can generate aliased sidebands despite the operator frequency bounds.
+
+### Two LFOs per track
+
+**Sound → LFOs** opens LFO 1 and LFO 2. They have independent settings:
+
+- **Rate:** 0.1–10 Hz free-running, or a musical cycle length when synced.
+- **Waveform:** sine, triangle, ramp, square or sample-and-hold.
+- **Depth:** 0–100%; zero is exact bypass.
+- **Destination:** pitch, cutoff, level, pulse width, FM amount, resonance or Off.
+- **Sync:** Free, 1/16, 1/8, 1/4, 1/2, one bar, two bars or four bars. When synced, Rate edits this same cycle length.
+- **Retrigger:** restart that LFO on each note, independently of tempo sync.
+
+Free-running LFO phases continue through rests and notes. Tempo changes alter synced speed without resetting phase. LFO settings apply live; the 1 kHz modulation clock follows sample counts and interpolates between control ticks.
+
+At full depth, one LFO provides up to ±2 semitones of pitch, ±50 cutoff/resonance points, ±40 pulse-width percentage points, or ±100 FM-amount points. Level modulation attenuates from unity down to silence. Routes add before their bounds are applied. Cutoff modulation is applied after the patch/step cutoff lock; saved patch/step values remain unchanged. Pulse modulation affects Analog pulse oscillators; FM modulation affects FM2/FM4. Both LFOs start bypassed in migrated saves.
+
+## Envelopes, glide and step locks
+
+**Sound → Amp envelope** selects the original One shot mode or ADSR. Attack and Decay alias the existing sound controls; Sustain is 0–100%, Release is 0–2 seconds. A gate releases from the envelope's current level. Migrated songs keep One shot until you opt into ADSR.
+
+**Sound → Filter envelope** adds signed amount (−100…+100%) with its own attack, decay, sustain and release. It combines with the step cutoff and LFO modulation. **Voice / chord → Glide** offers 0–2 seconds of pitch glide in cents; Always glides between notes, while Legato mode glides only when a note continues an active legato voice. Legato voice mode continues envelopes across adjacent occupied steps; a rest releases them.
+
+Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An occupied tied step continues the preceding voice without retriggering; a rest breaks the tie. Ties retain the original pitch and patch. Gate and ties shape ADSR voices; legacy One shot amplitude remains its original finite attack/decay.
+
+**Step details → More locks** has separate enable and value rows for resonance, channel level, pitch shift (−24…+24 semitones), FM amount, pulse width and delay wet amount. Explicit enable flags allow zero-valued locks. Cutoff remains the quick lock in step details. Channel level/delay locks apply to the track for that step, including tails, and reset to patch settings at the next unlocked step. Pitch, resonance, FM and pulse settings are captured on triggered voices.
+
+## Arrangement, presets, Undo and backup
+
+**Session → Arrangement** selects Pattern or Song mode, looping and 1–16 chain slots. Each slot selects A1–A4 and 1–16 repetitions. Song mode follows the chain at bar boundaries; with Loop off it releases voices after the final bar and allows a two-second effects tail before stopping. Manual pattern queues still apply at bar boundaries.
+
+**Sound → Presets** offers 21 factory patches and four user slots. SELECT loads a factory/occupied user slot, or saves into an empty user slot. **Hold UP** over a user slot to overwrite it with the current sound. A preset includes engine, envelopes, voice/chord settings, oscillators/operators/LFOs, effects, EQ and level; it preserves sequencer steps and mute choices.
+
+**Session → Undo** restores one previous edit or operation. Entering a value editor checkpoints once; grid toggles, mute, copying, preset operations and restoring a backup also checkpoint. Stop playback before Undo. The checkpoint lives in persistent storage, keeping audio RAM available. Undo is one level, without redo.
+
+**Session → Backup → Send to phone** sends a checksummed song to the phone. Open PebbleGroove's settings in the Pebble phone app afterward and copy the complete JSON from **Latest backup** into a file. To restore, paste that JSON into **Paste backup to restore**, enable **Restore pasted backup on Save**, and Save. The offline settings page is bundled with the app. No account, server or network audio is needed.
+
+Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Chunk transfers acknowledge offsets and retry; the watch validates the complete backup and commits a save before replacing the current song. Invalid or incomplete imports leave the song unchanged. Restore stops playback; wait for transfer completion before editing. The current JSON backup format is v7 (8,260 bytes); v5/v6 JSON backups are also accepted. Old on-watch v1–v6 saves migrate automatically, but raw persistence files are not JSON imports.
+
+## Wavetable and Pluck engines (v0.6)
+
+Select **Sound → Instrument → Wavetable / Pluck**, then **Sound → Engine settings**. Settings apply on the next triggered note. Six new factory patches are appended in **Sound → Presets**: Glass scan, Vocal sweep, Digital pad, Soft pluck, Bright string and Metal pluck. The four user slots follow all twenty-one factory patches and retain their saved identities.
+
+### Wavetable
+
+- **Bank:** Shapes, Hollow, Vocal or Metal. Each contains five harmonic frames.
+- **Position:** 0–100%, smoothly interpolating between frames.
+- **Scan depth:** 0–100%, moving around the base position within a note.
+- **Scan rate:** Stopped or 0.1–10 Hz. Each new voice starts its own scan phase.
+- **Brightness:** 0–100%; zero is sine, higher values blend in the morphed frame.
+
+The built-in tables have two harmonic levels, with crossfades to reduced-harmonic frames and then sine at high pitches to reduce aliasing. Phase lookup and frame morphing interpolate. Output remains bounded below Nyquist. **LFO → Pulse** modulates wavetable position; the two normal LFOs remain independent of the engine's scan. Pitch, cutoff, resonance and level modulation also apply.
+
+### Pluck
+
+A Karplus–Strong feedback string excited once per note, with a fractional internal clock and 2–64 samples per voice. This is a decaying physical string model, with no continuously injected noise.
+
+- **Damping:** 0–100%; higher values darken the output without changing the tuned feedback filter.
+- **String decay:** 0–100%; controls loss in the resonator. Higher values sustain longer. This is separate from the amp envelope's Decay.
+- **Brightness:** 0–100%; controls the excitation's high-frequency content.
+- **Pick position:** 5–95%, shaping the initial harmonic balance.
+- **Noise mix:** 0–100%; blends a pitched sine excitation with noise.
+
+Treble strings naturally decay faster than bass strings. The common amp envelope and gate can shorten a string's natural tail; use ADSR release to let it ring. Pitch LFO, glide, ties and legato are supported. Large legato pitch changes resample the string state rather than adding another excitation. The Pulse-width step lock also sets pick position for the next Pluck note. The existing chord choices and shared polyphonic pool apply to both new engines.
+
+Both engines use the existing track FX, EQ, mixer and master processing. Synth parameters share storage across engines: switching instruments preserves their bytes; use a factory or user preset for a complete starting patch. The new engines retain all existing song and user-preset settings through the v6 codec migration. New instrument IDs require v0.6 or newer to play; v0.5 cannot load patches containing them.
+
+`artifacts/new-engines-demo.wav` (generated locally) is a 16-second native render featuring both engines. `artifacts/new-engines-audio.wav` (generated locally) records actual emulator playback while editing them. [artifacts/new-engines-preview.png](docs/previews/new-engines-preview.png) shows the two editors and preset pages. Repeat UI capture with `tests/new_engines_walkthrough.py` using the Pebble tool's Python environment. New native tests cover isolated pluck tuning (within two cents at the tested C0–C7 notes), decay controls, high-to-low note history, legacy v5 field preservation, wavetable morphing, polyphonic/gliding/LFO block invariance and save/preset round trips. The offline phone backup test restored both engines and their user preset byte-for-byte in the emulator.
+
+## Perc and Arp tracks (v0.8)
+
+The lineup is **Lead, Bass, Chords, Kick, Snare, Hat, Perc, Arp**. Track7 is now the broader Perc role; Toms remains an available instrument. Fresh songs use metallic percussion there. Existing tom patches keep their sound, notes, mixer and effects.
+
+Track8 is now **Arp**. During upgrade from an older saved format, its sequence, tuning, envelopes, mixer, EQ and effects are retained while its instrument becomes Arp. Synth, Analog, FM2, FM4, Wavetable and Pluck become their matching arp source; percussion or the internal chord engine maps to Synth. Older saved user presets are retained unchanged. Current-format saves/imports retain any explicit instrument choice you make afterward. Any track can select the Arp instrument.
+
+Open **Arp → Sound → Engine settings** for:
+
+- **Source:** Synth, Analog, FM2, FM4, Wave or Pluck.
+- **Rate:** quarter, eighth, sixteenth, thirty-second, eighth triplet or sixteenth triplet (`T`).
+- **Direction:** Up, Down, Up/down (without repeated endpoints) or Random.
+- **Octaves:**1–3. Extended/custom voicings are sorted and duplicate pitches removed; notes outside the supported range are omitted.
+- **Gate:**1–100% for each generated note, followed by its amp release.
+- **Latch:** hold the root chord across empty sequencer steps until a new root, Stop, or a transition out of Arp.
+
+Each occupied step supplies a chord root, velocity and per-note locks. Choose the chord in **Sound → Chord**, and inversion/spread/custom intervals under **Voice/chord**. As with the dedicated Chords engine, Arp uses the selected chord even if the simultaneous-chord toggle is Off. It plays one tone at a time through the source, using the existing amp/filter envelopes, glide, LFOs and per-track FX.
+
+New roots replace the held root but retain the arp's clock and position. Ties retain the old root and continue the sequence. With Latch off, rests stop the arp; a shortened sequencer Step Gate can end the phrase early unless the next step ties it. With Latch on, use Arp Gate for articulation; the root remains held across rests. Level/delay locks follow the held root while latched. Muting suppresses sound without shifting arp phase. Stop/restart clears the latch.
+
+Straight and triplet timing follow the sequencer's swung sixteenth spans at96 musical ticks per quarter. Rate changes take effect by restarting scheduling at the next sixteenth boundary. Most other settings affect the next generated note. With Legato and Gate100%, a held envelope can continue; a closed gate or changed source starts a fresh articulation. Arp notes share the same20-voice pool as other synths.
+
+Three factory presets are appended without changing old preset identities: **Up arp**, **FM arp**, and **Plucked arp**. User slots follow the21 factory patches. Oscillator/FM menus retain source sound settings; for detailed Wave/Pluck settings, prepare that sound first, then choose Arp and the matching source.
+
+[Arp preview](docs/previews/arp-preview.png) shows the roles and editor. `artifacts/arp-audio.wav` (generated locally) records FM4/Pluck arp playback; the `artifacts/demo.wav` (generated locally) now includes the new Perc/Arp lineup. Native tests cover all rates with swing, triplets across step/bar boundaries, direction/octave/custom voicings, root changes, ties, both gates, latch, mute phase, independent Random, source/legato changes, all six backends, pattern/song transitions, presets, save and migration. The emulator also verified v6 backup role migration and v7 arp/user-preset backup round trips byte-for-byte.
+
+## Mixer
+
+**Mixer → select a channel** opens Level, Mute, Solo, Effects and EQ. The overview and mixer both show mute/solo flags. The mixer displays live peak meters under each level bar during playback, including a Master output meter. From Lead, UP wraps directly to Master.
+
+- Level changes immediately, including effect tails.
+- Mute silences the whole channel, including its effects.
+- Solo selects one channel and temporarily overrides mute choices. Turning solo off restores those choices. Solo resets when the app closes.
+- Each Track menu also has shortcuts to its Mixer controls and Effects.
+
+## Master level, compression and EQ
+
+Select **Mixer → Master** (UP from Lead) for:
+
+- **Level:** a digital master fader from 0–100%, applied after master processing. Zero silences the whole mix, including effect tails.
+- **EQ:** Low, Mid and High band gains, each −12 to +12 dB in 1 dB steps.
+- **Compressor:** Amount, Threshold and Makeup, using the same 4:1 dynamics behavior as the track compressors. It processes the full summed bus before final PCM clipping.
+
+Master settings apply to the whole song and remain the same when patterns change. They are separate from **Session → Speaker vol.**, which controls the physical speaker volume. Master defaults are 100% level, flat EQ and bypassed compression, preserving the previous mix.
+
+Each track also has **Mixer → channel → EQ**, independently saved in each pattern. Track EQ processes its sound and effect tails before the channel fader. EQ uses gentle complementary low/mid/high bands, with fixed crossovers at **250 Hz** and **2.5 kHz**; adjacent bands overlap. Gain controls use actual dB multipliers. Flat settings reproduce the incoming samples exactly. This is a tone EQ, rather than a frequency/Q-adjustable parametric EQ.
+
+## Per-track effects
+
+Every channel has its own Drive, chorus, delay, reverb and compressor. Amount zero bypasses that effect. Changes are audible while playing. Effects are saved independently for every track in every pattern.
+
+| Effect | Controls | Behavior |
+|---|---|---|
+| Drive | Type, Drive, Tone, Mix | Soft clip, Hard clip, Fuzz or Wavefold; Off bypasses |
+| Chorus | Amount, rate, depth | Modulated delay mixed with the dry voice; rate 0.10–1.10 Hz |
+| Delay | Amount, time, feedback | 10–500 ms echoes; feedback capped at 90% |
+| Reverb | Amount, room | Four damped combs and an all-pass diffuser; Room controls decay |
+| Compressor | Amount, threshold, makeup | Envelope-controlled 4:1 compression with fixed attack/release; threshold is percent of full scale; makeup is 1–4× |
+
+Signal flow: synth → Drive → chorus → delay/reverb sends → track compressor → track EQ → channel level → sum → master EQ → master compressor → master level → final PCM clipping. The master processor retains headroom above 16-bit until the final output; the compressor is not a brickwall limiter. Audio output is **16 kHz, 16-bit mono**. Chorus runs at 16 kHz; delay uses an 8-bit µ-law buffer and reverb uses a 16-bit buffer, both at 4 kHz with averaged input and smoothed reconstruction, giving them a darker sound while keeping eight independent chains inside watch RAM. Delay time is free-running in milliseconds.
+
+The watch's system mute and Quiet Time settings still apply; muted playback is labeled MUTE. Continuous synthesis and effects use more battery than normal watch use.
+
+## Drive types (v0.7)
+
+Open **Track → Effects → Drive**, or **Mixer → channel → Effects → Drive**. Drive is independent for every track in every pattern and is processed before chorus/delay/reverb.
+
+- **Type:** Off, Soft clip, Hard clip, Fuzz or Wavefold. Soft clip is smooth saturation; Hard clip limits peaks sharply; Fuzz uses asymmetric clipping with DC removal; Wavefold repeatedly folds peaks back into the waveform.
+- **Drive:** 0–100%, scaling input gain from 1× to 16×.
+- **Tone:** 0–100%, dark to bright, on the wet path.
+- **Mix:** 0–100%, dry/wet balance.
+
+Off, Drive0 and Mix0 are exact bypasses. New/migrated songs and factory presets start Off, with Drive35, Tone70 and Mix100 ready for choosing a type. User presets, pattern copy, saves, Undo and phone backups include all four Drive fields. Type changes restart only the wet effect state, with a short activation fade.
+
+The waveshaper uses 2× processing and a seven-tap lowpass decimator to reduce aliasing, followed by a DC blocker. Active dry/wet paths are aligned to its 1.5-sample delay (about0.094 ms). Strong distortion and folding can still alias at the16 kHz output rate. The native coherent3.5 kHz clipping test reduced the aliased third/fundamental ratio from0.3247 to0.0968; this measures one test tone, not every signal.
+
+[Drive preview](docs/previews/drive-preview.png) shows all four types. `artifacts/drive-demo.wav` (generated locally) is a16-second native render; `artifacts/drive-types-audio.wav` (generated locally) captures switching between types during playback. After starting a fresh private emulator and making an initial PBW install, run `tests/drive_walkthrough.py` in the Pebble tool Python environment to repeat UI capture. Drive native tests cover exact bypass, int32 extremes, distinct modes, symmetry, DC removal, silence, activation, channel isolation, block invariance, factory defaults and preset/save round trips. Interrupted-write tests cover the v5→v6 migration, and emulator tests verify both v5/v6 phone restore plus Undo byte-for-byte.
+
+## Upgrade from Wrist Groove
+
+PebbleGroove keeps the same app UUID, so installing this PBW updates the existing app. All four saved patterns, notes, velocities, cutoff locks, patches, levels, mute choices, tempo, swing and volume are migrated:
+
+- Old Kick → track 4; Snare → track 5; Hat → track 6; old synth track → Bass, track 2.
+- New Lead, Chords, Perc and Arp tracks start empty, ready to sequence, so an existing song gains no unexpected notes.
+- Migrated effects start bypassed to preserve the old arrangement.
+- Old saves are removed only after the new snapshot commits successfully.
+
+Version 0.2–0.7 saves migrate automatically, retaining all existing parameters and the legacy envelope mode. v0.8 uses a lossless **8,260-byte** v7 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
+
+## Build and install
+
+Developed with Pebble SDK **4.44**, Pebble Tool **5.3.0** and recent PebbleOS with the Speaker API.
+
+```sh
+cd pebble-groove
+npm ci
+pebble build
+pebble install --cloudpebble build/pebble-groove.pbw
+```
+
+The v0.8.5 bundle is about **354 KiB**, including the phone settings page. The watch build uses **127,196 bytes** of RAM, leaving **3,876 bytes** for its heap before runtime allocations; resources are 4,092 bytes. The phone page accounts for most of the bundle size. Load, Undo and import borrow memory from the stopped audio engine, so they do not allocate a second Song on the heap.
+
+The latest committed installable bundle is [releases/pebble-groove-0.8.5.pbw](releases/pebble-groove-0.8.5.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+
+## Tests and previews
+
+Previews are included under `docs/previews/`. Scripts generate local recordings and logs under ignored `artifacts/`; those outputs are not part of the repository.
+
+```sh
+sh tests/run.sh
+```
+
+Native tests run the actual DSP and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
+
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.8.5.json) identifies the tested bundle and source.
+
+For an isolated emulator that does not disturb another project:
+
+```sh
+python3 tests/start_emulator.py --fresh
+python3 tests/synthesis_walkthrough.py
+```
+
+The synthesis walkthrough edits independent oscillators, operator routing/levels/decay and four LFOs across two tracks during playback, then compares the rendered settings after restart. Requires Pillow. Master/EQ and earlier eight-track walkthroughs remain in `tests/`. For real old-PBW upgrades, start a **fresh** private emulator and run `python3 tests/emulator_walkthrough.py --migration-v2` (v0.2) or `--migration` (v0.1).
+
+`--fresh` replaces only this project's private test flash image; stop that private emulator first. Its PID and monitor port are in `build/emulator.json`; send `quit` to that monitor to close it and finalize the WAV. Native, migration and UI testing do not modify the physical watch's song.
+
+The workflow/editor capture scripts use the Pebble tool Python environment (which supplies `websocket-client`); run `tests/workflow_walkthrough.py` there after starting the private emulator and making an initial install. `tests/phone_config.py` opens/closes its phone settings, and `tests/phone_backup_browser.js` accepts `PLAYWRIGHT_PATH` and `CHROMIUM_PATH` for an external browser test installation.
+
+Additional workflow tests cover all chord shapes/inversions/spreads, ADSR gates/ties/legato/glide, bounded polyphony, zero-valued parameter locks, song chains, presets, Undo and the backup protocol with retries and malformed input. Phone settings are exercised in a browser and transfer checks run against the emulator.
+
+Code is split between `src/c/groove.c` (DSP/sequencer), `src/c/synthesis.c` (oscillators/operators/modulation), `src/c/storage.c` (codec, snapshots and migration), `src/c/workflow.c` (chords/envelopes/presets), `src/c/backup.c` and `src/pkjs/` (phone backup), and `src/c/main.c` (watch UI and nonblocking PCM transport). Playback preloads audio before the first UI draw; the private eight-engine probe checks the resulting recording for internal silence gaps. To repeat that load test, run `tests/engine_stress_walkthrough.py` followed by `tests/playback_probe.py` on the private emulator. These change only the emulator song. The app targets Time 2 only. Real-watch battery life and worst-case CPU margin remain to be measured.
+
+
+
+
+The final v0.8 emulator stress song uses eight32nd-note arps at240 BPM, all six sound sources, three-octave extended chords, shared20-voice polyphony, glide, maximum Soft Drive and other FX. It recorded no internal zero runs of5 ms or more (longest0.023 ms), with maximum steady refill time34 ms. An exact arithmetic optimization reduced envelope/glide CPU work;64,000 stress samples matched the previous math bit-for-bit. This is emulator evidence; real-watch CPU headroom and battery life remain unmeasured.
+
+### Playback performance update (0.8.1)
+
+Solo and mute now suspend inaudible track Drive/FX/EQ processing. Voice envelopes and LFO clocks continue; rejoining a channel clears its suspended effect history to avoid replaying stale delay/reverb tails. Song format and saved settings remain version 7.
+
+A five-run native benchmark of 20 seconds of the default song reduced solo rendering from 62.87 ms to 34.30 ms (45%); default full-mix and solo PCM hashes remained identical. These host timings do not establish the real watch's audio deadline. `artifacts/dropout-comparison.txt` records the results; the original silent-track processing regression is in `artifacts/dropout-red.txt`.
+
+To benchmark a build, compile the DSP sources plus `tests/bench_playback.c` into a shared library with optimization, then run `python3 tests/bench_playback.py path/to/library.dylib`. The benchmark reports median render time and PCM SHA-256 for full mix and solo.
+
+### Full-mix refill update (0.8.2)
+
+Audio production now yields after each 256-sample block instead of rendering up to five blocks in one callback. The first playback redraw waits until speaker backpressure confirms a full queue; subsequent playback redraws run at five updates per second. Successful writes request a 1 ms refill, while a full queue retries after 5 ms. This preserves the 16 kHz stream and all eight tracks/effects.
+
+Compressor percentage scaling uses exact quotient/remainder arithmetic instead of software 64-bit division, with a bounded 32-bit gain calculation and wide fallback for high master levels. A 100,000-input differential test verifies both output and detector/gain state against the original arithmetic. Default full-mix and solo PCM hashes match the previous build. The ARM compressor has one remaining wide divide site (high-headroom fallback), down from three. Native host full-mix timing improved from 90.38 ms to 86.40 ms per 20 audio seconds; host timing does not measure watch headroom.
+
+Stop logs include maximum render-block time, callback scheduling gap and drawing time. Fractional-clock differences handle second rollover; measurements assume each individual operation/gap is shorter than one second. The first smaller-callback experiment exposed a 32 ms startup gap at 208 ms in QEMU; deferring the initial draw until the queue is full eliminated it in the default-song rerun. Real-watch stuttering remains unconfirmed until physical playback is checked.
+
+### Voice and modulation update (0.8.4)
+
+Shared polyphonic voices are indexed once per sample into per-track masks instead of scanning all 12 slots eight times. Rendering retains the same track/voice order, including noise RNG order. Modulation interpolates only routes whose values are moving, and recalculates pitch scaling only while pitch modulation moves. LFO clocks continue at the existing control rate, including Off LFOs, so enabling an LFO preserves its phase.
+
+Five-run host medians: default full mix 84.85→75.43 ms per 20 audio seconds (11% less), solo 34.88→22.39 ms (36% less). Eight-arp stress full mix 259.70→251.95 ms (3% less). Default, solo and stress PCM hashes are unchanged. A further 320,000-sample differential run covers all LFO shapes/routes/sync settings plus depth/Off changes during playback and matches exactly. All native ASan/UBSan tests pass. These measurements do not establish physical-watch headroom or prove the remaining stutter is resolved.
+
+Additional 0.8.4 changes: analog pulse-width work runs only for audible square oscillators; the unmodulated width uses exact 32-bit quotient/remainder scaling. Saw, triangle, sine and zero-level oscillators skip that work, and zero pulse modulation skips its wide division. Combined-change host medians were 85.91→76.74 ms for default full mix and 35.13→22.69 ms for solo, with identical PCM. The full eight-arp stress comparison also remained bit-exact (264.40→260.00 ms).
+
+An intermittent startup failure was reproduced as 31.93 ms of internal silence immediately after the first 16 ms. Play now renders a complete 32 ms block before opening the speaker, writes that prepared block immediately, then resumes 16 ms cooperative refills. The first final-build capture passed with a longest internal zero run of 0.045 ms, max render 5 ms, callback gap 12 ms and draw 6 ms in QEMU. Runtime heap was 2736 bytes.
+
+### Chord note editor (0.8.5)
+
+For the Chords instrument, holding UP in Steps opens Note followed by Chord (track), Hit and Velocity. The same track-wide chord quality setting has moved out of Sound and Voice/chord for this instrument. Other instruments retain their existing chord menus. Root notes remain per step; quality remains shared by the track. Conditional row mapping preserves submenu selection and Back navigation. Verified Minor→Major editing, Locks/oscillator/voicing return paths and unchanged Lead note editing in private Emery QEMU.
