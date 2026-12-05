@@ -2,7 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 #define CHUNK 240
-#define MAGIC 0x50475237u
+#define MAGIC 0x50475238u
+#define V7_MAGIC 0x50475237u
 #define V6_MAGIC 0x50475236u
 #define V5_MAGIC 0x50475235u
 #define V4_MAGIC 0x50475234u
@@ -58,20 +59,21 @@ bool song_pack(const Song *s,uint8_t out[SONG_PACKED_SIZE]) {
     for(int o=0;o<3;++o){const AnalogOsc *a=&tr->synth.oscillators[o];put(out,&bit,a->wave,3);put(out,&bit,a->octave+2,3);put(out,&bit,a->detune+50,7);put(out,&bit,a->level,7);put(out,&bit,a->pulse,7);}
     for(int o=0;o<4;++o){const FmOperator *a=&tr->synth.operators[o];put(out,&bit,a->ratio,4);put(out,&bit,a->level,7);put(out,&bit,a->decay,7);}
     put(out,&bit,tr->synth.algorithm,3);put(out,&bit,tr->synth.feedback,7);
-    for(int l=0;l<2;++l){const Lfo *a=&tr->synth.lfos[l];put(out,&bit,a->shape,3);put(out,&bit,a->rate,7);put(out,&bit,a->depth,7);put(out,&bit,a->target,3);put(out,&bit,a->sync,3);put(out,&bit,a->retrigger,1);}
+    for(int l=0;l<2;++l){const Lfo *a=&tr->synth.lfos[l];put(out,&bit,a->shape,3);put(out,&bit,a->rate,7);put(out,&bit,a->depth,7);put(out,&bit,a->target,4);put(out,&bit,a->sync,3);put(out,&bit,a->retrigger,1);}
     const uint8_t *wf=(const uint8_t *)&tr->workflow;for(size_t i=0;i<sizeof(Workflow);++i)put(out,&bit,wf[i],8);
     const uint8_t *drive=(const uint8_t *)&tr->drive;for(size_t i=0;i<sizeof(Drive);++i)put(out,&bit,drive[i],8);
     const uint8_t *arp=(const uint8_t *)&tr->arp;for(size_t i=0;i<sizeof(Arpeggiator);++i)put(out,&bit,arp[i],8);
+    put(out,&bit,tr->timbre.sub,8);put(out,&bit,tr->timbre.noise,8);put(out,&bit,tr->timbre.filter,8);
   }
-  _Static_assert(sizeof(PatchData)==99,"Preset ABI");
+  _Static_assert(sizeof(PatchData)==102,"Preset ABI");
   for(int i=0;i<USER_PRESETS;++i){const uint8_t *v=(const uint8_t *)&s->presets[i];for(size_t j=0;j<sizeof(PatchData);++j)put(out,&bit,v[j],8);}
   return bit==SONG_PACKED_SIZE*8;
 }
 bool song_unpack(Song *s,const uint8_t *in,size_t size) {
-  if(size!=SONG_PACKED_SIZE && size!=SONG_V2_SIZE && size!=SONG_V3_SIZE && size!=SONG_V4_SIZE && size!=SONG_V5_SIZE && size!=SONG_V6_SIZE)return false;
+  if(size!=SONG_PACKED_SIZE && size!=SONG_V2_SIZE && size!=SONG_V3_SIZE && size!=SONG_V4_SIZE && size!=SONG_V5_SIZE && size!=SONG_V6_SIZE && size!=SONG_V7_SIZE)return false;
   memset(s,0,sizeof(*s));size_t bit=0;
   uint32_t version=get(in,&bit,8);
-  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
+  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=7 || size!=SONG_V7_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
   s->version=GROOVE_VERSION;s->bpm=get(in,&bit,8)+40;
   s->swing=get(in,&bit,6);s->volume=get(in,&bit,7);s->current=get(in,&bit,2);
   s->master.level=100;s->master.compressor.threshold=25;
@@ -99,13 +101,14 @@ bool song_unpack(Song *s,const uint8_t *in,size_t size) {
       for(int o=0;o<3;++o){AnalogOsc *a=&tr->synth.oscillators[o];a->wave=get(in,&bit,3);a->octave=(int)get(in,&bit,3)-2;a->detune=(int)get(in,&bit,7)-50;a->level=get(in,&bit,7);a->pulse=get(in,&bit,7);}
       for(int o=0;o<4;++o){FmOperator *a=&tr->synth.operators[o];a->ratio=get(in,&bit,4);a->level=get(in,&bit,7);a->decay=get(in,&bit,7);}
       tr->synth.algorithm=get(in,&bit,3);tr->synth.feedback=get(in,&bit,7);
-      for(int l=0;l<2;++l){Lfo *a=&tr->synth.lfos[l];a->shape=get(in,&bit,3);a->rate=get(in,&bit,7);a->depth=get(in,&bit,7);a->target=get(in,&bit,3);a->sync=get(in,&bit,3);a->retrigger=get(in,&bit,1);}
+      for(int l=0;l<2;++l){Lfo *a=&tr->synth.lfos[l];a->shape=get(in,&bit,3);a->rate=get(in,&bit,7);a->depth=get(in,&bit,7);a->target=get(in,&bit,version>=8?4:3);a->sync=get(in,&bit,3);a->retrigger=get(in,&bit,1);}
     }
     if(version>=5){uint8_t *wf=(uint8_t *)&tr->workflow;for(size_t i=0;i<sizeof(Workflow);++i)wf[i]=get(in,&bit,8);}
     if(version>=6){uint8_t *drive=(uint8_t *)&tr->drive;for(size_t i=0;i<sizeof(Drive);++i)drive[i]=get(in,&bit,8);}
     if(version>=7){uint8_t *arp=(uint8_t *)&tr->arp;for(size_t i=0;i<sizeof(Arpeggiator);++i)arp[i]=get(in,&bit,8);}
+    if(version>=8){tr->timbre.sub=get(in,&bit,8);tr->timbre.noise=get(in,&bit,8);tr->timbre.filter=get(in,&bit,8);}
   }
-  if(version>=5)for(int i=0;i<USER_PRESETS;++i){uint8_t *v=(uint8_t *)&s->presets[i];drive_default(&s->presets[i].drive);arp_default(&s->presets[i].arp);for(size_t j=0;j<(version>=7?sizeof(PatchData):version>=6?93:89);++j)v[j]=get(in,&bit,8);}
+  if(version>=5)for(int i=0;i<USER_PRESETS;++i){uint8_t *v=(uint8_t *)&s->presets[i];drive_default(&s->presets[i].drive);arp_default(&s->presets[i].arp);for(size_t j=0;j<(version>=8?sizeof(PatchData):version>=7?99:version>=6?93:89);++j)v[j]=get(in,&bit,8);}
   return song_valid(s);
 }
 /* Exact legacy layout: 7-byte global header, 16 x 59-byte tracks, 1 padding byte. */
@@ -146,11 +149,11 @@ bool storage_load(SaveState *state,Song *s,const StorageIO *io) {
   *state=(SaveState){.bank=-1};song_default(s);Song *candidate=storage_candidate_acquire();if(!candidate)return false;
   Header h;bool found=false;
   for(int pass=0;pass<3;++pass)for(int bank=0;bank<2;++bank){bool read=false;uint32_t base=pass==0?400+bank*64:pass==1?200+bank*20:100+bank*20;
-    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
+    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_V7_SIZE,V7_MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
     else if(pass==1)read=read_blob(io,base,&h,scratch,SONG_V4_SIZE,V4_MAGIC)||read_blob(io,base,&h,scratch,SONG_V3_SIZE,V3_MAGIC)||read_blob(io,base,&h,scratch,SONG_V2_SIZE,V2_MAGIC);
     else read=read_blob(io,base,&h,scratch,sizeof(SongV1),LEGACY_MAGIC);
     if(read && (pass==2?song_import_v1(candidate,scratch,h.bytes):song_unpack(candidate,scratch,h.bytes)) && (!found || (int32_t)(h.generation-state->generation)>0)){
-      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;found=true;
+      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;state->upgrade_roles=pass!=0 || (h.magic!=MAGIC && h.magic!=V7_MAGIC);found=true;
     }
   }
   storage_candidate_release(candidate);return found;

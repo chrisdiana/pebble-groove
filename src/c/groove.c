@@ -71,6 +71,7 @@ static bool track_patch_valid(const Track *tr){
         v->resonance > 100 || v->fm > 100 || v->ratio < 1 || v->ratio > 8 ||
         v->level > 100 || v->tune < -24 || v->tune > 24 || v->chord >= CHORD_COUNT) return false;
     if(tr->drive.type>=DRIVE_TYPE_COUNT || tr->drive.amount>100 || tr->drive.tone>100 || tr->drive.mix>100)return false;
+    if(tr->timbre.sub>100 || tr->timbre.noise>100 || tr->timbre.filter>=FILTER_COUNT)return false;
     if(!eq_valid(&tr->eq) || !synthesis_valid(&tr->synth) || !workflow_valid(&tr->workflow) || !arp_valid(&tr->arp))return false;
     const uint8_t *fx=(const uint8_t *)&tr->fx;
     for(size_t i=0;i<sizeof(tr->fx);++i) if(fx[i]>100) return false;
@@ -141,7 +142,7 @@ static void trigger_notes(Engine *e,int t,const Track *tr,const Step *st,int not
     for(int k=0;k<(internal?1:tones);++k){Voice *v=k==0 && tr->workflow.voice_mode!=VOICE_POLY?&e->voices[t]:allocate_voice(e,t,cap);
       bool legato=tr->workflow.voice_mode==VOICE_LEGATO && v->velocity && k==0 && (!arpeggiated || (v->patch.instrument==arp_source_instrument(tr->arp.source) && v->amp_env.stage!=ENV_RELEASE && v->amp_env.stage!=ENV_IDLE));
       Voice previous;if(legato)previous=*v;
-      memset(v,0,sizeof(*v));v->patch=tr->patch;if(arpeggiated)v->patch.instrument=arp_source_instrument(tr->arp.source);v->arp_note=arpeggiated;v->workflow=tr->workflow;v->velocity=st->velocity;v->serial=++e->serial;v->gate_remaining=gate;v->mix_gain=internal?32767:32767/tones;
+      memset(v,0,sizeof(*v));v->patch=tr->patch;v->timbre=tr->timbre;if(arpeggiated)v->patch.instrument=arp_source_instrument(tr->arp.source);v->arp_note=arpeggiated;v->workflow=tr->workflow;v->velocity=st->velocity;v->serial=++e->serial;v->gate_remaining=gate;v->mix_gain=internal?32767:32767/tones;
       if(st->lock_mask&(1<<LOCK_RESONANCE))v->patch.resonance=st->locks[LOCK_RESONANCE];
       if(st->lock_mask&(1<<LOCK_FM))v->patch.fm=st->locks[LOCK_FM];
       v->cutoff=st->cutoff?st->cutoff:tr->patch.cutoff;v->attack_samples=16+tr->patch.attack*64;v->decay_samples=160+tr->patch.decay*160;
@@ -254,10 +255,17 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
   int32_t cutoff_mod=e->modulation[t].value[LFO_CUTOFF-1]+filter_env*v->workflow.filter_amount/100;
   if(cutoff_mod){int32_t cutoff=clamp(v->cutoff*256+cutoff_mod*12800/32767,256,25600);coefficient=256+(int64_t)cutoff*cutoff*3/65536;}
   int32_t resonance=clamp(p->resonance+e->modulation[t].value[LFO_RESONANCE-1]*50/32767,0,100);
-  int32_t input = clamp(value - v->low2 * resonance / 120, -32767, 32767);
+  int32_t feedback=v->low2;
+  int32_t input = clamp(value - feedback * resonance / 120, -32767, 32767);
   v->low1 += (input - v->low1) * coefficient / 32768;
   v->low2 += (v->low1 - v->low2) * coefficient / 32768;
-  value = v->low2 * env / 32768;
+  int32_t filtered=v->low2;
+  if(v->timbre.filter==FILTER_LP4){
+    v->low3+=(v->low2-v->low3)*coefficient/32768;
+    v->low4+=(v->low3-v->low4)*coefficient/32768;filtered=v->low4;
+  }else if(v->timbre.filter==FILTER_HP)filtered=input-2*v->low1+v->low2;
+  else if(v->timbre.filter==FILTER_BP)filtered=2*(v->low1-v->low2);
+  value = clamp(filtered,-32767,32767) * env / 32768;
   value=value*v->velocity/127;
   int32_t gain=clamp(32767+e->modulation[t].value[LFO_LEVEL-1],0,32767);
   if(v->mix_gain && v->mix_gain!=32767)value=(int64_t)value*v->mix_gain/32767;

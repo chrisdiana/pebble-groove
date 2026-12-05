@@ -6,7 +6,7 @@
 #define STEPS 16
 #define PATTERNS 4
 #define SAMPLE_RATE 16000
-#define GROOVE_VERSION 7
+#define GROOVE_VERSION 8
 #define DELAY_SAMPLES 2048
 #define CHORUS_SAMPLES 512
 #define REVERB_SAMPLES (149+211+263+293+71)
@@ -41,7 +41,7 @@ typedef struct { int64_t low,upper,previous; } EqualizerState;
 typedef struct { int32_t envelope,gain; } CompressorState;
 enum { FM_STACK,FM_PAIRS,FM_BRANCH,FM_MIXED,FM_ADDITIVE,FM_ALGORITHM_COUNT };
 enum { LFO_SINE,LFO_TRIANGLE,LFO_SAW,LFO_SQUARE,LFO_HOLD,LFO_SHAPE_COUNT };
-enum { LFO_OFF,LFO_PITCH,LFO_CUTOFF,LFO_LEVEL,LFO_PULSE,LFO_FM,LFO_RESONANCE,LFO_TARGET_COUNT };
+enum { LFO_OFF,LFO_PITCH,LFO_CUTOFF,LFO_LEVEL,LFO_PULSE,LFO_FM,LFO_RESONANCE,LFO_OSC1,LFO_OSC2,LFO_OSC3,LFO_SUB,LFO_NOISE,LFO_TARGET_COUNT };
 #define LFO_ROUTES (LFO_TARGET_COUNT-1)
 typedef struct { uint8_t wave;int8_t octave,detune;uint8_t level,pulse; } AnalogOsc;
 /* Ratio 0 = 0.5, 1..8 = integer ratios. Decay 100 follows the amp envelope. */
@@ -63,8 +63,10 @@ enum { ARP_UP,ARP_DOWN,ARP_BOUNCE,ARP_RANDOM,ARP_DIRECTION_COUNT };
 #define ARP_RATE_COUNT 6
 typedef struct { uint8_t source,rate,direction,octaves,gate,latch; } Arpeggiator;
 typedef struct { Step root;uint32_t next,seed,cursor,window;uint8_t held,rate; } ArpState;
-typedef struct { Patch patch;Effects fx;Equalizer eq;Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp; } PatchData;
-typedef struct { Step steps[STEPS]; Patch patch; Effects fx; uint8_t muted; Equalizer eq; Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp; } Track;
+enum { FILTER_LP2,FILTER_LP4,FILTER_HP,FILTER_BP,FILTER_COUNT };
+typedef struct { uint8_t sub,noise,filter; } Timbre;
+typedef struct { Patch patch;Effects fx;Equalizer eq;Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp;Timbre timbre; } PatchData;
+typedef struct { Step steps[STEPS]; Patch patch; Effects fx; uint8_t muted; Equalizer eq; Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp;Timbre timbre; } Track;
 typedef struct { uint8_t pattern,repeats; } ChainSlot;
 typedef struct { uint8_t mode,loop,length;ChainSlot slots[CHAIN_SLOTS]; } Arrangement;
 typedef struct { Track tracks[TRACKS]; } Pattern;
@@ -76,13 +78,14 @@ typedef struct {
   Arrangement arrangement;uint8_t preset_mask;PatchData presets[USER_PRESETS];
 } Song;
 enum { ENV_IDLE,ENV_ATTACK,ENV_DECAY,ENV_SUSTAIN,ENV_RELEASE };
-typedef struct { int32_t level,start,sustain;uint32_t position,attack,decay,release;uint8_t stage; } EnvelopeState;
+/* Valid patch durations <=32000 samples; envelope levels are 0..32767. */
+typedef struct { int16_t level,start,sustain;uint16_t position,attack,decay,release;uint8_t stage; } EnvelopeState;
 typedef struct {
   uint32_t phase, mod_phase, increment, age, attack_samples, decay_samples;
   int32_t low1, low2, noise_low;
   uint8_t velocity, cutoff;
   Patch patch;
-  Synthesis synth;
+  Synthesis synth;Timbre timbre;int32_t low3,low4;
   /* Only the active engine owns this state. Chords, Analog/FM and the
      physical string never need each other's phase/ring storage. */
   union {
@@ -103,7 +106,7 @@ typedef struct {
   CompressorState compressor;
 } EffectState;
 typedef struct { uint32_t phase,seed;int32_t held; } LfoState;
-typedef struct { int32_t value[LFO_ROUTES],target[LFO_ROUTES];uint32_t pitch_scale;uint8_t moving; } Modulation;
+typedef struct { int32_t value[LFO_ROUTES],target[LFO_ROUTES];uint32_t pitch_scale;uint16_t moving; } Modulation;
 typedef struct { Voice voice;uint8_t track; } ExtraVoice;
 typedef struct {
   Song *song;
@@ -142,6 +145,7 @@ const char *chord_name(uint8_t chord);
 int32_t equalizer_process(EqualizerState *state,const Equalizer *eq,int32_t input);
 int32_t compressor_process(CompressorState *state,const Compressor *settings,int32_t input);
 
+const char *filter_name(uint8_t filter);
 void track_synthesis_default(Track *track);
 bool synthesis_valid(const Synthesis *settings);
 void synthesis_start(Engine *engine);

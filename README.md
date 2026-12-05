@@ -1,6 +1,6 @@
 # PebbleGroove
 
-Version **0.8.5** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. No phone audio service is needed.
+Version **0.9.0** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. No phone audio service is needed.
 
 ## Play and navigate
 
@@ -47,10 +47,14 @@ Select **Sound → Instrument → Analog** or **FM 4** for the new engines. Exis
 
 - Sine, triangle, saw or pulse (Square) waveform.
 - Octave −2…+2 and detune −50…+50 cents.
-- Level 0–100%; zero disables that oscillator.
+- Level 0–100%; zero disables that oscillator unless a level LFO raises it.
 - Pulse width 5–95%, used by the pulse waveform.
 
-The three oscillators feed the existing amp envelope and resonant filter. Mixing uses a fixed division by three, so changing one oscillator's level changes its contribution rather than renormalizing the others. Saw/pulse use PolyBLEP corrections to reduce aliasing. Effective pulse width is bounded at high pitches, and frequencies are bounded below Nyquist; triangle and strong PWM can still alias at this sample rate.
+The Oscillators menu also includes **Sub level** and **Noise level**, both 0–100%. Sub is a sine wave one octave below oscillator 1, following its tuning and pitch modulation. Noise uses the existing deterministic white-noise source. Both levels start at zero in existing songs and factory presets. Sub/noise use the same one-third contribution scale as each main oscillator; reduce oscillator levels if a heavily layered mix distorts.
+
+**Sound → Filter type** selects **LP 2-pole**, **LP 4-pole**, **High-pass** or **Band-pass** for any instrument. LP2 preserves the previous sound. LP4 adds two cascaded smoothing poles; high-pass and band-pass use complementary outputs from the existing poles. Cutoff, resonance, the filter envelope and cutoff/resonance LFOs remain available. Filter type and sub/noise settings apply on the next triggered note and are included in user presets.
+
+The oscillators feed the existing amp envelope and selected resonant filter. Mixing uses a fixed division by three, so changing one oscillator's level changes its contribution rather than renormalizing the others. Saw/pulse use PolyBLEP corrections to reduce aliasing. Effective pulse width is bounded at high pitches, and frequencies are bounded below Nyquist; triangle and strong PWM can still alias at this sample rate.
 
 ### Four-operator FM
 
@@ -73,7 +77,7 @@ Feedback uses operator 4's previous sample. Sound → FM amount is the global mo
 - **Rate:** 0.1–10 Hz free-running, or a musical cycle length when synced.
 - **Waveform:** sine, triangle, ramp, square or sample-and-hold.
 - **Depth:** 0–100%; zero is exact bypass.
-- **Destination:** pitch, cutoff, level, pulse width, FM amount, resonance or Off.
+- **Destination:** pitch, cutoff, level, pulse width, FM amount, resonance, oscillator 1/2/3 levels, sub level, noise level or Off. The five oscillator/mixer destinations affect Analog voices, including an Arp using the Analog source.
 - **Sync:** Free, 1/16, 1/8, 1/4, 1/2, one bar, two bars or four bars. When synced, Rate edits this same cycle length.
 - **Retrigger:** restart that LFO on each note, independently of tempo sync.
 
@@ -101,7 +105,7 @@ Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An o
 
 **Session → Backup → Send to phone** sends a checksummed song to the phone. Open PebbleGroove's settings in the Pebble phone app afterward and copy the complete JSON from **Latest backup** into a file. To restore, paste that JSON into **Paste backup to restore**, enable **Restore pasted backup on Save**, and Save. The offline settings page is bundled with the app. No account, server or network audio is needed.
 
-Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Chunk transfers acknowledge offsets and retry; the watch validates the complete backup and commits a save before replacing the current song. Invalid or incomplete imports leave the song unchanged. Restore stops playback; wait for transfer completion before editing. The current JSON backup format is v7 (8,260 bytes); v5/v6 JSON backups are also accepted. Old on-watch v1–v6 saves migrate automatically, but raw persistence files are not JSON imports.
+Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Chunk transfers acknowledge offsets and retry; the watch validates the complete backup and commits a save before replacing the current song. Invalid or incomplete imports leave the song unchanged. Restore stops playback; wait for transfer completion before editing. The current JSON backup format is v8 (8,376 bytes); v5/v6/v7 JSON backups are also accepted. Old on-watch v1–v7 saves migrate automatically, but raw persistence files are not JSON imports.
 
 ## Wavetable and Pluck engines (v0.6)
 
@@ -232,9 +236,9 @@ pebble build
 pebble install --cloudpebble build/pebble-groove.pbw
 ```
 
-The v0.8.5 bundle is about **354 KiB**, including the phone settings page. The watch build uses **127,196 bytes** of RAM, leaving **3,876 bytes** for its heap before runtime allocations; resources are 4,092 bytes. The phone page accounts for most of the bundle size. Load, Undo and import borrow memory from the stopped audio engine, so they do not allocate a second Song on the heap.
+The v0.9.0 bundle is about **354 KiB**, including the phone settings page. The watch build uses **127,064 bytes** of RAM, leaving **4,008 bytes** for its heap before runtime allocations; resources are 4,092 bytes. The phone page accounts for most of the bundle size. Load, Undo and import borrow memory from the stopped audio engine, so they do not allocate a second Song on the heap.
 
-The latest committed installable bundle is [releases/pebble-groove-0.8.5.pbw](releases/pebble-groove-0.8.5.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.9.0.pbw](releases/pebble-groove-0.9.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -246,7 +250,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.8.5.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.9.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -299,3 +303,9 @@ An intermittent startup failure was reproduced as 31.93 ms of internal silence i
 ### Chord note editor (0.8.5)
 
 For the Chords instrument, holding UP in Steps opens Note followed by Chord (track), Hit and Velocity. The same track-wide chord quality setting has moved out of Sound and Voice/chord for this instrument. Other instruments retain their existing chord menus. Root notes remain per step; quality remains shared by the track. Conditional row mapping preserves submenu selection and Back navigation. Verified Minor→Major editing, Locks/oscillator/voicing return paths and unchanged Lead note editing in private Emery QEMU.
+
+### Expanded synthesis (0.9.0)
+
+Adds Analog sub/noise mixer levels, four selectable filter modes and five LFO destinations for oscillator1/2/3, sub and noise levels. v8 stores the new controls and widened LFO destination IDs; v7 user instrument choices remain intact during upgrade. Legacy factory sound and active legacy-LFO renders match 0.8.5 bit-for-bit.
+
+The bounded runtime envelope state is now16 bytes; the801-entry Q20 pitch-ratio table uses exact signed residuals against an affine baseline, reducing its storage from3204 to1602 bytes without interpolation. This offsets the added voice/filter/modulation state. Native tests cover filter response, sub tuning, deterministic noise, all five new LFO destinations,20voice LP4/sub/noise extremes, preset/codec round trips, old backup formats and interrupted v7→v8 writes.

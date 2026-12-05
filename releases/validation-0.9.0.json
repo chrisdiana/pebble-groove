@@ -1,0 +1,90 @@
+{
+  "version": "0.9.0",
+  "saved_format_version": 8,
+  "packed_song_bytes": 8376,
+  "pbw_bytes": 362027,
+  "pbw_sha256": "32f5319938fd366833f4aa5782d8bbc9ed9e59c92f984c4e82528ac280d0af43",
+  "changes": [
+    "Analog sine sub one octave below oscillator1 and white-noise levels",
+    "LP2/LP4/high-pass/band-pass filter selection on all instruments",
+    "Five extra LFO destinations: oscillator1/2/3, sub and noise levels",
+    "v8 format with v1-v7 save migration and v5-v7 JSON imports",
+    "Exact pitch-table residual compression and compact bounded envelope state"
+  ],
+  "native_tests": [
+    "PASS: validation, tempo/swing, bar queue, block invariance, mute/solo, pitch/locks, synth extremes, chorus/delay/reverb/compressor, FX isolation, chords, master level/compressor/EQ, track EQ response, eight-track stress",
+    "Wrote artifacts/demo.wav",
+    "PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations",
+    "Legacy echo RMS difference 0.10902%",
+    "PASS: v3 audio within 1% RMS with compressed echo; exact disabled-LFO regression, 3-osc tuning/mix, 4-op algorithms/feedback, LFO timing/routing/retrigger, block invariance, PolyBLEP alias reduction, eight-engine stress",
+    "PASS: 30 chord types/all inversions/spreads, ADSR/gates/ties/legato/glide, 20-voice bounds, zero-valued locks, arrangements, presets, v4 migration and mu-law codec (Song 9898 / Engine 49680 bytes)",
+    "PASS: canonical backup JSON/checksum, 33-chunk round trip, lost BEGIN/DATA ACK/COMMIT retries, truncated import rejection",
+    "Pluck note 12: 16.352 Hz, error -0.00 cents, ring 64",
+    "Pluck note 24: 32.703 Hz, error -0.00 cents, ring 64",
+    "Pluck note 48: 130.813 Hz, error -0.00 cents, ring 64",
+    "Pluck note 72: 523.239 Hz, error -0.04 cents, ring 30",
+    "Pluck note 84: 1046.842 Hz, error 0.56 cents, ring 14",
+    "Pluck note 96: 2090.718 Hz, error -1.89 cents, ring 7",
+    "PASS: new engine tuning/decay, wavetable morph/brightness, chord/poly/glide/LFO block invariance and save/preset round trips",
+    "Hard-clip aliased third/fundamental ratio: 0.3247 -> 0.0968",
+    "PASS: Drive exact bypass/extremes, four distinct modes, symmetry/DC/silence/type resets, channel isolation, chunk invariance, preset/save round trips, factory bypass and workspace borrowing",
+    "PASS: Arp directions/octaves/custom voicing, swing/triplet sample clock, roots/ties/gates/latch, mute phase, independent random, all six backends, chunk/save invariance, song completion, pattern stop and role migration",
+    "Filters: LP2/LP4 high 60.5/2.0; HP low/high 27.7/1171.1; BP low/mid/high 397.9/1329.5/534.4",
+    "PASS: sub octave/noise, four filter responses/extremes, five new LFO targets, v8/preset round trips and v7 defaults"
+  ],
+  "twenty_voice_extremes": [
+    "Filters: LP2/LP4 high 60.5/2.0; HP low/high 27.7/1171.1; BP low/mid/high 397.9/1329.5/534.4",
+    "PASS: sub octave/noise, four filter responses/extremes, five new LFO targets, v8/preset round trips and v7 defaults"
+  ],
+  "legacy_default_differential": [
+    "build/tests/libgroove-v085.dylib solo -1 median_ms 78.2 pcm_sha256 4c4d26933de5ec76d116f6141f759a38db1508e0ca8014b15d9706a849708b26",
+    "build/tests/libgroove-v085.dylib solo 0 median_ms 22.5 pcm_sha256 c28e072ae7691a6c88457a48a4431293136e7019f1c91544f659cb7aa262d816",
+    "build/tests/libgroove-v090.dylib solo -1 median_ms 79.25 pcm_sha256 4c4d26933de5ec76d116f6141f759a38db1508e0ca8014b15d9706a849708b26",
+    "build/tests/libgroove-v090.dylib solo 0 median_ms 23.24 pcm_sha256 c28e072ae7691a6c88457a48a4431293136e7019f1c91544f659cb7aa262d816"
+  ],
+  "legacy_lfo_differential": [
+    "build/tests/libgroove-v085.dylib solo -1 median_ms 84.84 pcm_sha256 14b9c87e6f62837fbb7619a41372ffe63270fdc1dbeb1bfc3c1e324ed3d77a63",
+    "build/tests/libgroove-v085.dylib solo 0 median_ms 28.27 pcm_sha256 b153d86951940a64466ce0552eae30458fd42d5583d65187ad21e249a223fe80",
+    "build/tests/libgroove-v090.dylib solo -1 median_ms 85.94 pcm_sha256 14b9c87e6f62837fbb7619a41372ffe63270fdc1dbeb1bfc3c1e324ed3d77a63",
+    "build/tests/libgroove-v090.dylib solo 0 median_ms 29.39 pcm_sha256 b153d86951940a64466ce0552eae30458fd42d5583d65187ad21e249a223fe80"
+  ],
+  "pitch_table": "PASS: all801 Q20 ratios reconstruct bit-exactly; residual range (-28119, 68); table bytes3204\u21921602.\nSHA256 d823fbb985cc524312a6883bb9f8f772d20bb854bb749c4c5eddfe45ccef7318\n",
+  "memory": {
+    "ram_bytes": 127064,
+    "free_heap_bytes": 4008,
+    "playing_heap_bytes": 2656
+  },
+  "emulator_tests": [
+    "Real0.8.5 v7 save upgraded to v8",
+    "Sub30/noise20 and LP4 edited; Noise/Osc3 LFO destinations configured",
+    "Playback with additions: longest internal zero run0.068ms; max render5ms, callback gap11ms, draw10ms",
+    "Saved8376-byte v8 song and reloaded sub/noise values",
+    "New controls visually verified"
+  ],
+  "watch_install": "Connecting/waiting for completion",
+  "limitations": [
+    "Physical-watch sustained CPU headroom and remaining stutter not yet verified",
+    "Sub is fixed sine one octave below oscillator1; noise is white",
+    "New level modulation destinations affect Analog voices; filter modes affect all engines",
+    "Sound/filter/sub/noise settings apply on new note triggers; LFO settings apply live"
+  ],
+  "source_sha256": {
+    "src/c/wavetables.h": "e8008acb1b5ffeeb7591d8afb149486c8250d1278b069637f576faa36fcf38b8",
+    "src/c/arp.c": "ff21c847337a2911ac119392560e3ff7fd03ef062f60817546c4dad2c98ced07",
+    "src/c/workflow.c": "a4f9a80f9375f20394eff82a494359c4b840163b81fdbcc725d496a94b125994",
+    "src/c/storage.c": "5b46565a7d2eef7ea1a4e9cbac43097fcf8c031c077ca20a835ec668ce552ce4",
+    "src/c/engines.c": "7a77920553c0a3b5e5bc81db87a312cacc39525904a860f5db8fd753fbe57e1a",
+    "src/c/groove.c": "d054ca2d98beef45ac33c7cfe35c2cc40715df5087701b0811d6e1f6c651e75a",
+    "src/c/backup.h": "ff256221f004a7bd1025824aaf2d07a3116eb7598119727f5155b3ed9b9184c9",
+    "src/c/tables.h": "c34a9ef24147b56899d3b6b3c1e8fc413f48fb40a67948c091cf674c263b267e",
+    "src/c/main.c": "5249bea0d020400081a5d9f506ebad2aac6337a0b1051961ba6927cd177ebec7",
+    "src/c/storage.h": "40e0bf49c40f9b52365c7e2f710d935cf033ac89fa5c8bc065451078b94e529d",
+    "src/c/synthesis.c": "57ccba26b7b86aa59fac9668650afadc01b0c50c7992aaf0bdd7925c259e6777",
+    "src/c/backup.c": "e64c5654ede7f8192861b4c2fa655ab5a53b451b00a702200308917c11aa0d26",
+    "src/c/groove.h": "31e48981d3dfad88387b1295e3d5f3c17f8c47344fdf06403c1815319b194ce2",
+    "src/c/drive.c": "976b8079a8bf8a21c11eb58f16850ac1ed6d86f39a4b3fc5366c863e46d8de3f",
+    "src/pkjs/protocol.js": "573a49c1acab3b785d9287a805b0ba8577d338e082380d44cfa8cdc6c97348b4",
+    "src/pkjs/index.js": "01d9285b7b90ae31b30d2420ad1b6bbbfece708253acb506d50c2cf0b15b3076",
+    "package.json": "95b3fbd0387c2d5833bb4fb01733baae3d208fe822dda944bc3e62405ae49cfa"
+  }
+}

@@ -49,7 +49,7 @@ static void store_remove(uint32_t key,void *ctx) {persist_delete(key);}
 static const StorageIO s_io={store_read,store_write,store_remove,NULL};
 static void load_song(void) {
   storage_load(&s_store,&s_song,&s_io);
-  if(s_store.migrated)song_upgrade_roles(&s_song);
+  if(s_store.upgrade_roles)song_upgrade_roles(&s_song);
   s_dirty=s_store.migrated;s_pattern=s_song.current;
   APP_LOG(APP_LOG_LEVEL_INFO,"Loaded bank %d generation %lu, migrated %d, capacity %lu",
     s_store.bank,(unsigned long)s_store.generation,s_store.migrated,(unsigned long)persist_get_max_size());
@@ -240,9 +240,10 @@ static int field_row(Screen screen,int row){
   return row;
 }
 static int row_count(void) {
-  switch(s_screen) { case TRACK:return 5; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?17:18;
+  switch(s_screen) { case TRACK:return 5; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?18:19;
     case SESSION:return 12;case AMP_ENV:case FILTER_ENV:return 5;case VOICING:return track()->patch.instrument==INST_CHORD?7:8;case CHORD_EDIT:return 9;case LOCKS:return LOCK_COUNT*2;case PRESETS:return factory_preset_count()+USER_PRESETS;case ENGINE_SETTINGS:return track()->patch.instrument==INST_ARP?6:engine_parameter_count(track()->patch.instrument)?5:1;case ARRANGE:return 3+CHAIN_SLOTS;case CHAIN_EDIT:return 2;case BACKUP:return 2; case MIXER:return TRACKS+1;case CHANNEL:return 5;case FX:return 12;case DRIVE_SETTINGS:return 4;
-    case MASTER:case TRACK_EQ:case MASTER_EQ:case MASTER_COMP:case OSC_LIST:case FM_OP:return 3;
+    case MASTER:case TRACK_EQ:case MASTER_EQ:case MASTER_COMP:case FM_OP:return 3;
+    case OSC_LIST:return 5;
     case OSC_EDIT:return 5;case FM_MENU:case LFO_EDIT:return 6;case LFO_LIST:return 2;default:return 0; }
 }
 static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) {
@@ -334,6 +335,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
   } else if(s_screen==CHAIN_EDIT){snprintf(label,lsize,"%s",row?"Repeats":"Pattern");snprintf(value,vsize,row?"%d":"A%d",row?s_song.arrangement.slots[s_slot].repeats:s_song.arrangement.slots[s_slot].pattern+1);
   } else if(s_screen==BACKUP){snprintf(label,lsize,"%s",row?"Restore":"Send to phone");snprintf(value,vsize,"%s",row?"Settings":">");
   } else if(s_screen==OSC_LIST) {
+    if(row>=3){snprintf(label,lsize,"%s",row==3?"Sub level":"Noise level");snprintf(value,vsize,"%d%%",row==3?track()->timbre.sub:track()->timbre.noise);return;}
     snprintf(label,lsize,"Oscillator %d",row+1);const AnalogOsc *o=&track()->synth.oscillators[row];
     static const char *short_wave[]={"Sin","Tri","Saw","Pulse"};snprintf(value,vsize,"%s %d%%",short_wave[o->wave],o->level);
   } else if(s_screen==OSC_EDIT) {
@@ -363,7 +365,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
     if(row==4)snprintf(value,vsize,"%s",lfo_sync_name(o->sync));
     if(row==5)snprintf(value,vsize,"%s",o->retrigger?"On":"Off");
   } else if(s_screen==SOUND) {
-    static const char *labels[]={"Instrument","Waveform","Tune","Attack","Decay","Cutoff","Resonance","FM amount","FM ratio","Chord","Oscillators","FM operators","LFOs","Amp envelope","Filter envelope","Voice / chord","Presets","Engine settings"};
+    static const char *labels[]={"Instrument","Waveform","Tune","Attack","Decay","Cutoff","Resonance","FM amount","FM ratio","Chord","Oscillators","FM operators","LFOs","Amp envelope","Filter envelope","Voice / chord","Presets","Engine settings","Filter type"};
     Patch *v=&track()->patch; snprintf(label,lsize,"%s",labels[row]);
     if(row==1 && v->instrument==INST_ANALOG3)snprintf(label,lsize,"Osc1 wave");
     if(row==8 && v->instrument==INST_FM4)snprintf(label,lsize,"Op2 ratio");
@@ -378,6 +380,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
       case 7:snprintf(value,vsize,"%d",v->fm);break;
       case 8:{int ratio=v->instrument==INST_FM4?track()->synth.operators[1].ratio:v->ratio;if(ratio)snprintf(value,vsize,"%d:1",ratio);else snprintf(value,vsize,"0.5:1");break;}
       case 9:snprintf(value,vsize,"%s",chord_name(v->chord));break;
+      case 18:snprintf(value,vsize,"%s",filter_name(track()->timbre.filter));break;
       default:snprintf(value,vsize,">");break;
     }
   } else if(s_screen==SESSION) {
@@ -428,7 +431,7 @@ static void list_draw(GContext *ctx,int w,int h) {
     fill(ctx,GRect(w-5,57,2,135),GColorDarkGray,0);
     fill(ctx,GRect(w-5,57+first*135/total,2,6*135/total),GColorCyan,0);
   }
-  footer(ctx,w,h,s_editing?"UP/DOWN value / SELECT done":s_screen==PRESETS?"Hold UP: overwrite user slot":(s_screen==TRACK_EQ||s_screen==MASTER_EQ)?"Crossovers: 250 Hz / 2.5 kHz":s_screen==OSC_LIST?"Analog engine / SELECT open":s_screen==OSC_EDIT?"Analog engine / SELECT edit":s_screen==FM_MENU?"FM4 / SELECT edit or open":(s_screen==LFO_LIST)?"SELECT LFO / BACK returns":"UP/DOWN field / SELECT edit","Hold SELECT: play / stop");
+  footer(ctx,w,h,s_editing?"UP/DOWN value / SELECT done":s_screen==PRESETS?"Hold UP: overwrite user slot":(s_screen==TRACK_EQ||s_screen==MASTER_EQ)?"Crossovers: 250 Hz / 2.5 kHz":s_screen==OSC_LIST?"Analog / SELECT edit or open":s_screen==OSC_EDIT?"Analog engine / SELECT edit":s_screen==FM_MENU?"FM4 / SELECT edit or open":(s_screen==LFO_LIST)?"SELECT LFO / BACK returns":"UP/DOWN field / SELECT edit","Hold SELECT: play / stop");
 }
 static void help_draw(GContext *ctx,int w,int h) {
   header(ctx,w,"QUICK GUIDE",GColorCyan);
@@ -481,7 +484,11 @@ static void change_value(int delta) {
       case 7:p->fm=clamp(p->fm+delta,0,100);break;
       case 8:if(p->instrument==INST_FM4)track()->synth.operators[1].ratio=clamp(track()->synth.operators[1].ratio+delta,0,8);else p->ratio=clamp(p->ratio+delta,1,8);break;
       case 9:p->chord=clamp(p->chord+delta,0,CHORD_COUNT-1);break;
+      case 18:track()->timbre.filter=clamp(track()->timbre.filter+delta,0,FILTER_COUNT-1);break;
     }
+  } else if(s_screen==OSC_LIST){
+    if(row==3)track()->timbre.sub=clamp(track()->timbre.sub+delta,0,100);
+    if(row==4)track()->timbre.noise=clamp(track()->timbre.noise+delta,0,100);
   } else if(s_screen==OSC_EDIT) {
     AnalogOsc *o=&track()->synth.oscillators[s_osc];
     switch(row){case 0:o->wave=clamp(o->wave+delta,0,WAVE_COUNT-1);break;case 1:o->octave=clamp(o->octave+delta,-2,2);break;case 2:o->detune=clamp(o->detune+delta,-50,50);break;case 3:o->level=clamp(o->level+delta,0,100);break;case 4:o->pulse=clamp(o->pulse+delta,5,95);break;}
@@ -552,8 +559,8 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
       break;
     case GRID:storage_checkpoint(&s_song,&s_io);step()->velocity=step()->velocity?0:100;s_dirty=true;break;
     case SOUND:
-      if(row==10)enter(OSC_LIST);else if(row==11)enter(FM_MENU);else if(row==12)enter(LFO_LIST);else if(row==17)enter(ENGINE_SETTINGS);else if(row>=13)enter(row==16?PRESETS:(Screen)(AMP_ENV+row-13));else begin_edit();break;
-    case OSC_LIST:s_osc=row;enter(OSC_EDIT);break;
+      if(row==18)begin_edit();else if(row==10)enter(OSC_LIST);else if(row==11)enter(FM_MENU);else if(row==12)enter(LFO_LIST);else if(row==17)enter(ENGINE_SETTINGS);else if(row>=13)enter(row==16?PRESETS:(Screen)(AMP_ENV+row-13));else begin_edit();break;
+    case OSC_LIST:if(row>=3)begin_edit();else{s_osc=row;enter(OSC_EDIT);}break;
     case FM_MENU:if(row>=2){s_operator=row-2;enter(FM_OP);}else begin_edit();break;
     case LFO_LIST:s_lfo=row;enter(LFO_EDIT);break;
     case VOICING:if(row==7)enter(CHORD_EDIT);else begin_edit();break;
