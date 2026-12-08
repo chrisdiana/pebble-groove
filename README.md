@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.10.1** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.10.2** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.10.1.pbw](releases/pebble-groove-0.10.1.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.10.2.pbw](releases/pebble-groove-0.10.2.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.1.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.2.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -369,3 +369,7 @@ Twenty-four additional patches follow the existing bank (61 factory patches tota
 | Arp | Berlin arp, Neon arp |
 
 Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired patches emphasize saw/pulse, PWM and chorus ([Roland’s architecture description](https://www.roland.com/uk/promos/AVP-Posts/Roland-Icon-Series-The-JUNO-106-Synthesizer/?lang=en-GB)). DX-inspired patches use our four-operator FM engine for electric-piano, bass and mallet colors ([Yamaha’s DX history](https://uk.yamaha.com/en/musical-instruments/keyboards/explore/synth-40th/history/chapter02/index.html)); this is a smaller architecture than the DX7. Try bass patches in octaves 2–3, keys and chords in octaves 3–5, and mallets/plucks in octaves 4–6.
+
+## App Store preparation
+
+The 0.10.2 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.

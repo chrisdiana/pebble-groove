@@ -1,0 +1,68 @@
+# Publishing PebbleGroove
+
+Prepared candidate: **0.10.2**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
+
+Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing installs and saved songs belong to the same app. This candidate retains the v9 song format and all 61 factory patches. It adds launcher/store artwork and submission materials to 0.10.1.
+
+## Prepared files
+
+| Item | Path |
+| --- | --- |
+| Release bundle | `releases/pebble-groove-0.10.2.pbw` |
+| Verification and hashes | `store/release.json` |
+| Listing description | `store/description.txt` |
+| Release notes | `store/release-notes.txt` |
+| Small / large store icons | `resources/store/icon_80x80.png`, `resources/store/icon_144x144.png` |
+| Launcher icon | `resources/images/launcher_icon.png` |
+| Listing banner | `screenshots/banner.png` (720 × 320) |
+| First screenshot | `screenshots/emery_overview.gif` (live playback) |
+| Remaining screenshots | `screenshots/emery_steps.png`, `emery_envelope.png`, `emery_mixer.png`, `emery_waveform.png` |
+
+The five upload images are unframed, native 200 × 228 captures of the release PBW. The static overview and preset browser are extra review images. Upload the banner separately through the Developer Dashboard; the installed CLI has no banner option.
+
+The repository is currently private. Omit the source URL in the listing; making the repository public is a separate decision. No change to repository visibility is part of this preparation.
+
+## Before release
+
+Review the prepared artwork and description. The native synthesis/storage tests and phone bridge/browser checks are recorded in the previous validation reports, and the new candidate is built and exercised in Emery QEMU. The current phone audio/file features still need physical-phone validation: audio enable, headphone routing, selected-file import and selected-folder export. Phone audio requires the watchapp and player page to remain open; do not advertise background or screen-locked playback. Touch starts off; standalone watch audio starts on.
+
+The optional file plugin requests ReadFiles and WriteFiles only for user-selected backups. No account, location, microphone or network music service is needed for standalone use.
+
+## Rebuild and capture
+
+```sh
+pebble build
+python3 tests/start_emulator.py --fresh
+~/.local/share/uv/tools/pebble-tool/bin/python tools/capture_store_assets.py
+~/.local/share/uv/tools/pebble-tool/bin/python tools/create_store_assets.py
+```
+
+The capture script uses only the private emulator described by `build/emulator.json`. Start it fresh to use the factory demo patterns and default preferences. It changes only emulator state. Capture the release after every binary change, visually review the images, then run `~/.local/share/uv/tools/pebble-tool/bin/python tools/prepare_store.py` to validate sizes/metadata, copy the release bundle, refresh hashes and create the local upload-kit ZIP. If synthesis or phone sources change, regenerate the phone bundle first with `sh tools/build_phone.sh`.
+
+## Submit when ready
+
+Sign in with the same Pebble account/developer identity used for TinyCity. The following command is a **live publication**, not a draft operation. The store has no review queue; the CLI publishes immediately even without `--is-published`.
+
+```sh
+pebble login
+pebble publish --pbw releases/pebble-groove-0.10.2.pbw \
+  --non-interactive \
+  --name PebbleGroove \
+  --description "$(cat store/description.txt)" \
+  --release-notes "$(cat store/release-notes.txt)" \
+  --category tools \
+  --icon-small resources/store/icon_80x80.png \
+  --icon-large resources/store/icon_144x144.png \
+  --no-gif-all-platforms \
+  --screenshots screenshots/emery_overview.gif screenshots/emery_steps.png \
+    screenshots/emery_envelope.png screenshots/emery_mixer.png screenshots/emery_waveform.png
+```
+
+Alternatively use the [Developer Dashboard](https://developer.repebble.com/dashboard): create a new watchapp, upload the PBW, copy the prepared description and notes, choose Tools & Utilities, upload both icons and the five screenshots, and upload the banner. Review visibility before submitting. After publication, record the returned app ID, listing URL and downloadable bundle checksum here and in `store/release.json`. Do not claim publication until the returned listing and download have been verified.
+
+For later releases, keep the UUID, choose an unused version, rebuild and verify, then update the existing listing. Listing copy and banner edits after creation use the Dashboard; the CLI creation flags do not update those fields on existing apps.
+
+## References
+
+- [Preparing a Submission](https://developer.repebble.com/guides/appstore-publishing/preparing-a-submission/)
+- [Publishing an App](https://developer.repebble.com/guides/appstore-publishing/publishing-an-app/)

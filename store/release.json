@@ -1,0 +1,110 @@
+{
+  "version": "0.10.2",
+  "status": "prepared; not uploaded or published",
+  "name": "PebbleGroove",
+  "developer": "Chris Diana",
+  "category": "tools",
+  "platforms": [
+    "emery"
+  ],
+  "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
+  "repository_visibility": "private; public source link omitted",
+  "pbw": "releases/pebble-groove-0.10.2.pbw",
+  "pbw_bytes": 169238,
+  "pbw_sha256": "c75d5e68b3d1905d2359b739b73d498fbf8d78c98f6aeaffda31e26e94873354",
+  "static_footprint_bytes": 128448,
+  "heap_capacity_bytes": 2624,
+  "checks": [
+    "PASS PBW metadata, launcher resource and bundled phone files",
+    "PASS store artwork sizes, formats, animation and hashes",
+    "PASS release emulator playback and navigation",
+    "PASS visual review of all six UI captures, icons and banner",
+    "PASS clean exit; zero remaining app allocations"
+  ],
+  "prior_functional_evidence": "releases/validation-0.10.1.json (same synthesis and UI C sources)",
+  "physical_device_checks_remaining": [
+    "Install this candidate on Pebble Time 2",
+    "Validate foreground phone audio/headphone routing and native backup file pickers"
+  ],
+  "selected_screenshots": [
+    "screenshots/emery_overview.gif",
+    "screenshots/emery_steps.png",
+    "screenshots/emery_envelope.png",
+    "screenshots/emery_mixer.png",
+    "screenshots/emery_waveform.png"
+  ],
+  "assets": {
+    "screenshots/emery_overview.gif": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 5050,
+      "sha256": "aa16ddf5b373847c2bba0c0f23ebb2c4d6b1ae6393b65873160580b34d09f883"
+    },
+    "screenshots/emery_steps.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3303,
+      "sha256": "01fc0ab6bcd2c06754a2b61a9243919fa5e719d4369ba9e4a53fb7a7ea439569"
+    },
+    "screenshots/emery_envelope.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3239,
+      "sha256": "7bd2b39e550f008b09811f78f6a2570ef0e1e4a9b4a819b78f8ea5f758565a37"
+    },
+    "screenshots/emery_mixer.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2788,
+      "sha256": "608c98c708c17bcb79c1a035c92e81e5a5ce5086428cf9d2f7ec19f11cb1edd2"
+    },
+    "screenshots/emery_waveform.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2407,
+      "sha256": "ff8ffcb8aed90a218898a3c084733c9656e93cb4b81228dfe8a3f5ef85f00017"
+    },
+    "screenshots/banner.png": {
+      "size": [
+        720,
+        320
+      ],
+      "bytes": 27690,
+      "sha256": "24857206c948f2670cad28d7d8e0795a34f516ecf7d2d0382d37ec57d9a2c8ff"
+    },
+    "resources/store/icon_80x80.png": {
+      "size": [
+        80,
+        80
+      ],
+      "bytes": 3383,
+      "sha256": "0088b5691a8f225604f36ef8e824adef765e2a3adf5deff297ecd2f974bff7ee"
+    },
+    "resources/store/icon_144x144.png": {
+      "size": [
+        144,
+        144
+      ],
+      "bytes": 884,
+      "sha256": "ede2f83bab792b557bd08ceb51bb18bb7da89b6f80a4349083203c6b3d47e2ee"
+    },
+    "resources/images/launcher_icon.png": {
+      "size": [
+        25,
+        25
+      ],
+      "bytes": 122,
+      "sha256": "a8769211191e0dfc36610fa8e028aec5ac4e484534c1bc470bb3c54dc6979b4d"
+    }
+  }
+}

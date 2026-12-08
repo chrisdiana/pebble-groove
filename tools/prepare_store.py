@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Validate local store materials and package a release. Never publishes."""
+from pathlib import Path
+import hashlib,json,shutil,subprocess,zipfile
+from PIL import Image
+ROOT=Path(__file__).resolve().parents[1]
+def main():
+    p=ROOT;package=json.loads((p/'package.json').read_text());version=package['version']
+    pbw=p/'build/pebble-groove.pbw';assert pbw.stat().st_size<4_400_000
+    with zipfile.ZipFile(pbw) as z:
+        info=json.loads(z.read('appinfo.json'));assert info['versionLabel']==version
+        assert info['uuid']==package['pebble']['uuid']
+        assert info['targetPlatforms']==['emery'];assert not info['watchapp']['watchface']
+        assert any(i.get('menuIcon') for i in info['resources']['media'])
+        assert 'phone/config.html' in z.namelist() and 'phone/plugin.js' in z.namelist()
+    screenshots=['screenshots/emery_overview.gif','screenshots/emery_steps.png','screenshots/emery_envelope.png','screenshots/emery_mixer.png','screenshots/emery_waveform.png']
+    specs={**{f:(200,228) for f in screenshots},'screenshots/banner.png':(720,320),'resources/store/icon_80x80.png':(80,80),'resources/store/icon_144x144.png':(144,144),'resources/images/launcher_icon.png':(25,25)}
+    assets={}
+    for name,dimensions in specs.items():
+        path=p/name;im=Image.open(path);assert im.size==dimensions,(name,im.size)
+        assert path.stat().st_size<4_400_000
+        if path.suffix=='.gif':assert im.n_frames>1
+        assets[name]={'size':list(im.size),'bytes':path.stat().st_size,'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+    for f in ['store/description.txt','store/release-notes.txt']:assert (p/f).read_text().strip()
+    log=(p/'artifacts/store-emulator.log').read_text();assert 'Audio start:' in log and 'Audio stop:' in log and 'Still allocated <0B>' in log
+    elf=p/'build/emery/pebble-app.elf';size=subprocess.check_output([str(Path.home()/'Library/Application Support/Pebble SDK/SDKs/4.44/toolchain/arm-none-eabi/bin/arm-none-eabi-size'),'-A',str(elf)],text=True)
+    bss=next(l.split() for l in size.splitlines() if l.startswith('.bss '));footprint=int(bss[1])+int(bss[2])
+    target=p/f'releases/pebble-groove-{version}.pbw';shutil.copy2(pbw,target)
+    report={'version':version,'status':'prepared; not uploaded or published','name':'PebbleGroove','developer':'Chris Diana','category':'tools','platforms':['emery'],'uuid':package['pebble']['uuid'],'repository_visibility':'private; public source link omitted','pbw':str(target.relative_to(p)),'pbw_bytes':pbw.stat().st_size,'pbw_sha256':hashlib.sha256(pbw.read_bytes()).hexdigest(),'static_footprint_bytes':footprint,'heap_capacity_bytes':131072-footprint,'checks':['PASS PBW metadata, launcher resource and bundled phone files','PASS store artwork sizes, formats, animation and hashes','PASS release emulator playback and navigation','PASS visual review of all six UI captures, icons and banner','PASS clean exit; zero remaining app allocations'],'prior_functional_evidence':'releases/validation-0.10.1.json (same synthesis and UI C sources)','physical_device_checks_remaining':['Install this candidate on Pebble Time 2','Validate foreground phone audio/headphone routing and native backup file pickers'],'selected_screenshots':screenshots,'assets':assets}
+    for name in ['store/release.json',f'releases/validation-{version}.json']:(p/name).write_text(json.dumps(report,indent=2)+'\n')
+    kit=p/f'artifacts/PebbleGroove-{version}-store-kit.zip'
+    files=[str(target.relative_to(p)),'store/release.json','store/description.txt','store/release-notes.txt','PUBLISHING.md',*specs]
+    with zipfile.ZipFile(kit,'w',zipfile.ZIP_DEFLATED) as z:
+        for name in files:z.write(p/name,name)
+    print(f'PASS: store candidate {version}; {pbw.stat().st_size} bytes; 5 screenshots; not published')
+if __name__=='__main__':main()

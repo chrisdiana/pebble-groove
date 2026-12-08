@@ -1,0 +1,25 @@
+A full-featured groovebox on your wrist.
+
+Turn your Pebble Time 2 into a tiny music studio. Build beats, write basslines and melodies, explore rich chords, and shape your own sounds across eight tracks. Play directly through the watch's speaker—no phone connection needed for standalone music making.
+
+CREATE YOUR GROOVE
+Eight flexible tracks, four 16-step patterns, adjustable tempo and swing, pattern chaining, note velocity, gates, ties and per-step parameter locks. Add motion with an arpeggiator featuring multiple directions, octave ranges and selectable synth sources.
+
+FIND YOUR SOUND
+Explore three-oscillator Analog, two- and four-operator FM, Wavetable, Pluck, Synth, Chords and Perc engines. Start with 61 factory presets, from classic-inspired basses and chorus pads to electric pianos, bells, plucked strings and drums. Save four of your own patches. Choose from 30 chord types, custom intervals, inversions and voicings.
+
+SHAPE THE MIX
+Dial in envelopes, LFOs and filters. Give each track its own chorus, delay, reverb, drive, compressor and EQ. Balance your groove with track and master levels, master compression and EQ. Watch your sounds with live waveform displays and editable envelope graphs.
+
+MAKE IT HANDS-ON
+Use the watch buttons throughout, or enable optional touch controls for pattern and envelope editing. Save songs on your watch, and export or import backup files through the Pebble mobile app.
+
+LISTEN YOUR WAY
+Watch audio is the default. Optional phone playback uses the phone's media output, including connected headphones. Phone playback requires the watchapp and its settings/player page to stay open; background and screen-locked playback are not supported.
+
+QUICK START
+Hold Select to play or stop. Up/Down selects a track or setting; Select opens it. In Steps, Select toggles a hit; hold Up to edit its note and other details. Back returns one level. Session contains audio output and touch settings. Touch starts off.
+
+For Pebble Time 2 only. Playback runs while the app is open. Phone playback and file backups require a current Pebble mobile app (2.0 or later). File access is optional and limited to the files or folders you select. Classic-inspired presets are PebbleGroove interpretations, not exact hardware emulations.
+
+By Chris Diana.
