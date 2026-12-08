@@ -1,6 +1,6 @@
 # Publishing PebbleGroove
 
-Prepared candidate: **0.11.0**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
+Prepared candidate: **0.11.1**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
 
 Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing installs and saved songs belong to the same app. This candidate uses the v10 song format with v1–v9 save migration and all 61 factory patches. It includes launcher/store artwork and submission materials, plus Filter and effect submenus, five-band graphic track/master EQ, preamp and bypass. Current native sanitizer tests cover the five-band responses, v9 persisted-bank migration, legacy audio parity and v10 song/preset round trips; active EQ also matches the phone renderer byte-for-byte. Attack/Decay shortcuts have moved to the full Amp envelope editor.
 
@@ -8,7 +8,7 @@ Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing install
 
 | Item | Path |
 | --- | --- |
-| Release bundle | `releases/pebble-groove-0.11.0.pbw` |
+| Release bundle | `releases/pebble-groove-0.11.1.pbw` |
 | Verification and hashes | `store/release.json` |
 | Listing description | `store/description.txt` |
 | Release notes | `store/release-notes.txt` |
@@ -45,7 +45,7 @@ Sign in with the same Pebble account/developer identity used for TinyCity. The f
 
 ```sh
 pebble login
-pebble publish --pbw releases/pebble-groove-0.11.0.pbw \
+pebble publish --pbw releases/pebble-groove-0.11.1.pbw \
   --non-interactive \
   --name PebbleGroove \
   --description "$(cat store/description.txt)" \

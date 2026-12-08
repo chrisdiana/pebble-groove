@@ -35,7 +35,7 @@ def main():
             shot(f'overview-frame-{i}.png');frames.append(Image.open(out/f'overview-frame-{i}.png').convert('RGB'));time.sleep(.2)
         frames[0].save(out/'emery_overview.gif',save_all=True,append_images=frames[1:],duration=500,loop=0)
         for i in range(4):(out/f'overview-frame-{i}.png').unlink()
-        click('select',2);shot('emery_steps.png');click('back');click('down',5);click('select');time.sleep(1);shot('emery_waveform.png')
+        click('select',2);shot('emery_steps.png');click('back');click('down',6);click('select');time.sleep(1);shot('emery_waveform.png')
         click('select',hold=.9);click('back');click('down');click('select');click('down',6);click('select');click('down',39);click('select');time.sleep(2);shot('emery_presets.png')
         click('back');click('up');click('select');shot('emery_envelope.png')
         click('back',3);click('up',2);click('select');shot('emery_mixer.png')

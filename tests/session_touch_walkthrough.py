@@ -39,7 +39,7 @@ try:
  touch(125,70,True);touch(35,70);touch(35,70,False);shot('touch-swiped-pattern')
  click('back');click('down');click('select');click('down',5);click('select');click('select');click('up');click('select');click('down');click('select');click('up',20);click('select');shot('adsr-buttons')
  touch(145,78,True);touch(145,65);touch(145,65,False);shot('adsr-touch')
- click('back',2);click('down',5);click('select');click('select',hold=900);time.sleep(10);shot('live-waveform');click('select',hold=900);time.sleep(.4)
+ click('back',2);click('down',6);click('select');click('select',hold=900);time.sleep(10);shot('live-waveform');click('select',hold=900);time.sleep(.4)
  shutil.copy2(root/'artifacts/qemu-audio.wav',root/'artifacts/session-audio.wav')
  with wave.open(str(root/'artifacts/session-audio.wav'),'rb') as w:rate=w.getframerate();data=array.array('h',w.readframes(w.getnframes()))[::w.getnchannels()]
  first=next(i for i,v in enumerate(data) if v);last=max(i for i,v in enumerate(data) if v);longest=length=0

@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.11.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.11.1** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -206,7 +206,7 @@ Select **Mixer → Master** (UP from Lead) for:
 
 Master settings apply to the whole song and remain the same when patterns change. They are separate from **Session → Speaker vol.**, which controls the physical speaker volume. Master defaults are 100% level, flat EQ and bypassed compression, preserving the previous mix.
 
-Each track also has **Mixer → channel → EQ**, independently saved in each pattern. Track EQ processes its sound and effect tails before the channel fader. EQ now offers five overlapping bands, labeled **100 Hz, 450 Hz, 1.5 kHz, 3.5 kHz and 6.5 kHz**, each adjustable ±12 dB, plus a ±12 dB preamp and bypass. The curve displays band gains rather than a measured spectrum. Buttons edit the selected control; with Touch enabled, drag the curve handles. Track and master EQ have the same controls. The complementary crossovers are 250, 800, 2500 and 5000 Hz; the displayed frequencies identify broad ranges, not narrow parametric centers. Flat settings are bit-exact. Older three-band settings migrate by sharing their mid/high gains across the new split bands, preserving their audio response. Reduce preamp when boosting several bands to preserve headroom.
+Each track has **Track → EQ**, also available through **Mixer → channel → EQ**, independently saved in each pattern. Track EQ processes its sound and effect tails before the channel fader. EQ now offers five overlapping bands, labeled **100 Hz, 450 Hz, 1.5 kHz, 3.5 kHz and 6.5 kHz**, each adjustable ±12 dB, plus a ±12 dB preamp and bypass. The curve displays band gains rather than a measured spectrum. Buttons edit the selected control; with Touch enabled, drag the curve handles. Track and master EQ have the same controls. The complementary crossovers are 250, 800, 2500 and 5000 Hz; the displayed frequencies identify broad ranges, not narrow parametric centers. Flat settings are bit-exact. Older three-band settings migrate by sharing their mid/high gains across the new split bands, preserving their audio response. Reduce preamp when boosting several bands to preserve headroom.
 
 ## Per-track effects
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.11.0.pbw](releases/pebble-groove-0.11.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.11.1.pbw](releases/pebble-groove-0.11.1.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.11.0.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.11.1.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,9 +372,9 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.11.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.11.1 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
-### Sound menu cleanup (0.11.0)
+### Sound menu cleanup (0.10.3)
 
 Attack and Decay are edited in Amp envelope, alongside Sustain and Release. Engine-specific controls are grouped in Engine settings, including direct editing of the selected Arp source. Chord and Voice / chord are at the bottom; the dedicated Chords engine retains chord quality in note editing. Back restores the parent menu selection. [Sound menu](docs/previews/menu-sound-bottom.png) · [Engine settings](docs/previews/menu-fm4.png).
 
@@ -385,3 +385,5 @@ The Filter submenu groups cutoff, resonance, filter type and filter envelope. Pe
 Sound → Filter groups Cutoff, Resonance, Filter type and Filter envelope. Effects now opens separate Chorus, Delay, Reverb, Compressor and Drive pages. Track and master EQ have five graphic bands, preamp, bypass and a touch-editable gain curve. v10 stores all EQ settings in songs, Undo, user presets and backups; v1–v9 saves migrate automatically. Whole-program optimization keeps the additions within watch RAM.
 
 [Filter controls](docs/previews/filter-menu.png) · [Effect pages](docs/previews/effects-submenus.png) · [Track graphic EQ](docs/previews/graphic-eq-track.png) · [Master graphic EQ](docs/previews/graphic-eq-master.png).
+
+Track → EQ opens the same channel EQ directly; Back returns to the selected EQ shortcut. Opening EQ through the mixer returns to the channel controls.

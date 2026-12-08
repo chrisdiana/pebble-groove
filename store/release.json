@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "0.11.1",
   "saved_format_version": 10,
   "packed_song_bytes": 8560,
   "eq_bands_hz": [
@@ -18,17 +18,18 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.11.0.pbw",
-  "pbw_bytes": 170882,
-  "pbw_sha256": "23660ab196b656a3081e33860293093a5dec637faf8ac87a4d0a7f205fa4e110",
-  "static_footprint_bytes": 129304,
-  "heap_capacity_bytes": 1768,
+  "pbw": "releases/pebble-groove-0.11.1.pbw",
+  "pbw_bytes": 170938,
+  "pbw_sha256": "f3ca469c03df4ef3e4ba8735077575f6d172edc1fc5b9d23240419fd90253b60",
+  "static_footprint_bytes": 129360,
+  "heap_capacity_bytes": 1712,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS direct/mixer EQ identity, Back routing and playback",
     "PASS five-band DSP, legacy-audio parity, v9/v10 migration, native sanitizer suite",
     "PASS v9 persisted-bank migration and custom Track 8 preservation",
     "PASS active EQ phone/native PCM parity and file bridge",
@@ -36,7 +37,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "1475135a04189f2788248d97813a67894b8f4dd331e3f92e33d376b435d69161",
+  "menu_source_sha256": "231415701cc8ab3e1a327c00b445e9e29bc8ac42cf4b8e60d72a32e2f3f17a14",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"

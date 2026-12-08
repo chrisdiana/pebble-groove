@@ -19,7 +19,7 @@ static int8_t s_solo = -1;
 static SaveState s_store;
 static int s_mixer_row;
 static int s_osc,s_operator,s_lfo,s_slot;
-static bool s_channel_from_track, s_fx_from_track;
+static bool s_channel_from_track, s_fx_from_track, s_eq_from_track;
 enum { PCM_BLOCK_SAMPLES=256 };
 static int16_t s_pcm[PCM_BLOCK_SAMPLES*2];
 static uint32_t s_pending, s_offset;
@@ -294,7 +294,7 @@ static int field_row(Screen screen,int row){
 }
 static int sound_row(int field){for(unsigned i=0;i<sizeof(sound_fields);++i)if(sound_fields[i]==field)return i;return 0;}
 static int row_count(void) {
-  switch(s_screen) { case TRACK:return 6; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?8:9;case FILTER:return 4;
+  switch(s_screen) { case TRACK:return 7; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?8:9;case FILTER:return 4;
     case SESSION:return 14;case AMP_ENV:case FILTER_ENV:return 5;case VOICING:return track()->patch.instrument==INST_CHORD?7:8;case CHORD_EDIT:return 9;case LOCKS:return LOCK_COUNT*2;case PRESETS:return factory_preset_count()+USER_PRESETS;case ENGINE_SETTINGS:return engine_rows();case ARRANGE:return 3+CHAIN_SLOTS;case CHAIN_EDIT:return 2;case BACKUP:return 2; case MIXER:return TRACKS+1;case CHANNEL:return 5;case FX:return 5;case EFFECT:return s_effect==2?2:3;case DRIVE_SETTINGS:return 4;
     case TRACK_EQ:case MASTER_EQ:return 7;case MASTER:case MASTER_COMP:case FM_OP:return 3;
     case OSC_LIST:return 5;
@@ -326,7 +326,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
   row=field_row(s_screen,row);
   label[0]=value[0]=0;
   if(s_screen==TRACK) {
-    static const char *labels[]={"Steps","Sound","Step details","Mixer","Effects","Waveform"};
+    static const char *labels[]={"Steps","Sound","Step details","Mixer","Effects","EQ","Waveform"};
     snprintf(label,lsize,"%s",labels[row]);
     if(row==2)snprintf(value,vsize,"%02d",s_step+1);else snprintf(value,vsize,">");
   } else if(s_screen==CHANNEL) {
@@ -663,7 +663,7 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
       else if(row==1) enter(SOUND);
       else if(row==2) enter(DETAIL);
       else if(row==3) {s_channel_from_track=true;enter(CHANNEL);}
-      else if(row==4){s_fx_from_track=true;enter(FX);}else enter(SCOPE);
+      else if(row==4){s_fx_from_track=true;enter(FX);}else if(row==5){s_eq_from_track=true;enter(TRACK_EQ);}else enter(SCOPE);
       break;
     case GRID:storage_checkpoint(&s_song,&s_io);step()->velocity=step()->velocity?0:100;s_dirty=true;phone_sync();break;
     case SCOPE:enter(SOUND);break;
@@ -696,7 +696,7 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
       else if(row==1){storage_checkpoint(&s_song,&s_io);track()->muted=!track()->muted;s_dirty=true;phone_sync();}
       else if(row==2){s_solo=s_solo==s_track?-1:s_track;s_engine.solo=s_solo;phone_sync();}
       else if(row==3){s_fx_from_track=false;enter(FX);}
-      else enter(TRACK_EQ);
+      else {s_eq_from_track=false;enter(TRACK_EQ);}
       break;
     case SESSION:
       if(row==0) toggle_play();
@@ -735,7 +735,7 @@ static void back_click(ClickRecognizerRef recognizer,void *ctx) {
     case MASTER:enter(MIXER);break;
     case MASTER_EQ:enter(MASTER);s_row=1;break;
     case MASTER_COMP:enter(MASTER);s_row=2;break;
-    case TRACK_EQ:enter(CHANNEL);s_row=4;break;
+    case TRACK_EQ:enter(s_eq_from_track?TRACK:CHANNEL);s_row=s_eq_from_track?5:4;break;
     case OSC_EDIT:enter(OSC_LIST);s_row=s_osc;break;
     case OSC_LIST:enter(ENGINE_SETTINGS);s_row=track()->patch.instrument==INST_ARP?6:0;break;
     case FM_OP:enter(FM_MENU);s_row=s_operator+2;break;
