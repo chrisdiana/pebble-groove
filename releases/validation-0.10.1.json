@@ -1,0 +1,23 @@
+{
+  "version": "0.10.1",
+  "factory_presets": 61,
+  "new_melodic_presets": 24,
+  "user_presets": 4,
+  "saved_format_version": 9,
+  "pbw_bytes": 168907,
+  "pbw_sha256": "92117150a22e99ebadc7406f056dc2590f55739f6a836e9a8097adfa5987dd65",
+  "static_footprint_bytes": 128448,
+  "heap_capacity_bytes": 2624,
+  "checks": [
+    "PASS full native ASan/UBSan suite",
+    "PASS 24 distinct audible melodic renders",
+    "PASS note/mute preservation and save/load for each new patch",
+    "PASS phone WASM/native PCM parity and bridge tests",
+    "PASS emery preset navigation/load and visual inspection"
+  ],
+  "notes": [
+    "Classic-inspired interpretations, not exact hardware models.",
+    "Physical watch installation not attempted for this preset update."
+  ],
+  "source_sha256": "5fb35f6ca3e1798d03691eb51616ecfe8f6e1482eb8dd85c34138a08b3085df0"
+}

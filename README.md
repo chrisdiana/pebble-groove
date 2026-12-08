@@ -1,6 +1,6 @@
 # PebbleGroove
 
-Version **0.10.0** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. Watch audio is the default and works without a phone. Optional foreground phone playback uses the same synthesis engine.
+Version **0.10.1** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. Watch audio is the default and works without a phone. Optional foreground phone playback uses the same synthesis engine.
 
 ## Play and navigate
 
@@ -99,7 +99,7 @@ Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An o
 
 **Session → Arrangement** selects Pattern or Song mode, looping and 1–16 chain slots. Each slot selects A1–A4 and 1–16 repetitions. Song mode follows the chain at bar boundaries; with Loop off it releases voices after the final bar and allows a two-second effects tail before stopping. Manual pattern queues still apply at bar boundaries.
 
-**Sound → Presets** offers **37 factory patches and four user slots**. The added bank includes Toms, deep/punch kicks, brush snare, closed/open hats, rim shot, shaker, sub foundation, noise bass, LP4 velvet, bandpass keys, pulse motion, dust arp, glass bells and warm string. Existing user slots retain their saved identities. SELECT loads a factory/occupied user slot, or saves into an empty user slot. **Hold UP** over a user slot to overwrite it with the current sound. A preset includes engine, envelopes, voice/chord settings, oscillators/operators/LFOs, effects, EQ and level; it preserves sequencer steps and mute choices.
+**Sound → Presets** offers **61 factory patches and four user slots**. The added bank includes Toms, deep/punch kicks, brush snare, closed/open hats, rim shot, shaker, sub foundation, noise bass, LP4 velvet, bandpass keys, pulse motion, dust arp, glass bells and warm string. Existing user slots retain their saved identities. SELECT loads a factory/occupied user slot, or saves into an empty user slot. **Hold UP** over a user slot to overwrite it with the current sound. A preset includes engine, envelopes, voice/chord settings, oscillators/operators/LFOs, effects, EQ and level; it preserves sequencer steps and mute choices.
 
 **Session → Undo** restores one previous edit or operation. Entering a value editor checkpoints once; grid toggles, mute, copying, preset operations and restoring a backup also checkpoint. Stop playback before Undo. The checkpoint lives in persistent storage, keeping audio RAM available. Undo is one level, without redo.
 
@@ -253,7 +253,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.10.0.pbw](releases/pebble-groove-0.10.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.10.1.pbw](releases/pebble-groove-0.10.1.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -265,7 +265,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.0.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.1.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -342,3 +342,20 @@ The build rejects stale phone DSP/page assets. Browser tests exercise foreground
 ### Interface and phone expansion (0.10.0)
 
 Adds Session output/touch preferences, foreground phone audio, file backup controls, touch pattern editing, waveform/ADSR views and engine icons. Sixteen factory patches are appended. Perc has stored drum-model metadata; legacy Kick/Snare/Hat/Toms IDs remain accepted internally so saved songs sound the same. v9 explicitly stores the Perc preset model. Streaming Undo plus a stopped-only packed buffer recovers the memory needed for the new interface.
+
+### Expanded melodic preset bank
+
+Twenty-four additional patches follow the existing bank (61 factory patches total); user slots and existing patch identities are preserved. Classic-inspired patches are interpretations using PebbleGroove’s engines, not original factory dumps or exact hardware models.
+
+| Engine | New patches |
+|---|---|
+| Analog | Mini bass, Mini lead, Juno chorus, Juno PWM, Acid 303, Reese bass, Jump brass, String machine |
+| FM4 | DX tine EP, DX solid bass, DX marimba, DX glass pad |
+| FM2 | FM2 rubber, FM2 chime |
+| Synth | Chip pulse, Pure organ |
+| Chords | Dream ninth, House minor7 |
+| Wavetable | Hollow motion, Vocal cloud |
+| Pluck | Harp pluck, Muted guitar |
+| Arp | Berlin arp, Neon arp |
+
+Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired patches emphasize saw/pulse, PWM and chorus ([Roland’s architecture description](https://www.roland.com/uk/promos/AVP-Posts/Roland-Icon-Series-The-JUNO-106-Synthesizer/?lang=en-GB)). DX-inspired patches use our four-operator FM engine for electric-piano, bass and mallet colors ([Yamaha’s DX history](https://uk.yamaha.com/en/musical-instruments/keyboards/explore/synth-40th/history/chapter02/index.html)); this is a smaller architecture than the DX7. Try bass patches in octaves 2–3, keys and chords in octaves 3–5, and mallets/plucks in octaves 4–6.

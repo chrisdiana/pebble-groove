@@ -22,4 +22,15 @@ static void percussion_presets(void){
  for(int i=0;i<factory_preset_count();++i){factory_preset_apply(tr,i);assert(song_valid(&s));}
  FILE *f=fopen("tests/fixtures/song-v8.bin","rb");assert(f);uint8_t old[SONG_V8_SIZE];assert(fread(old,1,sizeof(old),f)==sizeof(old));fclose(f);assert(song_unpack(&restored,old,sizeof(old)));for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t)assert(restored.patterns[p].tracks[t].timbre.perc==0);
 }
-int main(void){_Static_assert(sizeof(EnvelopeState)==16,"Compact envelope bound");percussion_presets();sub_noise();filters();routing();codec();extremes();puts("PASS: sub octave/noise, four filter responses/extremes, five new LFO targets, v9/preset round trips and v7/v8 defaults");}
+static void melodic_presets(void){
+ assert(factory_preset_count()==61);uint32_t hashes[24];FILE *demo=fopen("artifacts/melodic-presets.pcm","wb");assert(demo);
+ for(int i=37;i<factory_preset_count();++i){Track *tr=tone();Step original=tr->steps[0];tr->muted=1;factory_preset_apply(tr,i);assert(tr->muted==1 && !memcmp(&original,&tr->steps[0],sizeof(Step)));tr->muted=0;assert(song_valid(&s));
+  assert(strlen(factory_preset_name(i))<=16);uint32_t hash=2166136261u;int64_t sum=0;
+  engine_start(&e,&s);e.solo=0;
+  for(int b=0;b<4;++b){engine_render(&e,pcm,4096);assert(fwrite(pcm,sizeof(pcm),1,demo)==1);for(int n=0;n<4096;++n){sum+=(int64_t)pcm[n]*pcm[n];hash=(hash^(uint16_t)pcm[n])*16777619u;}}
+  assert(sum>1000000);for(int j=0;j<i-37;++j)assert(hashes[j]!=hash);hashes[i-37]=hash;
+  PatchData patch;patch_get(&patch,tr);assert(song_pack(&s,packed));assert(song_unpack(&restored,packed,sizeof(packed)));PatchData copy;patch_get(&copy,&restored.patterns[0].tracks[0]);assert(!memcmp(&patch,&copy,sizeof(patch)));
+ }
+ fclose(demo);puts("PASS: 24 distinct audible melodic presets, sequencer/mute preservation, v9 patch round trips");
+}
+int main(void){_Static_assert(sizeof(EnvelopeState)==16,"Compact envelope bound");percussion_presets();melodic_presets();sub_noise();filters();routing();codec();extremes();puts("PASS: sub octave/noise, four filter responses/extremes, five new LFO targets, v9/preset round trips and v7/v8 defaults");}
