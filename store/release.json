@@ -1,5 +1,5 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "saved_format_version": 11,
   "packed_song_bytes": 8634,
   "default_eq_splits_hz": [
@@ -17,17 +17,23 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.12.0.pbw",
-  "pbw_bytes": 169958,
-  "pbw_sha256": "c3ecdd0eeff5f0beb50101ce4e2243cebefa4467c8fa60494a4e4471b358fffb",
-  "static_footprint_bytes": 129064,
-  "heap_capacity_bytes": 2008,
+  "pbw": "releases/pebble-groove-0.13.0.pbw",
+  "pbw_bytes": 169189,
+  "pbw_sha256": "4ee0e69bd644e79ee72440a0ac690736d27690d5bb02f80d647925d11f79d31e",
+  "static_footprint_bytes": 129336,
+  "heap_capacity_bytes": 1736,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS demo load preserves speaker volume",
+    "PASS new factory defaults and full native sanitizer suite",
+    "PASS eight-bar arrangement, eight audible tracks, no clipping and exact DDS table",
+    "PASS phone/native DSP parity",
+    "PASS browser playback and backup files",
+    "PASS demo confirmation, Cancel, Undo, preset/preferences preservation and playback",
     "PASS ordered frequencies, legacy compatibility, v10/v11 migration and all 801 pitch scales",
     "PASS adjusted-frequency native/WASM parity",
     "PASS v11 browser playback and backup files",
@@ -40,7 +46,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "4d8ea123dcb98d0b6aa115f7f8efe853a26c597df197abde70b371bc518b455d",
+  "menu_source_sha256": "e85534f8356e8b52d3b87dad87f1d7d0b3d44e32abb8fabf7ff999a67b3d9a6a",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -58,24 +64,24 @@
         200,
         228
       ],
-      "bytes": 5050,
-      "sha256": "aa16ddf5b373847c2bba0c0f23ebb2c4d6b1ae6393b65873160580b34d09f883"
+      "bytes": 3875,
+      "sha256": "543dac2d73f98ab14b49452266aaa7d15c1a0f59cd0057d4f17a975a4276d981"
     },
     "screenshots/emery_steps.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 3303,
-      "sha256": "01fc0ab6bcd2c06754a2b61a9243919fa5e719d4369ba9e4a53fb7a7ea439569"
+      "bytes": 3267,
+      "sha256": "6588d6d3bc52efda368b52fd00a6390e26df6806619e8a19aef76ca41ddbc442"
     },
     "screenshots/emery_envelope.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 3239,
-      "sha256": "7bd2b39e550f008b09811f78f6a2570ef0e1e4a9b4a819b78f8ea5f758565a37"
+      "bytes": 3240,
+      "sha256": "ec77855dde732d77fab0a75bcdec23c69b0eeb136dbac32d534ca8529c9b5f89"
     },
     "screenshots/emery_mixer.png": {
       "size": [
@@ -83,23 +89,23 @@
         228
       ],
       "bytes": 2788,
-      "sha256": "608c98c708c17bcb79c1a035c92e81e5a5ce5086428cf9d2f7ec19f11cb1edd2"
+      "sha256": "973d4f6e4e4de931464ba860368dda85bdbae2271beebc7a38ef699a285fe209"
     },
     "screenshots/emery_eq.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2751,
-      "sha256": "b7874f13af07f8a324bbeb1440048a7052204c78b559792bd1404524d8a10568"
+      "bytes": 2753,
+      "sha256": "4da316ae875945400fbf903f4f830ec23c227a57c3e2d9234fb0abb8caf15b40"
     },
     "screenshots/banner.png": {
       "size": [
         720,
         320
       ],
-      "bytes": 27690,
-      "sha256": "24857206c948f2670cad28d7d8e0795a34f516ecf7d2d0382d37ec57d9a2c8ff"
+      "bytes": 27716,
+      "sha256": "46c7ffd43fc5152f4b4f0c677679b4f518bae8f46518e109494b87fcf443e32f"
     },
     "resources/store/icon_80x80.png": {
       "size": [

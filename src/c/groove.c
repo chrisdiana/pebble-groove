@@ -17,54 +17,42 @@ const char *track_name(uint8_t t) {
   static const char *names[] = {"Lead", "Bass", "Chords", "Kick", "Snare", "Hat", "Perc", "Arp"};
   return names[t < TRACKS ? t : 0];
 }
+/* Original factory groove: A minor 9 / F major 7 / C major 9 / G add 9.
+   Keep the plain initializer in Pattern mode for callers building new songs. */
 void song_default(Song *s) {
-  memset(s, 0, sizeof(*s));
-  s->version=GROOVE_VERSION; s->bpm=118; s->volume=65;
-  s->arrangement.loop=1;s->arrangement.length=1;for(int i=0;i<CHAIN_SLOTS;++i)s->arrangement.slots[i].repeats=1;
-  s->master.level=100;s->master.compressor.threshold=25;
-  static const uint8_t instruments[]={INST_FM4,INST_ANALOG3,INST_CHORD,INST_KICK,INST_SNARE,INST_HAT,INST_PERC,INST_ARP};
-  static const uint8_t levels[]={55,65,45,90,70,40,65,45};
-  static const uint8_t roots[]={45,43,41,40};
-  for(int p=0;p<PATTERNS;++p) for(int t=0;t<TRACKS;++t) {
-    Track *tr=&s->patterns[p].tracks[t];
-    track_synthesis_default(tr);workflow_default(&tr->workflow);drive_default(&tr->drive);arp_default(&tr->arp);
-    tr->patch=(Patch){.instrument=instruments[t],.wave=WAVE_SAW,.decay=28,
-      .cutoff=70,.resonance=12,.fm=35,.ratio=2,.level=levels[t]};
-    if(t>=3&&t<=5){tr->patch.instrument=INST_PERC;tr->timbre.perc=t-1;}
-    tr->fx=(Effects){.chorus_rate=35,.chorus_depth=35,.delay_time=22,.feedback=35,.room=45,.threshold=25};
-    if(t==0) {tr->patch.decay=36;tr->fx.chorus=15;tr->fx.delay=22;tr->fx.reverb=12;}
-    if(t==1) {tr->patch.cutoff=38;tr->patch.resonance=28;tr->fx.compressor=35;}
-    if(t==2) {
-      tr->patch.wave=WAVE_TRIANGLE;tr->patch.attack=12;tr->patch.decay=85;
-      tr->patch.chord=(p==1||p==2)?CHORD_MAJOR:CHORD_MINOR;
-      tr->fx.chorus=35;tr->fx.reverb=24;
-    }
-    if(t==3) {tr->patch.decay=35;tr->patch.cutoff=100;tr->fx.compressor=50;}
-    if(t==4) {tr->patch.decay=18;tr->patch.cutoff=88;tr->fx.reverb=15;tr->fx.compressor=30;}
-    if(t==5) {tr->patch.decay=6;tr->patch.cutoff=100;tr->fx.reverb=5;}
-    if(t==6) {tr->patch.decay=27;tr->patch.cutoff=85;tr->fx.delay=12;tr->fx.reverb=18;}
-    if(t==7) {tr->patch.wave=WAVE_TRIANGLE;tr->patch.decay=25;tr->patch.cutoff=75;tr->patch.chord=(p==1||p==2)?CHORD_MAJOR:CHORD_MINOR;tr->workflow.amp_mode=1;tr->workflow.sustain=60;tr->workflow.release=10;tr->fx.delay=20;tr->fx.reverb=12;}
-    for(int n=0;n<STEPS;++n) {
-      Step *st=&tr->steps[n]; bool hit=false;
-      switch(t) {
-        case 0: {
-          static const uint8_t melody[]={24,31,27,36,31,24};
-          st->note=roots[p]+melody[(n/3+p)%6];hit=n%3==0;
-          if(hit&&n%2)st->cutoff=80;
-          break;
-        }
-        case 1:st->note=roots[p]+(n==10?7:0);hit=n%4==0||n==6||n==10;break;
-        case 2:st->note=roots[p]+12;hit=n==0||n==8;break;
-        case 3:st->note=36;hit=n%4==0||(p==2&&n==11);break;
-        case 4:st->note=50;hit=n%8==4||(p==3&&n>=14);break;
-        case 5:st->note=78;hit=n%2==0||(p==1&&n%4==3);break;
-        case 6:st->note=n<14?45:40;hit=n==14||(p==3&&n==15);break;
-        default:st->note=roots[p]+12;hit=n==0||n==8;break;
-      }
-      st->velocity=hit?(n%4?85:110):0;
+  memset(s,0,sizeof(*s));s->version=GROOVE_VERSION;s->bpm=118;s->volume=65;
+  s->arrangement.loop=1;s->arrangement.length=1;s->master.level=100;s->master.compressor.threshold=25;
+  for(int i=0;i<CHAIN_SLOTS;++i)s->arrangement.slots[i].repeats=1;
+  static const uint8_t presets[]={45,37,53,23,10,25,27,20},levels[]={50,64,55,82,82,48,48,48};
+  static const uint8_t root[]={45,41,36,43},quality[]={CHORD_MIN9,CHORD_MAJ7,CHORD_MAJ9,CHORD_ADD9};
+  static const uint8_t lead[4][16]={
+    {76,0,0,0,72,0,71,0,69,0,0,72,0,0,76,0},
+    {69,0,0,72,0,0,76,0,74,0,0,72,0,0,69,0},
+    {67,0,71,0,0,74,0,0,76,0,74,0,0,72,0,67},
+    {71,0,0,69,0,0,67,0,74,0,0,71,0,0,69,67}};
+  for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t){
+    Track *tr=&s->patterns[p].tracks[t];factory_preset_apply(tr,p==3&&t==6?21:presets[t]);tr->patch.level=levels[t];
+    if(t==0){tr->fx.chorus=12;tr->fx.delay=16;tr->fx.feedback=25;tr->fx.reverb=12;tr->workflow.release=16;}
+    if(t==1){tr->patch.cutoff=36;tr->patch.resonance=22;tr->workflow.release=8;tr->workflow.glide=4;tr->fx.compressor=20;}
+    if(t==2){tr->patch.chord=quality[p];tr->patch.attack=15;tr->workflow.release=60;tr->fx.chorus=20;tr->fx.reverb=18;}
+    if(t==3){tr->patch.decay=38;tr->fx.compressor=25;}
+    if(t==4){tr->patch.decay=17;tr->fx.reverb=12;}
+    if(t==5){tr->patch.decay=p==1?18:7;tr->patch.cutoff=95;}
+    if(t==6){tr->fx.reverb=15;tr->patch.decay=p==3?30:10;tr->patch.tune=0;}
+    if(t==7){tr->patch.chord=quality[p];tr->arp.rate=1;tr->arp.octaves=2;tr->arp.direction=ARP_BOUNCE;tr->arp.gate=45;tr->fx.delay=16;tr->fx.feedback=25;tr->fx.reverb=10;}
+    for(int n=0;n<STEPS;++n){Step *st=&tr->steps[n];*st=(Step){.note=60,.gate=75};
+      if(t==0&&lead[p][n]){st->note=lead[p][n];st->velocity=n==0?105:92;st->gate=n==0||n==8?95:70;}
+      if(t==1){st->note=root[p]+(n==6||n==14?7:n==10?12:0);if(n==0||n==3||n==6||n==8||n==10||n==14){st->velocity=n%4?88:108;st->gate=55;}}
+      if(t==2){st->note=root[p]+12;if(n==0||n==8){st->velocity=n?66:82;st->gate=100;}}
+      if(t==3){st->note=36;if(n%4==0)st->velocity=112;if(p==3&&n==15)st->velocity=65;}
+      if(t==4){st->note=50;if(n==4||n==12)st->velocity=108;if(p==3&&(n==11||n==15))st->velocity=n==11?35:60;}
+      if(t==5){st->note=78;if(n%4==2)st->velocity=80;if((p>=2)&&(n==1||n==7||n==9||n==15))st->velocity=42;}
+      if(t==6){st->note=65;if(p<3&&(n==3||n==11||(p==2&&(n==7||n==15))))st->velocity=48;if(p==3&&(n==10||n==13||n==15)){st->note=n==10?52:n==13?48:43;st->velocity=n==15?80:58;}}
+      if(t==7){st->note=root[p]+12;if(n==0||n==8)st->velocity=n?58:72;}
     }
   }
 }
+void song_demo(Song *s){song_default(s);s->swing=6;s->master.level=94;s->master.compressor.amount=20;s->master.compressor.threshold=35;s->arrangement.mode=1;s->arrangement.length=4;for(int p=0;p<4;++p)s->arrangement.slots[p]=(ChainSlot){p,2};}
 static bool eq_valid(const Equalizer *eq) {
   return eq->low>=-12 && eq->low<=12 && eq->mid>=-12 && eq->mid<=12 && eq->high>=-12 && eq->high<=12 && eq->low_mid>=-12 && eq->low_mid<=12 && eq->high_mid>=-12 && eq->high_mid<=12 && eq->preamp>=-12 && eq->preamp<=12 && eq->bypass<=1 && equalizer_frequency_valid(eq);
 }

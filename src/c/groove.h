@@ -132,6 +132,7 @@ typedef struct {
   int8_t queued, solo;
 } Engine;
 void song_default(Song *song);
+void song_demo(Song *song);
 bool song_valid(const Song *song);
 void engine_start(Engine *engine, Song *song);
 void engine_render(Engine *engine, int16_t *out, size_t count);

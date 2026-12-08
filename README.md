@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.12.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.13.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -45,7 +45,7 @@ There are **30 chord types**: minor, major, sus2, sus4, diminished, augmented, p
 
 The Sound menu contains Instrument, Tune, Engine settings, Filter, LFOs, Amp envelope, Presets, Voice / chord and Chord. **Sound → Filter** groups Cutoff, Resonance, Filter type and Filter envelope. Chord quality is last for non-Chords instruments; the dedicated Chords instrument keeps quality beside the root note in step editing. Edit the full ADSR in Amp envelope. Engine settings contains waveform for Synth/Chords, oscillators for Analog, FM amount/ratio for FM2, FM amount and operators for FM4, drum model for Perc, and the Wavetable/Pluck controls. Arp shows its six performance controls followed by its selected source engine’s controls. Sound changes apply at the next triggered hit. Level is in the Mixer.
 
-Each step has a note (C0–C7), velocity (0–127; zero means rest), cutoff lock (Off or 1–100), gate length and tie, plus six additional parameter locks. Toggling a step on sets velocity to 100. The initial installation includes four eight-track demo patterns.
+Each step has a note (C0–C7), velocity (0–127; zero means rest), cutoff lock (Off or 1–100), gate length and tie, plus six additional parameter locks. Toggling a step on sets velocity to 100. Fresh installations include **Neon Causeway**, an original eight-bar demo using four patterns and a looping arrangement. Existing saved songs are retained on upgrade.
 
 ## Oscillators, FM operators and LFOs
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.12.0.pbw](releases/pebble-groove-0.12.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.13.0.pbw](releases/pebble-groove-0.13.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.12.0.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.13.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,7 +372,7 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.12.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.13.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
 ### Sound menu cleanup (0.10.3)
 
@@ -393,3 +393,11 @@ Track → EQ opens the same channel EQ directly; Back returns to the selected EQ
 In Track → EQ or Master → EQ, scroll below Bypass to Low split, Low-mid split, High-mid split and High split. SELECT edits a frequency; UP/DOWN chooses the next valid Hz setting. Neighboring splits cannot cross. Each split has eight choices, constrained by its neighbors; changing an upper split can make more lower-split choices available. Existing songs retain their crossover frequencies and audio response. v11 saves the frequency choices in songs, user presets, Undo and file backups, with v1–v10 save migration. The pitch lookup is losslessly compressed; all 801 original pitch scales match exactly.
 
 [Track EQ frequency controls](docs/previews/eq-frequency-track.png) · [Master EQ frequency controls](docs/previews/eq-frequency-master.png).
+
+### Load the factory demo
+
+Open **Session → Load demo**, then choose **Load demo** on the Neon Causeway confirmation screen. Cancel or Back leaves the current song unchanged. Loading replaces the current song’s notes, patterns, patches, mix and arrangement, while retaining all four user-preset slots, speaker volume, audio-output preference and Touch preference. **Session → Undo** restores the previous song until another edit replaces the Undo snapshot. Back up a song first if you want to keep it beyond that.
+
+Neon Causeway runs at 118 BPM with 6% swing. A1–A4 follow Am9, Fmaj7, Cmaj9 and Gadd9, two bars each. It combines FM tine keys, Mini-style analog bass, soft extended chords, kick/snare/offbeat hats, rim/tom fills and a plucked arpeggiator. Press and hold SELECT to play; Song mode follows the eight-bar chain.
+
+[Load-demo confirmation](docs/previews/demo-confirm.png) · [Demo playback](docs/previews/demo-playing.png).

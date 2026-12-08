@@ -1,0 +1,135 @@
+{
+  "version": "0.13.0",
+  "saved_format_version": 11,
+  "packed_song_bytes": 8634,
+  "default_eq_splits_hz": [
+    250,
+    800,
+    2500,
+    5000
+  ],
+  "status": "prepared; not uploaded or published",
+  "name": "PebbleGroove",
+  "developer": "Chris Diana",
+  "category": "tools",
+  "platforms": [
+    "emery"
+  ],
+  "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
+  "repository_visibility": "private; public source link omitted",
+  "pbw": "releases/pebble-groove-0.13.0.pbw",
+  "pbw_bytes": 169189,
+  "pbw_sha256": "4ee0e69bd644e79ee72440a0ac690736d27690d5bb02f80d647925d11f79d31e",
+  "static_footprint_bytes": 129336,
+  "heap_capacity_bytes": 1736,
+  "checks": [
+    "PASS PBW metadata, launcher resource and bundled phone files",
+    "PASS store artwork sizes, formats, animation and hashes",
+    "PASS release emulator playback and navigation",
+    "PASS visual review of store captures, icons and banner",
+    "PASS clean exit; zero remaining app allocations",
+    "PASS demo load preserves speaker volume",
+    "PASS new factory defaults and full native sanitizer suite",
+    "PASS eight-bar arrangement, eight audible tracks, no clipping and exact DDS table",
+    "PASS phone/native DSP parity",
+    "PASS browser playback and backup files",
+    "PASS demo confirmation, Cancel, Undo, preset/preferences preservation and playback",
+    "PASS ordered frequencies, legacy compatibility, v10/v11 migration and all 801 pitch scales",
+    "PASS adjusted-frequency native/WASM parity",
+    "PASS v11 browser playback and backup files",
+    "PASS track/master frequency edits, restore and playback",
+    "PASS direct/mixer EQ identity, Back routing and playback",
+    "PASS five-band DSP, legacy-audio parity, v9/v10 migration, native sanitizer suite",
+    "PASS v9 persisted-bank migration and custom Track 8 preservation",
+    "PASS active EQ phone/native PCM parity and file bridge",
+    "PASS browser player and v10 backup files",
+    "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
+  ],
+  "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
+  "menu_source_sha256": "e85534f8356e8b52d3b87dad87f1d7d0b3d44e32abb8fabf7ff999a67b3d9a6a",
+  "physical_device_checks_remaining": [
+    "Install this candidate on Pebble Time 2",
+    "Validate foreground phone audio/headphone routing and native backup file pickers"
+  ],
+  "selected_screenshots": [
+    "screenshots/emery_overview.gif",
+    "screenshots/emery_steps.png",
+    "screenshots/emery_envelope.png",
+    "screenshots/emery_mixer.png",
+    "screenshots/emery_eq.png"
+  ],
+  "assets": {
+    "screenshots/emery_overview.gif": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3875,
+      "sha256": "543dac2d73f98ab14b49452266aaa7d15c1a0f59cd0057d4f17a975a4276d981"
+    },
+    "screenshots/emery_steps.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3267,
+      "sha256": "6588d6d3bc52efda368b52fd00a6390e26df6806619e8a19aef76ca41ddbc442"
+    },
+    "screenshots/emery_envelope.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3240,
+      "sha256": "ec77855dde732d77fab0a75bcdec23c69b0eeb136dbac32d534ca8529c9b5f89"
+    },
+    "screenshots/emery_mixer.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2788,
+      "sha256": "973d4f6e4e4de931464ba860368dda85bdbae2271beebc7a38ef699a285fe209"
+    },
+    "screenshots/emery_eq.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2753,
+      "sha256": "4da316ae875945400fbf903f4f830ec23c227a57c3e2d9234fb0abb8caf15b40"
+    },
+    "screenshots/banner.png": {
+      "size": [
+        720,
+        320
+      ],
+      "bytes": 27716,
+      "sha256": "46c7ffd43fc5152f4b4f0c677679b4f518bae8f46518e109494b87fcf443e32f"
+    },
+    "resources/store/icon_80x80.png": {
+      "size": [
+        80,
+        80
+      ],
+      "bytes": 3383,
+      "sha256": "0088b5691a8f225604f36ef8e824adef765e2a3adf5deff297ecd2f974bff7ee"
+    },
+    "resources/store/icon_144x144.png": {
+      "size": [
+        144,
+        144
+      ],
+      "bytes": 884,
+      "sha256": "ede2f83bab792b557bd08ceb51bb18bb7da89b6f80a4349083203c6b3d47e2ee"
+    },
+    "resources/images/launcher_icon.png": {
+      "size": [
+        25,
+        25
+      ],
+      "bytes": 122,
+      "sha256": "a8769211191e0dfc36610fa8e028aec5ac4e484534c1bc470bb3c54dc6979b4d"
+    }
+  }
+}

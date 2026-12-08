@@ -7,18 +7,18 @@
     "src/pkjs/protocol.js": "83bec633ec038f16111fd0e6983236b819cbed62e475ef630c49b308268baad8",
     "tools/build_phone.sh": "ebc240a0c1a632e8a3e3955b05cf47686182622829aa886dd6373b2223fea71b",
     "tools/build_phone.py": "0b6b0466aab4214b7c453dd2d807a413c26231029a1958cd168d822b7392b769",
-    "src/c/groove.c": "7c3c9bec87ab6091ee430a9ea8c3e423acc70c2560de166494bb668feb8abf34",
-    "src/c/groove.h": "21f0b9a893677783d887c44981cebbdbc3b4e0aa15d0a6891e8fd994ae1c10b5",
+    "src/c/groove.c": "0312f00c04c559ee75a5410349231d9b568ac47a535b3d6394d19401fe968e3d",
+    "src/c/groove.h": "9a8e903b7e501378bdcf4d192bed015368b3655329c4aecd0272faf28df8469e",
     "src/c/workflow.c": "5fb35f6ca3e1798d03691eb51616ecfe8f6e1482eb8dd85c34138a08b3085df0",
-    "src/c/engines.c": "7a77920553c0a3b5e5bc81db87a312cacc39525904a860f5db8fd753fbe57e1a",
+    "src/c/engines.c": "5fa22decb93dde88bc77d8b6e7cb860303abcf5648eb765cf186d9d039bc28b8",
     "src/c/drive.c": "976b8079a8bf8a21c11eb58f16850ac1ed6d86f39a4b3fc5366c863e46d8de3f",
     "src/c/arp.c": "ff21c847337a2911ac119392560e3ff7fd03ef062f60817546c4dad2c98ced07",
-    "src/c/synthesis.c": "e0692b35bf8f89578db6ced39e2ca354e1660bbecfd73108c3cb71a23f3e6ff0",
+    "src/c/synthesis.c": "61e53951c09668ae52cc2d7d70ff3c1518e7ce8287c65db0cfad3ec10a94aa40",
     "src/c/storage.c": "ba0fd34679039185b7ba695f36598db1be796731417d0ba32dc26aa8aef00cc3",
     "src/c/storage.h": "442be61be5d19615d7fa95ac287fb99de6ea1d27a9e00f82d6e751fd0daab98e",
-    "src/c/tables.h": "c34a9ef24147b56899d3b6b3c1e8fc413f48fb40a67948c091cf674c263b267e",
+    "src/c/tables.h": "8341e2577a02a89abcd6274c3d631ea9fdd6503332f50e1bbe13edb2c97aff85",
     "src/c/wavetables.h": "e8008acb1b5ffeeb7591d8afb149486c8250d1278b069637f576faa36fcf38b8",
     "src/c/pitch_residuals.h": "3004467c26a6a2eeb220fc1b2f9406d0d7ed6c08929f086b2e7186e4e0eb7520"
   },
-  "config_sha256": "98ec4ebca55c861deca650c8d7900e402098536f8fca5138fd2dcb8359bebe20"
+  "config_sha256": "f20a3940134105dba4ef70271a5afbf5d67619f219b73fef3a6262600a7346db"
 }

@@ -1,6 +1,6 @@
 A full-featured groovebox on your wrist.
 
-Turn your Pebble Time 2 into a tiny music studio. Build beats, write basslines and melodies, explore rich chords, and shape your own sounds across eight tracks. Play directly through the watch's speaker—no phone connection needed for standalone music making.
+Turn your Pebble Time 2 into a tiny music studio. Start with Neon Causeway, a complete eight-bar demo, or build your own groove. Build beats, write basslines and melodies, explore rich chords, and shape your own sounds across eight tracks. Play directly through the watch's speaker—no phone connection needed for standalone music making.
 
 CREATE YOUR GROOVE
 Eight flexible tracks, four 16-step patterns, adjustable tempo and swing, pattern chaining, note velocity, gates, ties and per-step parameter locks. Add motion with an arpeggiator featuring multiple directions, octave ranges and selectable synth sources.

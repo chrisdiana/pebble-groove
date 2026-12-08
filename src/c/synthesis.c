@@ -33,10 +33,10 @@ void synthesis_start(Engine *e){
 static uint32_t limit_increment(uint64_t increment){return increment>MAX_INCREMENT?MAX_INCREMENT:increment;}
 void synthesis_retune_voice(Voice *v,int32_t cents){
   cents=clamp(cents,0,12700);int note=cents/100,rem=cents%100;
-  v->increment=limit_increment((uint64_t)INCREMENT[note]*cents_scale(rem+400)/1048576);
-  if(v->patch.instrument==INST_ANALOG3)for(int o=0;o<3;++o){AnalogOsc *p=&v->synth.oscillators[o];int n=clamp(note+p->octave*12,0,127);v->osc_inc[o]=limit_increment((uint64_t)INCREMENT[n]*cents_scale(rem+p->detune+400)/1048576);}
+  v->increment=limit_increment((uint64_t)note_increment(note)*cents_scale(rem+400)/1048576);
+  if(v->patch.instrument==INST_ANALOG3)for(int o=0;o<3;++o){AnalogOsc *p=&v->synth.oscillators[o];int n=clamp(note+p->octave*12,0,127);v->osc_inc[o]=limit_increment((uint64_t)note_increment(n)*cents_scale(rem+p->detune+400)/1048576);}
   if(v->patch.instrument==INST_FM4)for(int o=0;o<4;++o){FmOperator *p=&v->synth.operators[o];v->op_inc[o]=limit_increment(p->ratio?(uint64_t)v->increment*p->ratio:v->increment/2);}
-  for(int o=0;o<v->chord_count-1;++o)v->chord_inc[o]=INCREMENT[clamp(note+v->workflow.intervals[o+1]-v->workflow.intervals[0],0,127)];
+  for(int o=0;o<v->chord_count-1;++o)v->chord_inc[o]=note_increment(clamp(note+v->workflow.intervals[o+1]-v->workflow.intervals[0],0,127));
 }
 void synthesis_prepare_voice(Voice *v,const Track *tr,int32_t cents){v->synth=tr->synth;
   if(v->patch.instrument==INST_FM4)for(int o=0;o<4;++o){FmOperator *p=&v->synth.operators[o];v->op_decay[o]=p->decay==100?0:160+p->decay*160;}

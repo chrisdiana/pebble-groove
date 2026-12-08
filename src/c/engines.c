@@ -22,7 +22,7 @@ void new_engine_prepare(Voice *v,uint32_t seed){
   int highest=v->pitch_target;
   if(v->glide_samples && v->pitch_start>highest)highest=v->pitch_start;
   for(int l=0;l<2;++l)if(v->synth.lfos[l].target==LFO_PITCH)highest+=v->synth.lfos[l].depth*2;
-  uint32_t inc=INCREMENT[clamp((highest+99)/100,0,127)];
+  uint32_t inc=note_increment(clamp((highest+99)/100,0,127));
   int length=clamp((int)((8589934592ull/inc-1)/2),2,64);v->plucked.length=length;
   int noise_mix=engine_parameter_get(&v->synth,INST_PLUCK,4),bright=engine_parameter_get(&v->synth,INST_PLUCK,2);
   int16_t excitation[64];int32_t smooth=0,sum=0;seed=seed?seed:1;
