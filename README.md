@@ -1,6 +1,6 @@
 # PebbleGroove
 
-**A music studio on your wrist.** Build beats, write melodies and shape your own sounds with an eight-track groovebox for Pebble Time 2. Play through the watch’s speaker wherever inspiration strikes, or switch to the foreground phone player for headphone listening.
+**A full-featured groovebox on your wrist.** Build beats, write melodies and shape your own sounds with an eight-track groovebox for Pebble Time 2. Play through the watch’s speaker wherever inspiration strikes, or switch to the foreground phone player for headphone listening.
 
 - **Create complete grooves:** four 16-step patterns, swing, pattern chaining, parameter locks and a dedicated arpeggiator.
 - **Explore a full synth palette:** three-oscillator Analog, two- and four-operator FM, Wavetable, Pluck, Synth, Chords and Perc engines.
