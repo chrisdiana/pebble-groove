@@ -7,6 +7,8 @@ enum { OP=1,SESSION,OFFSET,LENGTH,HASH,DATA,STATUS };
 static Song *song;static SaveState *save;static const StorageIO *io;static void (*notice)(const char *);
 static uint32_t session,offset,checksum,last_session,transfer_size;static bool active,exporting,committed;static uint8_t pending_op,retries;
 static AppTimer *timer;
+static void (*control_handler)(DictionaryIterator *);
+void backup_set_control_handler(void (*handler)(DictionaryIterator *)){control_handler=handler;}
 static uint32_t hash(const uint8_t *p,size_t size){uint32_t h=2166136261u;for(size_t i=0;i<size;++i)h=(h^p[i])*16777619u;return h;}
 static void cancel(void){if(timer){app_timer_cancel(timer);timer=NULL;}}
 static uint32_t number(DictionaryIterator *it,int key){Tuple *t=dict_find(it,key);return t?t->value->uint32:0;}
@@ -20,9 +22,10 @@ static void arm(void){cancel();timer=app_timer_register(exporting?2500:30000,exp
 static void next(void){pending_op=offset>=transfer_size?4:3;retries=0;send(pending_op,offset,0);arm();}
 void backup_export(void){if(active){notice("Backup already in progress");return;}notice("Preparing phone backup");if(!song_pack(song,storage_buffer())){notice("Backup validation failed");return;}session=(uint32_t)time(NULL)^save->generation;offset=0;transfer_size=SONG_PACKED_SIZE;checksum=hash(storage_buffer(),transfer_size);active=exporting=true;committed=false;pending_op=2;retries=0;send(2,0,0);arm();notice("Sending backup to phone");}
 static void received(DictionaryIterator *it,void *ctx){(void)ctx;uint32_t op=number(it,OP),sid=number(it,SESSION),off=number(it,OFFSET);
+  if(op>=7){if(control_handler)control_handler(it);return;}
   if(op==1){backup_export();return;}
   if(op==6){cancel();active=false;notice("Backup canceled");return;}
-  if(op==2){if(active && (sid!=session || exporting)){return;}if(number(it,LENGTH)!=SONG_PACKED_SIZE && number(it,LENGTH)!=SONG_V5_SIZE && number(it,LENGTH)!=SONG_V6_SIZE && number(it,LENGTH)!=SONG_V7_SIZE)return;
+  if(op==2){if(active && (sid!=session || exporting)){return;}if(number(it,LENGTH)!=SONG_PACKED_SIZE && number(it,LENGTH)!=SONG_V5_SIZE && number(it,LENGTH)!=SONG_V6_SIZE && number(it,LENGTH)!=SONG_V7_SIZE && number(it,LENGTH)!=SONG_V8_SIZE)return;
     if(!active){active=true;exporting=false;transfer_size=number(it,LENGTH);session=sid;offset=0;checksum=number(it,HASH);committed=false;notice("Receiving phone backup");}send(5,offset,0);arm();return;}
   if(op==4 && !active && committed && sid==last_session){session=sid;send(5,transfer_size,0);return;}
   if(!active || sid!=session)return;

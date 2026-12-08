@@ -6,7 +6,7 @@
 #define STEPS 16
 #define PATTERNS 4
 #define SAMPLE_RATE 16000
-#define GROOVE_VERSION 8
+#define GROOVE_VERSION 9
 #define DELAY_SAMPLES 2048
 #define CHORUS_SAMPLES 512
 #define REVERB_SAMPLES (149+211+263+293+71)
@@ -64,7 +64,7 @@ enum { ARP_UP,ARP_DOWN,ARP_BOUNCE,ARP_RANDOM,ARP_DIRECTION_COUNT };
 typedef struct { uint8_t source,rate,direction,octaves,gate,latch; } Arpeggiator;
 typedef struct { Step root;uint32_t next,seed,cursor,window;uint8_t held,rate; } ArpState;
 enum { FILTER_LP2,FILTER_LP4,FILTER_HP,FILTER_BP,FILTER_COUNT };
-typedef struct { uint8_t sub,noise,filter; } Timbre;
+typedef struct { uint8_t sub,noise,filter,perc; } Timbre;
 typedef struct { Patch patch;Effects fx;Equalizer eq;Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp;Timbre timbre; } PatchData;
 typedef struct { Step steps[STEPS]; Patch patch; Effects fx; uint8_t muted; Equalizer eq; Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp;Timbre timbre; } Track;
 typedef struct { uint8_t pattern,repeats; } ChainSlot;
@@ -123,6 +123,7 @@ typedef struct {
   uint8_t delay[TRACKS][DELAY_SAMPLES];
   int16_t chorus[TRACKS][CHORUS_SAMPLES];
   int16_t reverb[TRACKS][REVERB_SAMPLES];
+  int8_t scope_track,scope[64];uint8_t scope_pos;
   uint16_t meters[TRACKS];
   uint32_t noise, remaining, fraction;
   uint64_t samples;
@@ -137,6 +138,7 @@ void engine_render(Engine *engine, int16_t *out, size_t count);
 void engine_queue(Engine *engine, uint8_t pattern);
 uint32_t engine_step_duration(const Song *song, uint8_t step, uint32_t *fraction);
 const char *instrument_name(uint8_t instrument);
+uint8_t instrument_next(uint8_t instrument,int delta);
 const char *wave_name(uint8_t wave);
 const char *track_name(uint8_t track);
 const char *chord_name(uint8_t chord);

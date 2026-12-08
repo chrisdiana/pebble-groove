@@ -6,7 +6,8 @@
 #define SONG_V5_SIZE 7900
 #define SONG_V6_SIZE 8044
 #define SONG_V7_SIZE 8260
-#define SONG_PACKED_SIZE 8376
+#define SONG_V8_SIZE 8376
+#define SONG_PACKED_SIZE 8412
 typedef struct {
   int (*read)(uint32_t key,void *bytes,size_t size,void *ctx);
   int (*write)(uint32_t key,const void *bytes,size_t size,void *ctx);
@@ -25,6 +26,8 @@ bool storage_checkpoint(const Song *song,const StorageIO *io);
 bool storage_undo(Song *song,const StorageIO *io);
 /* Shared app-task scratch; callers must serialize transfers and saves. */
 uint8_t *storage_buffer(void);
+/* Stopped-only pack/import buffer; never used by streaming live checkpoints. */
+void storage_set_buffer(uint8_t *buffer);
 
 /* Optional app-task workspace. The watch lends its stopped audio engine's
    union storage, so loading/import/Undo never needs a second heap Song. */

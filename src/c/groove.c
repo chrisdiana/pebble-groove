@@ -3,8 +3,11 @@
 #include "tables.h"
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 const char *instrument_name(uint8_t i) {
-  static const char *names[] = {"Kick", "Snare", "Hat", "Synth", "FM 2", "Chords", "Toms", "Perc", "Analog", "FM 4", "Wavetable", "Pluck", "Arp"};
+  static const char *names[] = {"Perc", "Perc", "Perc", "Synth", "FM 2", "Chords", "Perc", "Perc", "Analog", "FM 4", "Wavetable", "Pluck", "Arp"};
   return names[i < INST_COUNT ? i : 0];
+}
+uint8_t instrument_next(uint8_t i,int delta){
+ int n=i<3||i==INST_TOM?INST_PERC:i;do{n+=delta>0?1:-1;if(n<INST_SYNTH)return INST_SYNTH;if(n>=INST_COUNT)return INST_ARP;}while(n==INST_TOM);return n;
 }
 const char *wave_name(uint8_t i) {
   static const char *names[] = {"Sine", "Triangle", "Saw", "Square"};
@@ -27,6 +30,7 @@ void song_default(Song *s) {
     track_synthesis_default(tr);workflow_default(&tr->workflow);drive_default(&tr->drive);arp_default(&tr->arp);
     tr->patch=(Patch){.instrument=instruments[t],.wave=WAVE_SAW,.decay=28,
       .cutoff=70,.resonance=12,.fm=35,.ratio=2,.level=levels[t]};
+    if(t>=3&&t<=5){tr->patch.instrument=INST_PERC;tr->timbre.perc=t-1;}
     tr->fx=(Effects){.chorus_rate=35,.chorus_depth=35,.delay_time=22,.feedback=35,.room=45,.threshold=25};
     if(t==0) {tr->patch.decay=36;tr->fx.chorus=15;tr->fx.delay=22;tr->fx.reverb=12;}
     if(t==1) {tr->patch.cutoff=38;tr->patch.resonance=28;tr->fx.compressor=35;}
@@ -71,7 +75,7 @@ static bool track_patch_valid(const Track *tr){
         v->resonance > 100 || v->fm > 100 || v->ratio < 1 || v->ratio > 8 ||
         v->level > 100 || v->tune < -24 || v->tune > 24 || v->chord >= CHORD_COUNT) return false;
     if(tr->drive.type>=DRIVE_TYPE_COUNT || tr->drive.amount>100 || tr->drive.tone>100 || tr->drive.mix>100)return false;
-    if(tr->timbre.sub>100 || tr->timbre.noise>100 || tr->timbre.filter>=FILTER_COUNT)return false;
+    if(tr->timbre.sub>100 || tr->timbre.noise>100 || tr->timbre.filter>=FILTER_COUNT || tr->timbre.perc>4)return false;
     if(!eq_valid(&tr->eq) || !synthesis_valid(&tr->synth) || !workflow_valid(&tr->workflow) || !arp_valid(&tr->arp))return false;
     const uint8_t *fx=(const uint8_t *)&tr->fx;
     for(size_t i=0;i<sizeof(tr->fx);++i) if(fx[i]>100) return false;
@@ -102,7 +106,7 @@ uint32_t engine_step_duration(const Song *s, uint8_t step, uint32_t *fraction) {
 }
 void engine_start(Engine *e, Song *song) {
   memset(e, 0, sizeof(*e)); e->song = song; e->pattern = song->current;
-  e->queued = -1; e->solo = -1; e->noise = 0x31415926;
+  e->queued = -1; e->solo = -1;e->scope_track=-1; e->noise = 0x31415926;
   for(int t=0;t<TRACKS;++t)e->fx[t].compressor.gain=32768;
   memset(e->delay,255,sizeof(e->delay));
   for(int t=0;t<TRACKS;++t){e->step_level[t]=e->step_delay[t]=-1;e->last_pitch[t]=-1;}
@@ -213,7 +217,9 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
   if(p->instrument==INST_WAVETABLE && inc>1932735283u)inc=1932735283u;
   e->noise ^= e->noise << 13; e->noise ^= e->noise >> 17; e->noise ^= e->noise << 5;
   int32_t noise = (int16_t)(e->noise >> 16);
-  switch (p->instrument) {
+  int instrument=p->instrument;
+  if(instrument==INST_PERC){static const uint8_t model[]={INST_PERC,INST_TOM,INST_KICK,INST_SNARE,INST_HAT};if(v->timbre.perc<5)instrument=model[v->timbre.perc];}
+  switch (instrument) {
     case INST_ANALOG3:value=analog_sample(e,v,t);break;
     case INST_FM4:value=fm4_sample(e,v,t,env);break;
     case INST_WAVETABLE:value=wavetable_sample(e,v,t);break;
@@ -399,6 +405,7 @@ void engine_render(Engine *e, int16_t *out, size_t count) {
       value=value*(e->step_level[t]>=0?e->step_level[t]:tr->patch.level)/100;
       int32_t peak=value<0?-value:value;
       if(peak>e->meters[t])e->meters[t]=clamp(peak,0,32767);
+      if(e->scope_track==t && !(e->samples&7))e->scope[e->scope_pos++&63]=clamp(value/256,-127,127);
       mix+=value;
     }
     int32_t bus=equalizer_process(&e->master_eq,&e->song->master.eq,mix/4);

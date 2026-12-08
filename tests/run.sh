@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 mkdir -p build/tests artifacts
 cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c tests/test_groove.c -o build/tests/test_groove
 build/tests/test_groove artifacts/demo.wav
-cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_storage.c -o build/tests/test_storage
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c -DGROOVE_WATCH tests/test_storage.c -o build/tests/test_storage
 build/tests/test_storage
 
 cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_synthesis.c -lm -o build/tests/test_synthesis
@@ -21,3 +21,8 @@ cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanit
 build/tests/test_arp
 cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_timbre.c -o build/tests/test_timbre
 build/tests/test_timbre
+
+cc -std=c11 -O1 -Wall -Wextra -Werror -Isrc/c tests/test_editors.c -o build/tests/test_editors
+build/tests/test_editors
+
+node tests/test_phone_bridge.js

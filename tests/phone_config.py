@@ -1,4 +1,4 @@
-"""Open/close the emulator's phone settings using its documented WS envelope."""
+"""Legacy pre-0.10 settings helper; current configPage tests use phone_page_browser.js."""
 from pathlib import Path
 import websocket,json,tempfile,struct,sys,time
 root=Path(__file__).resolve().parents[1];s=json.loads((root/'build/emulator.json').read_text());info=json.loads((Path(tempfile.gettempdir())/f"pb-qemu-pypkjs-{s['port']}.json").read_text());ws=websocket.create_connection('ws://127.0.0.1:'+str(info['pypkjs_port']),timeout=6)

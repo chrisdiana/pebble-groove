@@ -5,6 +5,8 @@
 # Usually no modifications are needed.
 #
 import os.path
+import hashlib
+import json
 
 top = '.'
 out = 'build'
@@ -21,6 +23,16 @@ def configure(ctx):
 def build(ctx):
     ctx.load('pebble_sdk')
 
+    with open('phone/build.json') as manifest_file:
+        phone_manifest = json.load(manifest_file)
+    for filename, digest in phone_manifest['sources'].items():
+        with open(filename, 'rb') as source_file:
+            if hashlib.sha256(source_file.read()).hexdigest() != digest:
+                ctx.fatal('Phone player is stale: run sh tools/build_phone.sh')
+    with open('phone/config.html', 'rb') as config_file:
+        if hashlib.sha256(config_file.read()).hexdigest() != phone_manifest['config_sha256']:
+            ctx.fatal('Phone page is stale: run sh tools/build_phone.sh')
+
     build_worker = os.path.exists('worker_src')
     binaries = []
 
@@ -30,7 +42,7 @@ def build(ctx):
         ctx.set_group(ctx.env.PLATFORM_NAME)
         app_elf = '{}/pebble-app.elf'.format(ctx.env.BUILD_DIR)
         ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'),
-                      target=app_elf, bin_type='app')
+                      target=app_elf, bin_type='app', defines=['GROOVE_WATCH'])
 
         if build_worker:
             worker_elf = '{}/pebble-worker.elf'.format(ctx.env.BUILD_DIR)

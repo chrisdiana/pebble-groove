@@ -1,6 +1,6 @@
 # PebbleGroove
 
-Version **0.9.0** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. No phone audio service is needed.
+Version **0.10.0** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. Watch audio is the default and works without a phone. Optional foreground phone playback uses the same synthesis engine.
 
 ## Play and navigate
 
@@ -24,10 +24,10 @@ There are four independent, saved 16-step patterns, A1–A4. Session controls te
 | 4 Kick | Pitch-swept sine drum |
 | 5 Snare | Noise and pitched body |
 | 6 Hat | High-passed noise |
-| 7 Perc | Metallic percussion; Toms remains selectable |
+| 7 Perc | Perc family: metallic percussion and drum presets |
 | 8 Arp | Chord arpeggiator using a selectable synth source |
 
-Each track can use any instrument. Track names describe their intended roles. The chord instrument plays up to seven simultaneous tones. For the Chords instrument, hold UP in Steps and choose **Chord (track)** directly below **Note**. Quality is shared by the track; each step supplies its root note. **Sound → Voice / chord** contains inversions and the voicing editor. Other instruments retain their Sound chord controls.
+Each track can use any instrument. Kick, Snare, Hat and Toms are presets of **Perc**, rather than separate choices in the instrument selector. Older songs retain their original drum sound generation. Track names describe their intended roles. The chord instrument plays up to seven simultaneous tones. For the Chords instrument, hold UP in Steps and choose **Chord (track)** directly below **Note**. Quality is shared by the track; each step supplies its root note. **Sound → Voice / chord** contains inversions and the voicing editor. Other instruments retain their Sound chord controls.
 
 There are **30 chord types**: minor, major, sus2, sus4, diminished, augmented, power, major/minor sixths, dominant/major/minor/minor-major sevenths, half-diminished and diminished sevenths, dominant/major/minor ninths, add9/minor add9, dominant/minor/major elevenths and thirteenths, 7sus4, quartal, cluster and Custom. Custom supports 1–7 intervals, each −24…+36 semitones. Inversions 0–6 raise the lowest tone by an octave per inversion; spreads are Close, Open (alternate tones raised), Drop 2 and Wide. The custom interval editor is always available; select **Custom** quality to hear its intervals.
 
@@ -99,17 +99,32 @@ Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An o
 
 **Session → Arrangement** selects Pattern or Song mode, looping and 1–16 chain slots. Each slot selects A1–A4 and 1–16 repetitions. Song mode follows the chain at bar boundaries; with Loop off it releases voices after the final bar and allows a two-second effects tail before stopping. Manual pattern queues still apply at bar boundaries.
 
-**Sound → Presets** offers 21 factory patches and four user slots. SELECT loads a factory/occupied user slot, or saves into an empty user slot. **Hold UP** over a user slot to overwrite it with the current sound. A preset includes engine, envelopes, voice/chord settings, oscillators/operators/LFOs, effects, EQ and level; it preserves sequencer steps and mute choices.
+**Sound → Presets** offers **37 factory patches and four user slots**. The added bank includes Toms, deep/punch kicks, brush snare, closed/open hats, rim shot, shaker, sub foundation, noise bass, LP4 velvet, bandpass keys, pulse motion, dust arp, glass bells and warm string. Existing user slots retain their saved identities. SELECT loads a factory/occupied user slot, or saves into an empty user slot. **Hold UP** over a user slot to overwrite it with the current sound. A preset includes engine, envelopes, voice/chord settings, oscillators/operators/LFOs, effects, EQ and level; it preserves sequencer steps and mute choices.
 
 **Session → Undo** restores one previous edit or operation. Entering a value editor checkpoints once; grid toggles, mute, copying, preset operations and restoring a backup also checkpoint. Stop playback before Undo. The checkpoint lives in persistent storage, keeping audio RAM available. Undo is one level, without redo.
 
-**Session → Backup → Send to phone** sends a checksummed song to the phone. Open PebbleGroove's settings in the Pebble phone app afterward and copy the complete JSON from **Latest backup** into a file. To restore, paste that JSON into **Paste backup to restore**, enable **Restore pasted backup on Save**, and Save. The offline settings page is bundled with the app. No account, server or network audio is needed.
+**Session → Backup → Send to phone** captures a song snapshot. In PebbleGroove’s settings in the phone app, use **Get song from watch**, then **Save backup file** and choose a folder. **Import backup file** opens a file picker and restores a validated JSON backup to the watch. The phone app asks for access only to the file or folder you choose. A text fallback remains under Text fallback for older workflows. Song transfers stop watch playback; restoring stops phone playback as well.
 
-Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Chunk transfers acknowledge offsets and retry; the watch validates the complete backup and commits a save before replacing the current song. Invalid or incomplete imports leave the song unchanged. Restore stops playback; wait for transfer completion before editing. The current JSON backup format is v8 (8,376 bytes); v5/v6/v7 JSON backups are also accepted. Old on-watch v1–v7 saves migrate automatically, but raw persistence files are not JSON imports.
+Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v9 (8,412 bytes)**, with v5–v8 JSON import and v1–v8 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
+
+## Phone output and touch
+
+**Session → Audio output** selects **Watch** (default) or **Phone**. For phone playback, open PebbleGroove’s settings in the current Pebble mobile app (2.0 or later), tap **Enable phone audio**, then choose Phone on the watch and hold SELECT. The watch sends a song snapshot; the phone runs the same C DSP compiled to WebAssembly and follows the phone’s media/headphone output. Keep both the watchapp and the phone player open. This is foreground playback, not background or screen-locked audio. Buttons on the watch still start/stop playback, queue patterns and edit sounds; completed edits synchronize through fresh snapshots. Switch back to Watch for standalone playback.
+
+**Session → Touch** is Off by default. When enabled, tap steps to toggle hits and swipe horizontally across the grid to change patterns (queued at a bar boundary while playing). Tap a menu row to select it, then tap again to open/edit. Tap the top-right transport label to play/stop. Buttons always remain available. System touch must also be enabled on the watch. The sensor is unsubscribed when the app preference is off or the window disappears.
+
+## Waveforms, envelopes and engine icons
+
+**Track → Waveform** shows a small live trace of the selected track after channel effects/EQ/level and before the master bus. UP/DOWN changes tracks; SELECT opens its Sound menu. The trace is captured during rendering and only collected on the watch while the view is open. Phone mode sends the phone-rendered trace back to the watch. The Oscillator editor also shows a static wave-shape preview; touch the preview to cycle shape, or edit Waveform with buttons.
+
+Amp and Filter envelope pages show editable ADSR curves above their parameter rows. Use UP/DOWN, SELECT and repeat as before, or drag Attack, Decay, Sustain and Release handles. Mode/filter amount remains in the first row. The curve is a schematic of the settings; exact times and sustain percentages are shown in the rows. In One shot mode the unused sustain/release portion is dimmed. Small engine icons appear next to tracks and the instrument setting.
+
+[ADSR touch editor](docs/previews/adsr-touch.png) · [Live waveform](docs/previews/live-waveform.png) · [Phone player and files](docs/previews/phone-player-files.png)
+
 
 ## Wavetable and Pluck engines (v0.6)
 
-Select **Sound → Instrument → Wavetable / Pluck**, then **Sound → Engine settings**. Settings apply on the next triggered note. Six new factory patches are appended in **Sound → Presets**: Glass scan, Vocal sweep, Digital pad, Soft pluck, Bright string and Metal pluck. The four user slots follow all twenty-one factory patches and retain their saved identities.
+Select **Sound → Instrument → Wavetable / Pluck**, then **Sound → Engine settings**. Settings apply on the next triggered note. Six new factory patches are appended in **Sound → Presets**: Glass scan, Vocal sweep, Digital pad, Soft pluck, Bright string and Metal pluck. The four user slots follow all factory patches and retain their saved identities.
 
 ### Wavetable
 
@@ -139,7 +154,7 @@ Both engines use the existing track FX, EQ, mixer and master processing. Synth p
 
 ## Perc and Arp tracks (v0.8)
 
-The lineup is **Lead, Bass, Chords, Kick, Snare, Hat, Perc, Arp**. Track7 is now the broader Perc role; Toms remains an available instrument. Fresh songs use metallic percussion there. Existing tom patches keep their sound, notes, mixer and effects.
+The lineup is **Lead, Bass, Chords, Kick, Snare, Hat, Perc, Arp**. Track7 is now the broader Perc role; Toms is available as a Perc preset. Fresh songs use metallic percussion there. Existing tom patches keep their sound, notes, mixer and effects.
 
 Track8 is now **Arp**. During upgrade from an older saved format, its sequence, tuning, envelopes, mixer, EQ and effects are retained while its instrument becomes Arp. Synth, Analog, FM2, FM4, Wavetable and Pluck become their matching arp source; percussion or the internal chord engine maps to Synth. Older saved user presets are retained unchanged. Current-format saves/imports retain any explicit instrument choice you make afterward. Any track can select the Arp instrument.
 
@@ -158,7 +173,7 @@ New roots replace the held root but retain the arp's clock and position. Ties re
 
 Straight and triplet timing follow the sequencer's swung sixteenth spans at96 musical ticks per quarter. Rate changes take effect by restarting scheduling at the next sixteenth boundary. Most other settings affect the next generated note. With Legato and Gate100%, a held envelope can continue; a closed gate or changed source starts a fresh articulation. Arp notes share the same20-voice pool as other synths.
 
-Three factory presets are appended without changing old preset identities: **Up arp**, **FM arp**, and **Plucked arp**. User slots follow the21 factory patches. Oscillator/FM menus retain source sound settings; for detailed Wave/Pluck settings, prepare that sound first, then choose Arp and the matching source.
+Three factory presets are appended without changing old preset identities: **Up arp**, **FM arp**, and **Plucked arp**. User slots follow the factory bank. Oscillator/FM menus retain source sound settings; for detailed Wave/Pluck settings, prepare that sound first, then choose Arp and the matching source.
 
 [Arp preview](docs/previews/arp-preview.png) shows the roles and editor. `artifacts/arp-audio.wav` (generated locally) records FM4/Pluck arp playback; the `artifacts/demo.wav` (generated locally) now includes the new Perc/Arp lineup. Native tests cover all rates with swing, triplets across step/bar boundaries, direction/octave/custom voicings, root changes, ties, both gates, latch, mute phase, independent Random, source/legato changes, all six backends, pattern/song transitions, presets, save and migration. The emulator also verified v6 backup role migration and v7 arp/user-preset backup round trips byte-for-byte.
 
@@ -223,7 +238,7 @@ PebbleGroove keeps the same app UUID, so installing this PBW updates the existin
 - Migrated effects start bypassed to preserve the old arrangement.
 - Old saves are removed only after the new snapshot commits successfully.
 
-Version 0.2–0.7 saves migrate automatically, retaining all existing parameters and the legacy envelope mode. v0.8 uses a lossless **8,260-byte** v7 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
+Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,412-byte** v9 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
 
 ## Build and install
 
@@ -236,9 +251,9 @@ pebble build
 pebble install --cloudpebble build/pebble-groove.pbw
 ```
 
-The v0.9.0 bundle is about **354 KiB**, including the phone settings page. The watch build uses **127,064 bytes** of RAM, leaving **4,008 bytes** for its heap before runtime allocations; resources are 4,092 bytes. The phone page accounts for most of the bundle size. Load, Undo and import borrow memory from the stopped audio engine, so they do not allocate a second Song on the heap.
+The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.9.0.pbw](releases/pebble-groove-0.9.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.10.0.pbw](releases/pebble-groove-0.10.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -248,9 +263,9 @@ Previews are included under `docs/previews/`. Scripts generate local recordings 
 sh tests/run.sh
 ```
 
-Native tests run the actual DSP and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
+Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.9.0.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -309,3 +324,21 @@ For the Chords instrument, holding UP in Steps opens Note followed by Chord (tra
 Adds Analog sub/noise mixer levels, four selectable filter modes and five LFO destinations for oscillator1/2/3, sub and noise levels. v8 stores the new controls and widened LFO destination IDs; v7 user instrument choices remain intact during upgrade. Legacy factory sound and active legacy-LFO renders match 0.8.5 bit-for-bit.
 
 The bounded runtime envelope state is now16 bytes; the801-entry Q20 pitch-ratio table uses exact signed residuals against an affine baseline, reducing its storage from3204 to1602 bytes without interpolation. This offsets the added voice/filter/modulation state. Native tests cover filter response, sub tuning, deterministic noise, all five new LFO destinations,20voice LP4/sub/noise extremes, preset/codec round trips, old backup formats and interrupted v7→v8 writes.
+
+### Building and testing the phone page
+
+The generated `phone/config.html` and its source manifest are checked in, so a normal `pebble build` needs only the Pebble SDK. When changing shared DSP, the phone wrapper, page or protocol, regenerate it with installed Emscripten:
+
+```sh
+sh tools/build_phone.sh
+pebble build
+sh tests/run_phone.sh
+# Optional browser tests; install Playwright separately or set PLAYWRIGHT_PATH.
+sh tests/run_phone.sh --browser
+```
+
+The build rejects stale phone DSP/page assets. Browser tests exercise foreground WebAudio/WASM, pattern queues, native-file bridge mocks, file import and actual browser downloads. Native/WASM PCM is compared byte-for-byte. `tests/session_touch_walkthrough.py` uses the private emulator’s QMP touchscreen to check disabled/enabled touch, grid taps/swipes, ADSR dragging, scope and primary watch playback; `tests/phone_control_watch.py` checks phone-ready acknowledgements, stale sessions and Perc presets. Actual Android/iOS file pickers and audio routing still require checking on a phone.
+
+### Interface and phone expansion (0.10.0)
+
+Adds Session output/touch preferences, foreground phone audio, file backup controls, touch pattern editing, waveform/ADSR views and engine icons. Sixteen factory patches are appended. Perc has stored drum-model metadata; legacy Kick/Snare/Hat/Toms IDs remain accepted internally so saved songs sound the same. v9 explicitly stores the Perc preset model. Streaming Undo plus a stopped-only packed buffer recovers the memory needed for the new interface.

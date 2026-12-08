@@ -2,7 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 #define CHUNK 240
-#define MAGIC 0x50475238u
+#define MAGIC 0x50475239u
+#define V8_MAGIC 0x50475238u
 #define V7_MAGIC 0x50475237u
 #define V6_MAGIC 0x50475236u
 #define V5_MAGIC 0x50475235u
@@ -12,7 +13,26 @@
 #define LEGACY_MAGIC 0x57475231u
 typedef struct { uint32_t magic,generation,checksum,bytes; } Header;
 /* App-task-only scratch: avoid multi-kilobyte snapshots on the watch stack. */
-static uint8_t scratch[SONG_PACKED_SIZE];
+#ifdef GROOVE_WATCH
+static uint8_t *scratch;
+#else
+static uint8_t fallback[SONG_PACKED_SIZE];
+static uint8_t *scratch=fallback;
+#endif
+void storage_set_buffer(uint8_t *buffer){
+#ifdef GROOVE_WATCH
+ scratch=buffer;
+#else
+ scratch=buffer?buffer:fallback;
+#endif
+}
+/* Live Undo checkpoints stream in one chunk, never borrowing audio memory. */
+static struct {const StorageIO *io;uint32_t offset,checksum;bool active,ok;uint8_t bytes[CHUNK];} stream;
+static void stream_flush(size_t n){
+ for(size_t i=0;i<n;++i)stream.checksum=(stream.checksum^stream.bytes[i])*16777619u;
+ if(stream.ok && stream.io->write(2001+stream.offset/CHUNK,stream.bytes,n,stream.io->ctx)!=(int)n)stream.ok=false;
+ stream.offset+=n;memset(stream.bytes,0,sizeof(stream.bytes));
+}
 static Song *workspace;
 void storage_set_workspace(Song *s){workspace=s;}
 Song *storage_candidate_acquire(void){return workspace?workspace:malloc(sizeof(Song));}
@@ -24,7 +44,11 @@ static uint32_t hash(const void *data,size_t n) {
   return h;
 }
 static void put(uint8_t *out,size_t *bit,uint32_t value,int count) {
-  for(int n=0;n<count;++n,++*bit)if(value&(1u<<n))out[*bit/8]|=1u<<(*bit%8);
+  for(int n=0;n<count;++n,++*bit){
+    if(!out && *bit/8>=stream.offset+CHUNK)stream_flush(CHUNK);
+    uint8_t *byte=out?out+*bit/8:stream.bytes+(*bit/8-stream.offset);
+    if(value&(1u<<n))*byte|=1u<<(*bit%8);
+  }
 }
 static uint32_t get(const uint8_t *in,size_t *bit,int count) {
   uint32_t value=0;
@@ -33,8 +57,9 @@ static uint32_t get(const uint8_t *in,size_t *bit,int count) {
 }
 _Static_assert(sizeof(Effects)==11,"Effect fields must remain byte-sized");
 bool song_pack(const Song *s,uint8_t out[SONG_PACKED_SIZE]) {
-  if(!song_valid(s))return false;
-  memset(out,0,SONG_PACKED_SIZE);size_t bit=0;
+  if(!song_valid(s) || (!out && !stream.active))return false;
+  if(out)memset(out,0,SONG_PACKED_SIZE);
+  size_t bit=0;
   put(out,&bit,GROOVE_VERSION,8);put(out,&bit,s->bpm-40,8);
   put(out,&bit,s->swing,6);put(out,&bit,s->volume,7);put(out,&bit,s->current,2);
   put(out,&bit,s->master.level,7);
@@ -63,17 +88,17 @@ bool song_pack(const Song *s,uint8_t out[SONG_PACKED_SIZE]) {
     const uint8_t *wf=(const uint8_t *)&tr->workflow;for(size_t i=0;i<sizeof(Workflow);++i)put(out,&bit,wf[i],8);
     const uint8_t *drive=(const uint8_t *)&tr->drive;for(size_t i=0;i<sizeof(Drive);++i)put(out,&bit,drive[i],8);
     const uint8_t *arp=(const uint8_t *)&tr->arp;for(size_t i=0;i<sizeof(Arpeggiator);++i)put(out,&bit,arp[i],8);
-    put(out,&bit,tr->timbre.sub,8);put(out,&bit,tr->timbre.noise,8);put(out,&bit,tr->timbre.filter,8);
+    put(out,&bit,tr->timbre.sub,8);put(out,&bit,tr->timbre.noise,8);put(out,&bit,tr->timbre.filter,8);put(out,&bit,tr->timbre.perc,8);
   }
-  _Static_assert(sizeof(PatchData)==102,"Preset ABI");
+  _Static_assert(sizeof(PatchData)==103,"Preset ABI");
   for(int i=0;i<USER_PRESETS;++i){const uint8_t *v=(const uint8_t *)&s->presets[i];for(size_t j=0;j<sizeof(PatchData);++j)put(out,&bit,v[j],8);}
   return bit==SONG_PACKED_SIZE*8;
 }
 bool song_unpack(Song *s,const uint8_t *in,size_t size) {
-  if(size!=SONG_PACKED_SIZE && size!=SONG_V2_SIZE && size!=SONG_V3_SIZE && size!=SONG_V4_SIZE && size!=SONG_V5_SIZE && size!=SONG_V6_SIZE && size!=SONG_V7_SIZE)return false;
+  if(size!=SONG_PACKED_SIZE && size!=SONG_V2_SIZE && size!=SONG_V3_SIZE && size!=SONG_V4_SIZE && size!=SONG_V5_SIZE && size!=SONG_V6_SIZE && size!=SONG_V7_SIZE && size!=SONG_V8_SIZE)return false;
   memset(s,0,sizeof(*s));size_t bit=0;
   uint32_t version=get(in,&bit,8);
-  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=7 || size!=SONG_V7_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
+  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=7 || size!=SONG_V7_SIZE) && (version!=8 || size!=SONG_V8_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
   s->version=GROOVE_VERSION;s->bpm=get(in,&bit,8)+40;
   s->swing=get(in,&bit,6);s->volume=get(in,&bit,7);s->current=get(in,&bit,2);
   s->master.level=100;s->master.compressor.threshold=25;
@@ -107,8 +132,9 @@ bool song_unpack(Song *s,const uint8_t *in,size_t size) {
     if(version>=6){uint8_t *drive=(uint8_t *)&tr->drive;for(size_t i=0;i<sizeof(Drive);++i)drive[i]=get(in,&bit,8);}
     if(version>=7){uint8_t *arp=(uint8_t *)&tr->arp;for(size_t i=0;i<sizeof(Arpeggiator);++i)arp[i]=get(in,&bit,8);}
     if(version>=8){tr->timbre.sub=get(in,&bit,8);tr->timbre.noise=get(in,&bit,8);tr->timbre.filter=get(in,&bit,8);}
+    if(version>=9)tr->timbre.perc=get(in,&bit,8);
   }
-  if(version>=5)for(int i=0;i<USER_PRESETS;++i){uint8_t *v=(uint8_t *)&s->presets[i];drive_default(&s->presets[i].drive);arp_default(&s->presets[i].arp);for(size_t j=0;j<(version>=8?sizeof(PatchData):version>=7?99:version>=6?93:89);++j)v[j]=get(in,&bit,8);}
+  if(version>=5)for(int i=0;i<USER_PRESETS;++i){uint8_t *v=(uint8_t *)&s->presets[i];drive_default(&s->presets[i].drive);arp_default(&s->presets[i].arp);for(size_t j=0;j<(version>=9?sizeof(PatchData):version>=8?102:version>=7?99:version>=6?93:89);++j)v[j]=get(in,&bit,8);}
   return song_valid(s);
 }
 /* Exact legacy layout: 7-byte global header, 16 x 59-byte tracks, 1 padding byte. */
@@ -149,11 +175,11 @@ bool storage_load(SaveState *state,Song *s,const StorageIO *io) {
   *state=(SaveState){.bank=-1};song_default(s);Song *candidate=storage_candidate_acquire();if(!candidate)return false;
   Header h;bool found=false;
   for(int pass=0;pass<3;++pass)for(int bank=0;bank<2;++bank){bool read=false;uint32_t base=pass==0?400+bank*64:pass==1?200+bank*20:100+bank*20;
-    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_V7_SIZE,V7_MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
+    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_V8_SIZE,V8_MAGIC)||read_blob(io,base,&h,scratch,SONG_V7_SIZE,V7_MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
     else if(pass==1)read=read_blob(io,base,&h,scratch,SONG_V4_SIZE,V4_MAGIC)||read_blob(io,base,&h,scratch,SONG_V3_SIZE,V3_MAGIC)||read_blob(io,base,&h,scratch,SONG_V2_SIZE,V2_MAGIC);
     else read=read_blob(io,base,&h,scratch,sizeof(SongV1),LEGACY_MAGIC);
     if(read && (pass==2?song_import_v1(candidate,scratch,h.bytes):song_unpack(candidate,scratch,h.bytes)) && (!found || (int32_t)(h.generation-state->generation)>0)){
-      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;state->upgrade_roles=pass!=0 || (h.magic!=MAGIC && h.magic!=V7_MAGIC);found=true;
+      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;state->upgrade_roles=pass!=0 || (h.magic!=MAGIC && h.magic!=V7_MAGIC && h.magic!=V8_MAGIC);found=true;
     }
   }
   storage_candidate_release(candidate);return found;
@@ -177,6 +203,12 @@ bool storage_save(SaveState *state,const Song *s,const StorageIO *io) {
   return true;
 }
 
-bool storage_checkpoint(const Song *s,const StorageIO *io){if(!song_pack(s,scratch))return false;io->remove(2000,io->ctx);for(size_t off=0;off<SONG_PACKED_SIZE;off+=CHUNK){size_t n=SONG_PACKED_SIZE-off;if(n>CHUNK)n=CHUNK;if(io->write(2001+off/CHUNK,scratch+off,n,io->ctx)!=(int)n)return false;}Header h={MAGIC,0,hash(scratch,SONG_PACKED_SIZE),SONG_PACKED_SIZE};return io->write(2000,&h,sizeof(h),io->ctx)==sizeof(h);}
+bool storage_checkpoint(const Song *s,const StorageIO *io){
+ if(!song_valid(s))return false;
+ io->remove(2000,io->ctx);stream.io=io;stream.offset=0;stream.checksum=2166136261u;stream.ok=stream.active=true;memset(stream.bytes,0,sizeof(stream.bytes));
+ bool ok=song_pack(s,NULL);stream_flush(SONG_PACKED_SIZE-stream.offset);stream.active=false;
+ if(!ok || !stream.ok)return false;
+ Header h={MAGIC,0,stream.checksum,SONG_PACKED_SIZE};return io->write(2000,&h,sizeof(h),io->ctx)==sizeof(h);
+}
 bool storage_undo(Song *s,const StorageIO *io){Header h;if(!read_blob(io,2000,&h,scratch,SONG_PACKED_SIZE,MAGIC))return false;Song *candidate=storage_candidate_acquire();if(!candidate)return false;bool ok=song_unpack(candidate,scratch,SONG_PACKED_SIZE);if(ok)*s=*candidate;storage_candidate_release(candidate);if(ok)io->remove(2000,io->ctx);return ok;}
 uint8_t *storage_buffer(void){return scratch;}

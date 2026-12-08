@@ -1,0 +1,23 @@
+{
+  "sources": {
+    "phone/dsp.c": "f3b0568bc7b7e7d1efcec9af47dbd5c2f29a7e7aab2aa23fd5f22592dc821bdb",
+    "phone/config.template.html": "571065b352db871bd643777cafca7d8c38b655a22135d904b1a49483ad4aa1bc",
+    "phone/player.js": "a7fedc16e742eab609a43e5de688c8b1b59ff666bae34cf041ad12453b4e8b82",
+    "phone/page.js": "796cdff428b9570e8baec4ea4271c244cafeda48dbdaacb930d100f964db4442",
+    "src/pkjs/protocol.js": "4be5a732369970a4d8082bce3cd2aeee8f0fe73884801caaea44ec19d4373fcd",
+    "tools/build_phone.sh": "ebc240a0c1a632e8a3e3955b05cf47686182622829aa886dd6373b2223fea71b",
+    "tools/build_phone.py": "43b5f97c00e6843d6833cb9de02865e19297e54390e0794b6e8a8c1ed94371f9",
+    "src/c/groove.c": "560da29c370472c5c077cf142303e0b27095cb7781717eb2d05e6eb0aade9692",
+    "src/c/groove.h": "b36632071b80116480b1ac3e87cf29ec194abebf6fae019e0c1ca28f937895d2",
+    "src/c/workflow.c": "301868bc82d6c2255bfd8caf88b7866eac1736c95fc018b42cf582afdf75f9be",
+    "src/c/engines.c": "7a77920553c0a3b5e5bc81db87a312cacc39525904a860f5db8fd753fbe57e1a",
+    "src/c/drive.c": "976b8079a8bf8a21c11eb58f16850ac1ed6d86f39a4b3fc5366c863e46d8de3f",
+    "src/c/arp.c": "ff21c847337a2911ac119392560e3ff7fd03ef062f60817546c4dad2c98ced07",
+    "src/c/synthesis.c": "57ccba26b7b86aa59fac9668650afadc01b0c50c7992aaf0bdd7925c259e6777",
+    "src/c/storage.c": "135aa617900b1a3ccfface10ab6f327565d66363f52313071f8145031cc64917",
+    "src/c/storage.h": "dbc688b1786b56efd16761d41eb284c57479434df87fd1d9b31021d585b38d35",
+    "src/c/tables.h": "c34a9ef24147b56899d3b6b3c1e8fc413f48fb40a67948c091cf674c263b267e",
+    "src/c/wavetables.h": "e8008acb1b5ffeeb7591d8afb149486c8250d1278b069637f576faa36fcf38b8"
+  },
+  "config_sha256": "d5840e47c3f7a97a0f03a194b63aa24a661a1d038360a732542515449360c310"
+}

@@ -22,15 +22,35 @@ void envelope_release(EnvelopeState *e){if(e->stage==ENV_IDLE || e->stage==ENV_R
 int32_t envelope_next(EnvelopeState *e){switch(e->stage){case ENV_ATTACK:e->level=(int32_t)e->position*32767/(int32_t)e->attack;if(++e->position>=e->attack){e->level=32767;e->position=0;e->stage=ENV_DECAY;}break;case ENV_DECAY:e->level=32767-(32767-e->sustain)*(int32_t)e->position/(int32_t)e->decay;if(++e->position>=e->decay){e->level=e->sustain;e->stage=ENV_SUSTAIN;}break;case ENV_SUSTAIN:e->level=e->sustain;break;case ENV_RELEASE:e->level=e->start-e->start*(int32_t)e->position/(int32_t)e->release;if(++e->position>=e->release){e->level=0;e->stage=ENV_IDLE;}break;default:e->level=0;break;}return e->level;}
 void patch_get(PatchData *p,const Track *t){p->patch=t->patch;p->fx=t->fx;p->eq=t->eq;p->synth=t->synth;p->workflow=t->workflow;p->drive=t->drive;p->arp=t->arp;p->timbre=t->timbre;}
 void patch_set(Track *t,const PatchData *p){t->patch=p->patch;t->fx=p->fx;t->eq=p->eq;t->synth=p->synth;t->workflow=p->workflow;t->drive=p->drive;t->arp=p->arp;t->timbre=p->timbre;}
-int factory_preset_count(void){return 21;}
-const char *factory_preset_name(int i){static const char *n[]={"Analog bass","Warm pad","FM keys","FM bell","Major ninth","Minor 11th","Sub bass","Acid lead","Soft lead","Solid kick","Noise snare","Air hat","Glass scan","Vocal sweep","Digital pad","Soft pluck","Bright string","Metal pluck","Up arp","FM arp","Plucked arp"};return n[i>=0 && i<21?i:0];}
+int factory_preset_count(void){return 37;}
+const char *factory_preset_name(int i){static const char *n[]={"Analog bass","Warm pad","FM keys","FM bell","Major ninth","Minor 11th","Sub bass","Acid lead","Soft lead","Solid kick","Noise snare","Air hat","Glass scan","Vocal sweep","Digital pad","Soft pluck","Bright string","Metal pluck","Up arp","FM arp","Plucked arp","Toms","Deep kick","Punch kick","Brush snare","Closed hat","Open hat","Rim shot","Shaker","Sub foundation","Noise bass","LP4 velvet","Bandpass keys","Pulse motion","Dust arp","Glass bells","Warm string"};return n[i>=0 && i<37?i:0];}
 void factory_preset_apply(Track *t,int i){track_synthesis_default(t);workflow_default(&t->workflow);drive_default(&t->drive);arp_default(&t->arp);t->eq=(Equalizer){0};t->fx=(Effects){.chorus_rate=35,.chorus_depth=35,.delay_time=22,.feedback=35,.room=45,.threshold=25};t->patch=(Patch){.instrument=INST_ANALOG3,.wave=WAVE_SAW,.decay=40,.cutoff=65,.resonance=20,.ratio=2,.fm=40,.level=65};t->workflow.amp_mode=1;
-  switch(i){case 0:t->patch.cutoff=35;t->workflow.glide=8;break;case 1:t->patch.attack=25;t->workflow.release=50;t->workflow.sustain=80;t->fx.chorus=35;t->fx.reverb=25;break;case 2:t->patch.instrument=INST_FM4;t->workflow.sustain=40;break;case 3:t->patch.instrument=INST_FM4;t->synth.algorithm=FM_STACK;t->patch.fm=75;t->workflow.sustain=0;t->workflow.release=35;t->fx.delay=25;break;case 4:case 5:t->patch.instrument=INST_CHORD;t->patch.chord=i==4?CHORD_MAJ9:CHORD_MIN11;t->patch.wave=WAVE_TRIANGLE;t->workflow.release=40;t->fx.chorus=20;t->fx.reverb=20;break;case 6:t->patch.wave=WAVE_SINE;t->patch.instrument=INST_SYNTH;t->patch.cutoff=100;break;case 7:t->patch.resonance=75;t->workflow.filter_amount=60;t->workflow.filter_decay=20;t->workflow.sustain=50;t->workflow.glide=12;break;case 8:t->synth.oscillators[0].wave=WAVE_TRIANGLE;t->patch.attack=8;t->fx.delay=15;break;case 9:t->patch.instrument=INST_KICK;t->patch.decay=35;t->patch.cutoff=100;t->workflow.amp_mode=0;break;case 10:t->patch.instrument=INST_SNARE;t->patch.decay=18;t->workflow.amp_mode=0;break;case 11:t->patch.instrument=INST_HAT;t->patch.decay=6;t->patch.cutoff=100;t->workflow.amp_mode=0;break;
+  switch(i){case 0:t->patch.cutoff=35;t->workflow.glide=8;break;case 1:t->patch.attack=25;t->workflow.release=50;t->workflow.sustain=80;t->fx.chorus=35;t->fx.reverb=25;break;case 2:t->patch.instrument=INST_FM4;t->workflow.sustain=40;break;case 3:t->patch.instrument=INST_FM4;t->synth.algorithm=FM_STACK;t->patch.fm=75;t->workflow.sustain=0;t->workflow.release=35;t->fx.delay=25;break;case 4:case 5:t->patch.instrument=INST_CHORD;t->patch.chord=i==4?CHORD_MAJ9:CHORD_MIN11;t->patch.wave=WAVE_TRIANGLE;t->workflow.release=40;t->fx.chorus=20;t->fx.reverb=20;break;case 6:t->patch.wave=WAVE_SINE;t->patch.instrument=INST_SYNTH;t->patch.cutoff=100;break;case 7:t->patch.resonance=75;t->workflow.filter_amount=60;t->workflow.filter_decay=20;t->workflow.sustain=50;t->workflow.glide=12;break;case 8:t->synth.oscillators[0].wave=WAVE_TRIANGLE;t->patch.attack=8;t->fx.delay=15;break;case 9:t->patch.instrument=INST_PERC;t->timbre.perc=2;t->patch.decay=35;t->patch.cutoff=100;t->workflow.amp_mode=0;break;case 10:t->patch.instrument=INST_PERC;t->timbre.perc=3;t->patch.decay=18;t->workflow.amp_mode=0;break;case 11:t->patch.instrument=INST_PERC;t->timbre.perc=4;t->patch.decay=6;t->patch.cutoff=100;t->workflow.amp_mode=0;break;
   case 18:case 19:case 20:
     if(i==20){t->patch.instrument=INST_PLUCK;new_engine_default(t);}
     t->patch.instrument=INST_ARP;t->arp.source=i==18?0:i==19?3:5;t->patch.wave=WAVE_TRIANGLE;t->patch.cutoff=85;t->patch.decay=30;t->workflow.release=12;t->fx.delay=20;t->fx.reverb=10;
     if(i==19)t->arp.direction=ARP_BOUNCE;
     if(i==20){t->arp.rate=4;t->arp.octaves=1;}
+    break;
+  case 21:case 22:case 23:case 24:case 25:case 26:case 27:case 28:
+    t->patch.instrument=INST_PERC;t->workflow.amp_mode=0;t->patch.cutoff=100;
+    t->timbre.perc=i==21?1:i<24?2:i==24?3:i<27||i==28?4:0;
+    t->patch.decay=i==21?45:i==22?65:i==26?32:i==28?14:12;
+    if(i==23)t->patch.resonance=30;
+    if(i==24){t->patch.cutoff=55;t->fx.reverb=18;}
+    if(i==27){t->patch.decay=3;t->patch.tune=12;t->patch.cutoff=65;}
+    if(i==28){t->patch.cutoff=100;t->patch.resonance=0;}
+    break;
+  case 29:case 30:case 31:case 32:case 33:case 34:case 35:case 36:
+    t->patch.cutoff=65;t->workflow.sustain=80;t->workflow.release=35;
+    if(i==29){t->timbre.sub=90;t->synth.oscillators[0].level=35;t->synth.oscillators[1].level=t->synth.oscillators[2].level=0;t->patch.cutoff=30;}
+    if(i==30){t->timbre.sub=45;t->timbre.noise=25;t->timbre.filter=FILTER_LP4;t->patch.resonance=45;}
+    if(i==31){t->timbre.filter=FILTER_LP4;t->patch.attack=30;t->workflow.release=80;t->fx.chorus=30;t->fx.reverb=30;}
+    if(i==32){t->timbre.filter=FILTER_BP;t->patch.cutoff=50;t->patch.decay=30;t->fx.delay=25;}
+    if(i==33){t->synth.oscillators[0].wave=WAVE_SQUARE;t->synth.lfos[0]=(Lfo){LFO_TRIANGLE,8,30,LFO_PULSE,0,0};t->synth.lfos[1]=(Lfo){LFO_SINE,5,20,LFO_OSC2,0,0};}
+    if(i==34){t->patch.instrument=INST_ARP;t->arp.source=1;t->timbre.noise=20;t->timbre.filter=FILTER_BP;t->fx.delay=25;}
+    if(i==35){t->patch.instrument=INST_FM4;t->synth.algorithm=FM_BRANCH;t->patch.fm=65;t->workflow.sustain=0;t->workflow.release=45;t->fx.reverb=25;}
+    if(i==36){t->patch.instrument=INST_PLUCK;new_engine_default(t);t->workflow.release=55;t->fx.chorus=20;t->fx.reverb=20;}
     break;
   default:
     t->patch.instrument=i<15?INST_WAVETABLE:INST_PLUCK;new_engine_default(t);t->patch.cutoff=100;t->patch.decay=100;t->workflow.sustain=100;t->workflow.release=60;t->fx.reverb=18;
