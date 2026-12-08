@@ -25,7 +25,7 @@ static void received(DictionaryIterator *it,void *ctx){(void)ctx;uint32_t op=num
   if(op>=7){if(control_handler)control_handler(it);return;}
   if(op==1){backup_export();return;}
   if(op==6){cancel();active=false;notice("Backup canceled");return;}
-  if(op==2){if(active && (sid!=session || exporting)){return;}if(number(it,LENGTH)!=SONG_PACKED_SIZE && number(it,LENGTH)!=SONG_V5_SIZE && number(it,LENGTH)!=SONG_V6_SIZE && number(it,LENGTH)!=SONG_V7_SIZE && number(it,LENGTH)!=SONG_V8_SIZE)return;
+  if(op==2){if(active && (sid!=session || exporting)){return;}if(number(it,LENGTH)!=SONG_PACKED_SIZE && number(it,LENGTH)!=SONG_V9_SIZE && number(it,LENGTH)!=SONG_V5_SIZE && number(it,LENGTH)!=SONG_V6_SIZE && number(it,LENGTH)!=SONG_V7_SIZE && number(it,LENGTH)!=SONG_V8_SIZE)return;
     if(!active){active=true;exporting=false;transfer_size=number(it,LENGTH);session=sid;offset=0;checksum=number(it,HASH);committed=false;notice("Receiving phone backup");}send(5,offset,0);arm();return;}
   if(op==4 && !active && committed && sid==last_session){session=sid;send(5,transfer_size,0);return;}
   if(!active || sid!=session)return;

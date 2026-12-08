@@ -66,8 +66,8 @@ static void stress(void){song_default(&s);for(int t=0;t<TRACKS;++t){Track *tr=&s
     for(int o=0;o<3;++o)tr->synth.oscillators[o]=(AnalogOsc){o%2?WAVE_SAW:WAVE_SQUARE,2,50,100,o%2?95:5};
     for(int o=0;o<4;++o)tr->synth.operators[o]=(FmOperator){8,100,99};
     tr->synth.lfos[0]=(Lfo){LFO_SQUARE,100,100,LFO_PITCH,1,1};tr->synth.lfos[1]=(Lfo){LFO_HOLD,100,100,LFO_PULSE,0,0};
-    tr->fx=(Effects){100,100,100,100,1,90,100,100,100,0,100};tr->eq=(Equalizer){12,12,12};
+    tr->fx=(Effects){100,100,100,100,1,90,100,100,100,0,100};tr->eq=(Equalizer){.low=12,.mid=12,.high=12,.low_mid=12,.high_mid=12};
     for(int n=0;n<STEPS;++n)tr->steps[n]=(Step){.note=96,.velocity=127,.cutoff=100};
-  }s.master.eq=(Equalizer){12,12,12};s.master.compressor=(Compressor){100,0,100};assert(song_valid(&s));engine_start(&e,&s);render(128000);
+  }s.master.eq=(Equalizer){.low=12,.mid=12,.high=12,.low_mid=12,.high_mid=12};s.master.compressor=(Compressor){100,0,100};assert(song_valid(&s));engine_start(&e,&s);render(128000);
 }
 int main(void){regression();tuning_and_silence();fm_algorithms();lfos();bandlimiting();stress();puts("PASS: v3 audio within 1% RMS with compressed echo; exact disabled-LFO regression, 3-osc tuning/mix, 4-op algorithms/feedback, LFO timing/routing/retrigger, block invariance, PolyBLEP alias reduction, eight-engine stress");}

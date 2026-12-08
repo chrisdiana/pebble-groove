@@ -1,14 +1,14 @@
 # Publishing PebbleGroove
 
-Prepared candidate: **0.10.3**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
+Prepared candidate: **0.11.0**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
 
-Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing installs and saved songs belong to the same app. This candidate retains the v9 song format and all 61 factory patches. It includes launcher/store artwork and submission materials, plus the simplified Sound menu and engine-specific submenus. Attack/Decay shortcuts have moved to the full Amp envelope editor.
+Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing installs and saved songs belong to the same app. This candidate uses the v10 song format with v1–v9 save migration and all 61 factory patches. It includes launcher/store artwork and submission materials, plus Filter and effect submenus, five-band graphic track/master EQ, preamp and bypass. Current native sanitizer tests cover the five-band responses, v9 persisted-bank migration, legacy audio parity and v10 song/preset round trips; active EQ also matches the phone renderer byte-for-byte. Attack/Decay shortcuts have moved to the full Amp envelope editor.
 
 ## Prepared files
 
 | Item | Path |
 | --- | --- |
-| Release bundle | `releases/pebble-groove-0.10.3.pbw` |
+| Release bundle | `releases/pebble-groove-0.11.0.pbw` |
 | Verification and hashes | `store/release.json` |
 | Listing description | `store/description.txt` |
 | Release notes | `store/release-notes.txt` |
@@ -16,7 +16,7 @@ Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing install
 | Launcher icon | `resources/images/launcher_icon.png` |
 | Listing banner | `screenshots/banner.png` (720 × 320) |
 | First screenshot | `screenshots/emery_overview.gif` (live playback) |
-| Remaining screenshots | `screenshots/emery_steps.png`, `emery_envelope.png`, `emery_mixer.png`, `emery_waveform.png` |
+| Remaining screenshots | `screenshots/emery_steps.png`, `emery_envelope.png`, `emery_mixer.png`, `emery_eq.png` |
 
 The five upload images are unframed, native 200 × 228 captures of the release PBW. The static overview and preset browser are extra review images. Upload the banner separately through the Developer Dashboard; the installed CLI has no banner option.
 
@@ -45,7 +45,7 @@ Sign in with the same Pebble account/developer identity used for TinyCity. The f
 
 ```sh
 pebble login
-pebble publish --pbw releases/pebble-groove-0.10.3.pbw \
+pebble publish --pbw releases/pebble-groove-0.11.0.pbw \
   --non-interactive \
   --name PebbleGroove \
   --description "$(cat store/description.txt)" \
@@ -55,7 +55,7 @@ pebble publish --pbw releases/pebble-groove-0.10.3.pbw \
   --icon-large resources/store/icon_144x144.png \
   --no-gif-all-platforms \
   --screenshots screenshots/emery_overview.gif screenshots/emery_steps.png \
-    screenshots/emery_envelope.png screenshots/emery_mixer.png screenshots/emery_waveform.png
+    screenshots/emery_envelope.png screenshots/emery_mixer.png screenshots/emery_eq.png
 ```
 
 Alternatively use the [Developer Dashboard](https://developer.repebble.com/dashboard): create a new watchapp, upload the PBW, copy the prepared description and notes, choose Tools & Utilities, upload both icons and the five screenshots, and upload the banner. Review visibility before submitting. After publication, record the returned app ID, listing URL and downloadable bundle checksum here and in `store/release.json`. Do not claim publication until the returned listing and download have been verified.

@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.10.3** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.11.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -43,7 +43,7 @@ There are **30 chord types**: minor, major, sus2, sus4, diminished, augmented, p
 
 **Chord enabled** also applies the selected shape to Synth, Analog and FM engines, with one synth voice per tone. The Chords instrument always uses its internal chord generator. Voice mode offers Mono, Legato and Poly; Polyphony sets the per-track overlapping-note limit (1–7). A chord reserves at least its number of tones. There are eight dedicated voices plus **12 shared extra voices**, so the whole app is bounded at 20 simultaneous synth voices. Extra notes steal older voices under load; eight seven-note Analog/FM chords cannot all sustain their full voicings at once. The dedicated Chords engine generates up to seven tones inside one voice and is the more economical choice for several chord tracks.
 
-The Sound menu keeps Instrument, Tune, Cutoff, Resonance and Filter type at the top, followed by Engine settings, LFOs, Amp envelope, Filter envelope, Presets and Voice / chord. Chord quality is last for non-Chords instruments; the dedicated Chords instrument keeps quality beside the root note in step editing. Attack/decay shortcuts are removed: edit the full ADSR in Amp envelope. Engine settings contains waveform for Synth/Chords, oscillators for Analog, FM amount/ratio for FM2, FM amount and operators for FM4, drum model for Perc, and the Wavetable/Pluck controls. Arp shows its six performance controls followed by its selected source engine’s controls. Sound changes apply at the next triggered hit. Level is in the Mixer.
+The Sound menu contains Instrument, Tune, Engine settings, Filter, LFOs, Amp envelope, Presets, Voice / chord and Chord. **Sound → Filter** groups Cutoff, Resonance, Filter type and Filter envelope. Chord quality is last for non-Chords instruments; the dedicated Chords instrument keeps quality beside the root note in step editing. Edit the full ADSR in Amp envelope. Engine settings contains waveform for Synth/Chords, oscillators for Analog, FM amount/ratio for FM2, FM amount and operators for FM4, drum model for Perc, and the Wavetable/Pluck controls. Arp shows its six performance controls followed by its selected source engine’s controls. Sound changes apply at the next triggered hit. Level is in the Mixer.
 
 Each step has a note (C0–C7), velocity (0–127; zero means rest), cutoff lock (Off or 1–100), gate length and tie, plus six additional parameter locks. Toggling a step on sets velocity to 100. The initial installation includes four eight-track demo patterns.
 
@@ -99,7 +99,7 @@ At full depth, one LFO provides up to ±2 semitones of pitch, ±50 cutoff/resona
 
 **Sound → Amp envelope** selects the original One shot mode or ADSR. Attack and Decay alias the existing sound controls; Sustain is 0–100%, Release is 0–2 seconds. A gate releases from the envelope's current level. Migrated songs keep One shot until you opt into ADSR.
 
-**Sound → Filter envelope** adds signed amount (−100…+100%) with its own attack, decay, sustain and release. It combines with the step cutoff and LFO modulation. **Voice / chord → Glide** offers 0–2 seconds of pitch glide in cents; Always glides between notes, while Legato mode glides only when a note continues an active legato voice. Legato voice mode continues envelopes across adjacent occupied steps; a rest releases them.
+**Sound → Filter → Filter envelope** adds signed amount (−100…+100%) with its own attack, decay, sustain and release. It combines with the step cutoff and LFO modulation. **Voice / chord → Glide** offers 0–2 seconds of pitch glide in cents; Always glides between notes, while Legato mode glides only when a note continues an active legato voice. Legato voice mode continues envelopes across adjacent occupied steps; a rest releases them.
 
 Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An occupied tied step continues the preceding voice without retriggering; a rest breaks the tie. Ties retain the original pitch and patch. Gate and ties shape ADSR voices; legacy One shot amplitude remains its original finite attack/decay.
 
@@ -115,7 +115,7 @@ Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An o
 
 **Session → Backup → Send to phone** captures a song snapshot. In PebbleGroove’s settings in the phone app, use **Get song from watch**, then **Save backup file** and choose a folder. **Import backup file** opens a file picker and restores a validated JSON backup to the watch. The phone app asks for access only to the file or folder you choose. A text fallback remains under Text fallback for older workflows. Song transfers stop watch playback; restoring stops phone playback as well.
 
-Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v9 (8,412 bytes)**, with v5–v8 JSON import and v1–v8 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
+Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v10 (8,560 bytes)**, with v5–v9 JSON import and v1–v9 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
 
 ## Phone output and touch
 
@@ -201,16 +201,16 @@ Three factory presets are appended without changing old preset identities: **Up 
 Select **Mixer → Master** (UP from Lead) for:
 
 - **Level:** a digital master fader from 0–100%, applied after master processing. Zero silences the whole mix, including effect tails.
-- **EQ:** Low, Mid and High band gains, each −12 to +12 dB in 1 dB steps.
+- **EQ:** five graphic gain bands (±12 dB), preamp (±12 dB) and bypass.
 - **Compressor:** Amount, Threshold and Makeup, using the same 4:1 dynamics behavior as the track compressors. It processes the full summed bus before final PCM clipping.
 
 Master settings apply to the whole song and remain the same when patterns change. They are separate from **Session → Speaker vol.**, which controls the physical speaker volume. Master defaults are 100% level, flat EQ and bypassed compression, preserving the previous mix.
 
-Each track also has **Mixer → channel → EQ**, independently saved in each pattern. Track EQ processes its sound and effect tails before the channel fader. EQ uses gentle complementary low/mid/high bands, with fixed crossovers at **250 Hz** and **2.5 kHz**; adjacent bands overlap. Gain controls use actual dB multipliers. Flat settings reproduce the incoming samples exactly. This is a tone EQ, rather than a frequency/Q-adjustable parametric EQ.
+Each track also has **Mixer → channel → EQ**, independently saved in each pattern. Track EQ processes its sound and effect tails before the channel fader. EQ now offers five overlapping bands, labeled **100 Hz, 450 Hz, 1.5 kHz, 3.5 kHz and 6.5 kHz**, each adjustable ±12 dB, plus a ±12 dB preamp and bypass. The curve displays band gains rather than a measured spectrum. Buttons edit the selected control; with Touch enabled, drag the curve handles. Track and master EQ have the same controls. The complementary crossovers are 250, 800, 2500 and 5000 Hz; the displayed frequencies identify broad ranges, not narrow parametric centers. Flat settings are bit-exact. Older three-band settings migrate by sharing their mid/high gains across the new split bands, preserving their audio response. Reduce preamp when boosting several bands to preserve headroom.
 
 ## Per-track effects
 
-Every channel has its own Drive, chorus, delay, reverb and compressor. Amount zero bypasses that effect. Changes are audible while playing. Effects are saved independently for every track in every pattern.
+Effects opens five submenus: Chorus, Delay, Reverb, Compressor and Drive. Every channel has its own processing. Amount zero bypasses that effect. Changes are audible while playing. Effects are saved independently for every track in every pattern.
 
 | Effect | Controls | Behavior |
 |---|---|---|
@@ -248,7 +248,7 @@ PebbleGroove keeps the same app UUID, so installing this PBW updates the existin
 - Migrated effects start bypassed to preserve the old arrangement.
 - Old saves are removed only after the new snapshot commits successfully.
 
-Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,412-byte** v9 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
+Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,560-byte** v10 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
 
 ## Build and install
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.10.3.pbw](releases/pebble-groove-0.10.3.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.11.0.pbw](releases/pebble-groove-0.11.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.3.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.11.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,8 +372,16 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.10.3 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.11.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
-### Sound menu cleanup (0.10.3)
+### Sound menu cleanup (0.11.0)
 
 Attack and Decay are edited in Amp envelope, alongside Sustain and Release. Engine-specific controls are grouped in Engine settings, including direct editing of the selected Arp source. Chord and Voice / chord are at the bottom; the dedicated Chords engine retains chord quality in note editing. Back restores the parent menu selection. [Sound menu](docs/previews/menu-sound-bottom.png) · [Engine settings](docs/previews/menu-fm4.png).
+
+The Filter submenu groups cutoff, resonance, filter type and filter envelope. Per-step cutoff locks remain in note editing; existing saved filter settings are unchanged.
+
+### Filter, effects and graphic EQ (0.11.0)
+
+Sound → Filter groups Cutoff, Resonance, Filter type and Filter envelope. Effects now opens separate Chorus, Delay, Reverb, Compressor and Drive pages. Track and master EQ have five graphic bands, preamp, bypass and a touch-editable gain curve. v10 stores all EQ settings in songs, Undo, user presets and backups; v1–v9 saves migrate automatically. Whole-program optimization keeps the additions within watch RAM.
+
+[Filter controls](docs/previews/filter-menu.png) · [Effect pages](docs/previews/effects-submenus.png) · [Track graphic EQ](docs/previews/graphic-eq-track.png) · [Master graphic EQ](docs/previews/graphic-eq-master.png).

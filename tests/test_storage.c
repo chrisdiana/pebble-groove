@@ -33,12 +33,12 @@ static void assert_same(const Song *one,const Song *two) {
 static void roundtrip(void) {
   for(int iteration=0;iteration<40;++iteration) {
     song_default(&a);
-    a.master.level=rand()%101;a.master.eq=(Equalizer){rand()%25-12,rand()%25-12,rand()%25-12};
+    a.master.level=rand()%101;a.master.eq=(Equalizer){.low=rand()%25-12,.mid=rand()%25-12,.high=rand()%25-12,.low_mid=rand()%25-12,.high_mid=rand()%25-12};
     a.master.compressor=(Compressor){rand()%101,rand()%101,rand()%101};a.bpm=40+rand()%201;a.swing=rand()%51;a.volume=rand()%101;a.current=rand()%4;
     for(int p=0;p<4;++p)for(int t=0;t<8;++t) {
       Track *tr=&a.patterns[p].tracks[t];Patch *v=&tr->patch;
       tr->timbre=(Timbre){rand()%101,rand()%101,rand()%FILTER_COUNT,rand()%5};
-      tr->eq=(Equalizer){rand()%25-12,rand()%25-12,rand()%25-12};
+      tr->eq=(Equalizer){.low=rand()%25-12,.mid=rand()%25-12,.high=rand()%25-12,.low_mid=rand()%25-12,.high_mid=rand()%25-12};
       for(int o=0;o<3;++o)tr->synth.oscillators[o]=(AnalogOsc){rand()%WAVE_COUNT,rand()%5-2,rand()%101-50,rand()%101,5+rand()%91};
       for(int o=0;o<4;++o)tr->synth.operators[o]=(FmOperator){rand()%9,rand()%101,rand()%101};
       tr->synth.algorithm=rand()%FM_ALGORITHM_COUNT;tr->synth.feedback=rand()%101;
@@ -182,4 +182,11 @@ static void version_eight(void){
  reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
  uint32_t header[]={0x50475238,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
 }
-int main(void) {storage_set_buffer(io_scratch);streamed_undo();version_eight();storage_set_workspace(&workspace);version_seven();version_five();storage_set_workspace(NULL);undo();roundtrip();atomic_saves();legacy();version_two();version_three();puts("PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations");}
+static void version_nine(void){
+ uint8_t raw[SONG_V9_SIZE];FILE *f=fopen("tests/fixtures/song-v9.bin","rb");assert(f);assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
+ size_t bit=256+7*((SONG_V9_SIZE-32-4*103)*8/32)+16*83;
+ for(int i=0;i<4;++i){raw[(bit+i)/8]&=~(1u<<((bit+i)%8));raw[(bit+i)/8]|=((INST_PLUCK>>i)&1u)<<((bit+i)%8);}
+ reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
+ uint32_t header[]={0x50475239,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
+}
+int main(void) {storage_set_buffer(io_scratch);streamed_undo();version_eight();version_nine();storage_set_workspace(&workspace);version_seven();version_five();storage_set_workspace(NULL);undo();roundtrip();atomic_saves();legacy();version_two();version_three();puts("PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations");}

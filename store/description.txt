@@ -9,7 +9,7 @@ FIND YOUR SOUND
 Explore three-oscillator Analog, two- and four-operator FM, Wavetable, Pluck, Synth, Chords and Perc engines. Start with 61 factory presets, from classic-inspired basses and chorus pads to electric pianos, bells, plucked strings and drums. Save four of your own patches. Choose from 30 chord types, custom intervals, inversions and voicings.
 
 SHAPE THE MIX
-Dial in envelopes, LFOs and filters. Give each track its own chorus, delay, reverb, drive, compressor and EQ. Balance your groove with track and master levels, master compression and EQ. Watch your sounds with live waveform displays and editable envelope graphs.
+Dial in envelopes, LFOs and filters. Give each track its own chorus, delay, reverb, drive, compressor and five-band graphic EQ. Balance your groove with track and master levels, master compression and graphic EQ. Adjust five gain bands, preamp and bypass using buttons or touch. Watch your sounds with live waveform displays and editable envelope graphs.
 
 MAKE IT HANDS-ON
 Use the watch buttons throughout, or enable optional touch controls for pattern and envelope editing. Save songs on your watch, and export or import backup files through the Pebble mobile app.

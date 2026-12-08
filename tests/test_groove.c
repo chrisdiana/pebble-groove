@@ -203,19 +203,19 @@ static void master_and_eq(void) {
     int32_t value=(n*1723)%200001-100000;assert(equalizer_process(&state,&flat,value)==value);
   }
   for(int db=-12;db<=12;++db) {
-    state=(EqualizerState){0};Equalizer all={db,db,db};
+    state=(EqualizerState){0};Equalizer all={.low=db,.mid=db,.high=db,.low_mid=db,.high_mid=db};
     double gain=pow(10,db/20.0);
     for(int n=0;n<1000;++n) {
       int32_t value=(n*5731)%100001-50000;
       assert(fabs(equalizer_process(&state,&all,value)-value*gain)<2.0);
     }
   }
-  double lo=eq_response((Equalizer){12,0,0},30),hi=eq_response((Equalizer){0,0,12},6000);
+  double lo=eq_response((Equalizer){.low=12,.mid=0,.high=0,.low_mid=0,.high_mid=0},30),hi=eq_response((Equalizer){.low=0,.mid=0,.high=12,.low_mid=0,.high_mid=12},6000);
   assert(lo>3.7 && lo<4.1);assert(hi>3.7 && hi<4.1);
-  assert(eq_response((Equalizer){-12,0,0},30)<0.32);
-  assert(eq_response((Equalizer){0,0,-12},6000)<0.35);
-  assert(eq_response((Equalizer){0,12,0},800)>2.8);
-  assert(eq_response((Equalizer){0,-12,0},800)<0.6);
+  assert(eq_response((Equalizer){.low=-12,.mid=0,.high=0,.low_mid=0,.high_mid=0},30)<0.32);
+  assert(eq_response((Equalizer){.low=0,.mid=0,.high=-12,.low_mid=0,.high_mid=-12},6000)<0.35);
+  assert(eq_response((Equalizer){.low=0,.mid=12,.high=0,.low_mid=12,.high_mid=0},800)>2.8);
+  assert(eq_response((Equalizer){.low=0,.mid=-12,.high=0,.low_mid=-12,.high_mid=0},800)<0.6);
   CompressorState comp={.gain=32768};Compressor settings={100,10,0};
   int result=0;for(int n=0;n<16000;++n)result=compressor_process(&comp,&settings,100000);
   assert(result>20000 && result<30000); /* Master compression sees headroom above 16-bit. */
@@ -226,17 +226,17 @@ static void master_and_eq(void) {
   for(int n=0;n<N;++n)assert(abs(half[n]-full[n]/2)<=1);
   song.master.level=0;engine_start(&engine,&song);engine_render(&engine,wet,N);
   for(int n=0;n<N;++n)assert(wet[n]==0);
-  song.master.level=100;song.master.eq=(Equalizer){6,-4,8};song.master.compressor=(Compressor){75,10,20};
-  song.patterns[0].tracks[0].eq=(Equalizer){-8,6,2};
+  song.master.level=100;song.master.eq=(Equalizer){.low=6,.mid=-4,.high=8,.low_mid=-4,.high_mid=8};song.master.compressor=(Compressor){75,10,20};
+  song.patterns[0].tracks[0].eq=(Equalizer){.low=-8,.mid=6,.high=2,.low_mid=6,.high_mid=2};
   engine_start(&engine,&song);engine_render(&engine,full,N);engine_start(&engine,&song);
   for(int off=0;off<N;) {int length=off%333+1;if(off+length>N)length=N-off;engine_render(&engine,wet+off,length);off+=length;}
   assert(!memcmp(full,wet,sizeof(full)));
   for(int t=0;t<TRACKS;++t) {
-    Track *tr=&song.patterns[0].tracks[t];tr->eq=(Equalizer){12,12,12};tr->patch.level=100;
+    Track *tr=&song.patterns[0].tracks[t];tr->eq=(Equalizer){.low=12,.mid=12,.high=12,.low_mid=12,.high_mid=12};tr->patch.level=100;
     tr->fx.compressor=100;tr->fx.threshold=0;tr->fx.makeup=100;
     for(int n=0;n<STEPS;++n)tr->steps[n].velocity=127;
   }
-  song.master.eq=(Equalizer){12,12,12};song.master.compressor=(Compressor){100,0,100};
+  song.master.eq=(Equalizer){.low=12,.mid=12,.high=12,.low_mid=12,.high_mid=12};song.master.compressor=(Compressor){100,0,100};
   assert(song_valid(&song));engine_start(&engine,&song);for(int n=0;n<8;++n)engine_render(&engine,wet,N);
   song.master.eq.low=13;assert(!song_valid(&song));song.master.eq.low=12;
   song.patterns[0].tracks[7].eq.high=-13;assert(!song_valid(&song));

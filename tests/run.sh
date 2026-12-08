@@ -26,3 +26,6 @@ cc -std=c11 -O1 -Wall -Wextra -Werror -Isrc/c tests/test_editors.c -o build/test
 build/tests/test_editors
 
 node tests/test_phone_bridge.js
+
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_eq.c -lm -o build/tests/test_eq
+build/tests/test_eq

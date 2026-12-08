@@ -66,7 +66,7 @@ void song_default(Song *s) {
   }
 }
 static bool eq_valid(const Equalizer *eq) {
-  return eq->low>=-12 && eq->low<=12 && eq->mid>=-12 && eq->mid<=12 && eq->high>=-12 && eq->high<=12;
+  return eq->low>=-12 && eq->low<=12 && eq->mid>=-12 && eq->mid<=12 && eq->high>=-12 && eq->high<=12 && eq->low_mid>=-12 && eq->low_mid<=12 && eq->high_mid>=-12 && eq->high_mid<=12 && eq->preamp>=-12 && eq->preamp<=12 && eq->bypass<=1;
 }
 static bool track_patch_valid(const Track *tr){
   const Patch *v=&tr->patch;
@@ -277,7 +277,9 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
   if(v->mix_gain && v->mix_gain!=32767)value=(int64_t)value*v->mix_gain/32767;
   return gain==32767?value:(int64_t)value*gain/32767;
 }
-/* Complementary fixed-band EQ. Q8 filter states preserve quiet tails;
+/* Five complementary bands; legacy mid/high are split without changing
+   their summed response when adjacent gains agree. Flat is bit-exact.
+   Complementary fixed-band EQ. Q8 filter states preserve quiet tails;
    one final Q23 division makes flat settings bit-exact, including startup.
    Bilinear one-pole crossovers have -3 dB corners at 250 / 2500 Hz,
    zero response at Nyquist and complementary low/mid/high bands. */
@@ -288,10 +290,14 @@ int32_t equalizer_process(EqualizerState *state,const Equalizer *eq,int32_t inpu
   int64_t x=(int64_t)input*256;
   state->low=((x+state->previous)*1534+state->low*29700)/32768;
   state->upper=((x+state->previous)*11414+state->upper*9940)/32768;
+  state->middle=((x+state->previous)*4480+state->middle*23808)/32768;
+  state->top=((x+state->previous)*19643+state->top*-6518)/32768;
   state->previous=x;
-  int64_t mid=state->upper-state->low,high=x-state->upper;
-  int64_t result=state->low*gain[eq->low+12]+mid*gain[eq->mid+12]+high*gain[eq->high+12];
-  return result/8388608;
+  int64_t result=state->low*gain[eq->low+12]+(state->middle-state->low)*gain[eq->low_mid+12]+(state->upper-state->middle)*gain[eq->mid+12]+(state->top-state->upper)*gain[eq->high_mid+12]+(x-state->top)*gain[eq->high+12];
+  if(eq->bypass)return input;
+  result/=8388608;
+  result=result*gain[eq->preamp+12]/32768;
+  return result>INT32_MAX?INT32_MAX:result<INT32_MIN?INT32_MIN:(int32_t)result;
 }
 /* Exact signed percentage scaling without a software 64-bit divide. Valid
    DSP signals (including master EQ/makeup headroom) keep the result in int32. */

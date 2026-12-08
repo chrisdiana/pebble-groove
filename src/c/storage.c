@@ -2,7 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 #define CHUNK 240
-#define MAGIC 0x50475239u
+#define MAGIC 0x5047523au
+#define V9_MAGIC 0x50475239u
 #define V8_MAGIC 0x50475238u
 #define V7_MAGIC 0x50475237u
 #define V6_MAGIC 0x50475236u
@@ -90,15 +91,17 @@ bool song_pack(const Song *s,uint8_t out[SONG_PACKED_SIZE]) {
     const uint8_t *arp=(const uint8_t *)&tr->arp;for(size_t i=0;i<sizeof(Arpeggiator);++i)put(out,&bit,arp[i],8);
     put(out,&bit,tr->timbre.sub,8);put(out,&bit,tr->timbre.noise,8);put(out,&bit,tr->timbre.filter,8);put(out,&bit,tr->timbre.perc,8);
   }
-  _Static_assert(sizeof(PatchData)==103,"Preset ABI");
+  _Static_assert(sizeof(PatchData)==107,"Preset ABI");
   for(int i=0;i<USER_PRESETS;++i){const uint8_t *v=(const uint8_t *)&s->presets[i];for(size_t j=0;j<sizeof(PatchData);++j)put(out,&bit,v[j],8);}
+  const int8_t *master=(const int8_t *)&s->master.eq;for(int j=3;j<7;++j)put(out,&bit,(uint8_t)master[j],8);
+  for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t){const int8_t *eq=(const int8_t *)&s->patterns[p].tracks[t].eq;for(int j=3;j<7;++j)put(out,&bit,(uint8_t)eq[j],8);}
   return bit==SONG_PACKED_SIZE*8;
 }
 bool song_unpack(Song *s,const uint8_t *in,size_t size) {
-  if(size!=SONG_PACKED_SIZE && size!=SONG_V2_SIZE && size!=SONG_V3_SIZE && size!=SONG_V4_SIZE && size!=SONG_V5_SIZE && size!=SONG_V6_SIZE && size!=SONG_V7_SIZE && size!=SONG_V8_SIZE)return false;
+  if(size!=SONG_V9_SIZE && size!=SONG_PACKED_SIZE && size!=SONG_V2_SIZE && size!=SONG_V3_SIZE && size!=SONG_V4_SIZE && size!=SONG_V5_SIZE && size!=SONG_V6_SIZE && size!=SONG_V7_SIZE && size!=SONG_V8_SIZE)return false;
   memset(s,0,sizeof(*s));size_t bit=0;
   uint32_t version=get(in,&bit,8);
-  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=7 || size!=SONG_V7_SIZE) && (version!=8 || size!=SONG_V8_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
+  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=7 || size!=SONG_V7_SIZE) && (version!=8 || size!=SONG_V8_SIZE) && (version!=9 || size!=SONG_V9_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
   s->version=GROOVE_VERSION;s->bpm=get(in,&bit,8)+40;
   s->swing=get(in,&bit,6);s->volume=get(in,&bit,7);s->current=get(in,&bit,2);
   s->master.level=100;s->master.compressor.threshold=25;
@@ -134,7 +137,11 @@ bool song_unpack(Song *s,const uint8_t *in,size_t size) {
     if(version>=8){tr->timbre.sub=get(in,&bit,8);tr->timbre.noise=get(in,&bit,8);tr->timbre.filter=get(in,&bit,8);}
     if(version>=9)tr->timbre.perc=get(in,&bit,8);
   }
-  if(version>=5)for(int i=0;i<USER_PRESETS;++i){uint8_t *v=(uint8_t *)&s->presets[i];drive_default(&s->presets[i].drive);arp_default(&s->presets[i].arp);for(size_t j=0;j<(version>=9?sizeof(PatchData):version>=8?102:version>=7?99:version>=6?93:89);++j)v[j]=get(in,&bit,8);}
+  if(version>=5)for(int i=0;i<USER_PRESETS;++i){uint8_t *v=(uint8_t *)&s->presets[i];drive_default(&s->presets[i].drive);arp_default(&s->presets[i].arp);for(size_t j=0;j<(version>=10?sizeof(PatchData):version>=9?103:version>=8?102:version>=7?99:version>=6?93:89);++j)v[j+(version<10 && j>=offsetof(PatchData,eq)+3?4:0)]=get(in,&bit,8);}
+  if(version>=10){int8_t *eq=(int8_t *)&s->master.eq;for(int j=3;j<7;++j)eq[j]=get(in,&bit,8);for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t){eq=(int8_t *)&s->patterns[p].tracks[t].eq;for(int j=3;j<7;++j)eq[j]=get(in,&bit,8);}}
+  else{ s->master.eq.low_mid=s->master.eq.mid;s->master.eq.high_mid=s->master.eq.high;
+    for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t){Equalizer *eq=&s->patterns[p].tracks[t].eq;eq->low_mid=eq->mid;eq->high_mid=eq->high;}
+    for(int i=0;i<USER_PRESETS;++i){Equalizer *eq=&s->presets[i].eq;eq->low_mid=eq->mid;eq->high_mid=eq->high;}}
   return song_valid(s);
 }
 /* Exact legacy layout: 7-byte global header, 16 x 59-byte tracks, 1 padding byte. */
@@ -175,11 +182,11 @@ bool storage_load(SaveState *state,Song *s,const StorageIO *io) {
   *state=(SaveState){.bank=-1};song_default(s);Song *candidate=storage_candidate_acquire();if(!candidate)return false;
   Header h;bool found=false;
   for(int pass=0;pass<3;++pass)for(int bank=0;bank<2;++bank){bool read=false;uint32_t base=pass==0?400+bank*64:pass==1?200+bank*20:100+bank*20;
-    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_V8_SIZE,V8_MAGIC)||read_blob(io,base,&h,scratch,SONG_V7_SIZE,V7_MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
+    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_V9_SIZE,V9_MAGIC)||read_blob(io,base,&h,scratch,SONG_V8_SIZE,V8_MAGIC)||read_blob(io,base,&h,scratch,SONG_V7_SIZE,V7_MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
     else if(pass==1)read=read_blob(io,base,&h,scratch,SONG_V4_SIZE,V4_MAGIC)||read_blob(io,base,&h,scratch,SONG_V3_SIZE,V3_MAGIC)||read_blob(io,base,&h,scratch,SONG_V2_SIZE,V2_MAGIC);
     else read=read_blob(io,base,&h,scratch,sizeof(SongV1),LEGACY_MAGIC);
     if(read && (pass==2?song_import_v1(candidate,scratch,h.bytes):song_unpack(candidate,scratch,h.bytes)) && (!found || (int32_t)(h.generation-state->generation)>0)){
-      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;state->upgrade_roles=pass!=0 || (h.magic!=MAGIC && h.magic!=V7_MAGIC && h.magic!=V8_MAGIC);found=true;
+      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;state->upgrade_roles=pass!=0 || (h.magic!=MAGIC && h.magic!=V7_MAGIC && h.magic!=V8_MAGIC && h.magic!=V9_MAGIC);found=true;
     }
   }
   storage_candidate_release(candidate);return found;

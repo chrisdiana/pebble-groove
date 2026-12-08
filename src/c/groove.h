@@ -6,7 +6,7 @@
 #define STEPS 16
 #define PATTERNS 4
 #define SAMPLE_RATE 16000
-#define GROOVE_VERSION 9
+#define GROOVE_VERSION 10
 #define DELAY_SAMPLES 2048
 #define CHORUS_SAMPLES 512
 #define REVERB_SAMPLES (149+211+263+293+71)
@@ -34,10 +34,10 @@ typedef struct {
 enum { DRIVE_OFF,DRIVE_SOFT,DRIVE_HARD,DRIVE_FUZZ,DRIVE_FOLD,DRIVE_TYPE_COUNT };
 typedef struct { uint8_t type,amount,tone,mix; } Drive;
 typedef struct { int32_t history[7],low,dc_previous,dc,previous_input,older_input;uint8_t position,type,active,fade; } DriveState;
-typedef struct { int8_t low,mid,high; } Equalizer;
+typedef struct { int8_t low,mid,high,low_mid,high_mid,preamp;uint8_t bypass; } Equalizer;
 typedef struct { uint8_t amount,threshold,makeup; } Compressor;
 typedef struct { uint8_t level;Equalizer eq;Compressor compressor; } Master;
-typedef struct { int64_t low,upper,previous; } EqualizerState;
+typedef struct { int64_t low,upper,previous,middle,top; } EqualizerState;
 typedef struct { int32_t envelope,gain; } CompressorState;
 enum { FM_STACK,FM_PAIRS,FM_BRANCH,FM_MIXED,FM_ADDITIVE,FM_ALGORITHM_COUNT };
 enum { LFO_SINE,LFO_TRIANGLE,LFO_SAW,LFO_SQUARE,LFO_HOLD,LFO_SHAPE_COUNT };
