@@ -189,4 +189,11 @@ static void version_nine(void){
  reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
  uint32_t header[]={0x50475239,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
 }
-int main(void) {storage_set_buffer(io_scratch);streamed_undo();version_eight();version_nine();storage_set_workspace(&workspace);version_seven();version_five();storage_set_workspace(NULL);undo();roundtrip();atomic_saves();legacy();version_two();version_three();puts("PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations");}
+static void version_ten(void){
+ uint8_t raw[SONG_V10_SIZE];FILE *f=fopen("tests/fixtures/song-v10.bin","rb");assert(f);assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
+ size_t bit=256+7*((SONG_V9_SIZE-32-4*103)*8/32)+16*83;
+ for(int i=0;i<4;++i){raw[(bit+i)/8]&=~(1u<<((bit+i)%8));raw[(bit+i)/8]|=((INST_PLUCK>>i)&1u)<<((bit+i)%8);}
+ reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
+ uint32_t header[]={0x5047523a,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
+}
+int main(void) {storage_set_buffer(io_scratch);streamed_undo();version_eight();version_nine();version_ten();storage_set_workspace(&workspace);version_seven();version_five();storage_set_workspace(NULL);undo();roundtrip();atomic_saves();legacy();version_two();version_three();puts("PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations");}

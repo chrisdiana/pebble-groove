@@ -4,20 +4,21 @@
     "phone/config.template.html": "571065b352db871bd643777cafca7d8c38b655a22135d904b1a49483ad4aa1bc",
     "phone/player.js": "a7fedc16e742eab609a43e5de688c8b1b59ff666bae34cf041ad12453b4e8b82",
     "phone/page.js": "796cdff428b9570e8baec4ea4271c244cafeda48dbdaacb930d100f964db4442",
-    "src/pkjs/protocol.js": "05a084d5ce1c48d771272d645ea8160be70a97427fb3b0bf0d520a99f119fa8a",
+    "src/pkjs/protocol.js": "83bec633ec038f16111fd0e6983236b819cbed62e475ef630c49b308268baad8",
     "tools/build_phone.sh": "ebc240a0c1a632e8a3e3955b05cf47686182622829aa886dd6373b2223fea71b",
-    "tools/build_phone.py": "43b5f97c00e6843d6833cb9de02865e19297e54390e0794b6e8a8c1ed94371f9",
-    "src/c/groove.c": "696495fbd5d32ab12bad1b552760b5231bf566f5c26ace404ca649462fcd5d3a",
-    "src/c/groove.h": "3ef38540b910daf4edb8d50a8c4e1b1df6b8a56e4e501b4ea3a4ca3b11134440",
+    "tools/build_phone.py": "0b6b0466aab4214b7c453dd2d807a413c26231029a1958cd168d822b7392b769",
+    "src/c/groove.c": "7c3c9bec87ab6091ee430a9ea8c3e423acc70c2560de166494bb668feb8abf34",
+    "src/c/groove.h": "21f0b9a893677783d887c44981cebbdbc3b4e0aa15d0a6891e8fd994ae1c10b5",
     "src/c/workflow.c": "5fb35f6ca3e1798d03691eb51616ecfe8f6e1482eb8dd85c34138a08b3085df0",
     "src/c/engines.c": "7a77920553c0a3b5e5bc81db87a312cacc39525904a860f5db8fd753fbe57e1a",
     "src/c/drive.c": "976b8079a8bf8a21c11eb58f16850ac1ed6d86f39a4b3fc5366c863e46d8de3f",
     "src/c/arp.c": "ff21c847337a2911ac119392560e3ff7fd03ef062f60817546c4dad2c98ced07",
-    "src/c/synthesis.c": "57ccba26b7b86aa59fac9668650afadc01b0c50c7992aaf0bdd7925c259e6777",
-    "src/c/storage.c": "a0514af9a5fcac1ef4942d6c00f4414f603b6501ad981f5d18129b2a8c1c59bf",
-    "src/c/storage.h": "de415b18b994aecbafd12771beb36b297f5c75d06556137bf296e69cab34e21d",
+    "src/c/synthesis.c": "e0692b35bf8f89578db6ced39e2ca354e1660bbecfd73108c3cb71a23f3e6ff0",
+    "src/c/storage.c": "ba0fd34679039185b7ba695f36598db1be796731417d0ba32dc26aa8aef00cc3",
+    "src/c/storage.h": "442be61be5d19615d7fa95ac287fb99de6ea1d27a9e00f82d6e751fd0daab98e",
     "src/c/tables.h": "c34a9ef24147b56899d3b6b3c1e8fc413f48fb40a67948c091cf674c263b267e",
-    "src/c/wavetables.h": "e8008acb1b5ffeeb7591d8afb149486c8250d1278b069637f576faa36fcf38b8"
+    "src/c/wavetables.h": "e8008acb1b5ffeeb7591d8afb149486c8250d1278b069637f576faa36fcf38b8",
+    "src/c/pitch_residuals.h": "3004467c26a6a2eeb220fc1b2f9406d0d7ed6c08929f086b2e7186e4e0eb7520"
   },
-  "config_sha256": "dd2b34f2240658c3dd519577e8d01b276aa76dadc2629b6272fd21983c8a1a70"
+  "config_sha256": "98ec4ebca55c861deca650c8d7900e402098536f8fca5138fd2dcb8359bebe20"
 }

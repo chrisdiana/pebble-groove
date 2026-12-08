@@ -66,7 +66,7 @@ void song_default(Song *s) {
   }
 }
 static bool eq_valid(const Equalizer *eq) {
-  return eq->low>=-12 && eq->low<=12 && eq->mid>=-12 && eq->mid<=12 && eq->high>=-12 && eq->high<=12 && eq->low_mid>=-12 && eq->low_mid<=12 && eq->high_mid>=-12 && eq->high_mid<=12 && eq->preamp>=-12 && eq->preamp<=12 && eq->bypass<=1;
+  return eq->low>=-12 && eq->low<=12 && eq->mid>=-12 && eq->mid<=12 && eq->high>=-12 && eq->high<=12 && eq->low_mid>=-12 && eq->low_mid<=12 && eq->high_mid>=-12 && eq->high_mid<=12 && eq->preamp>=-12 && eq->preamp<=12 && eq->bypass<=1 && equalizer_frequency_valid(eq);
 }
 static bool track_patch_valid(const Track *tr){
   const Patch *v=&tr->patch;
@@ -277,21 +277,28 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
   if(v->mix_gain && v->mix_gain!=32767)value=(int64_t)value*v->mix_gain/32767;
   return gain==32767?value:(int64_t)value*gain/32767;
 }
+static const uint16_t EQ_HZ[4][8]={{250,63,100,160,400,630,1000,1600},{800,250,400,630,1000,1600,2500,3500},{2500,800,1200,1800,3200,4000,5000,6300},{5000,1600,2500,4000,5500,6300,7000,7500}};
+static const int16_t EQ_COEFFICIENT[4][8]={{1534,400,631,998,2391,3624,5437,8036},{4480,1534,2391,3624,5437,8036,11414,14770},{11414,4480,6344,8831,13789,16384,19643,24331},{19643,8036,11414,16384,21354,24331,27331,29830}};
+static int eq_index(const Equalizer *eq,int split){return ((eq->frequencies[0]|(unsigned)eq->frequencies[1]<<8)>>(split*3))&7;}
+unsigned equalizer_frequency(const Equalizer *eq,int split){return EQ_HZ[split][eq_index(eq,split)];}
+bool equalizer_frequency_valid(const Equalizer *eq){if(eq->frequencies[1]&240)return false;for(int i=1;i<4;++i)if(equalizer_frequency(eq,i)<=equalizer_frequency(eq,i-1))return false;return true;}
+bool equalizer_frequency_step(Equalizer *eq,int split,int delta){static const uint8_t order[]={1,2,3,0,4,5,6,7};int index=eq_index(eq,split),position=0;while(order[position]!=index)++position;position+=delta>0?1:-1;if(position<0||position>7)return false;unsigned hz=EQ_HZ[split][order[position]];if((split&&hz<=equalizer_frequency(eq,split-1))||(split<3&&hz>=equalizer_frequency(eq,split+1)))return false;unsigned bits=eq->frequencies[0]|(unsigned)eq->frequencies[1]<<8;bits=(bits&~(7u<<(split*3)))|((unsigned)order[position]<<(split*3));eq->frequencies[0]=bits;eq->frequencies[1]=bits>>8;return true;}
 /* Five complementary bands; legacy mid/high are split without changing
    their summed response when adjacent gains agree. Flat is bit-exact.
-   Complementary fixed-band EQ. Q8 filter states preserve quiet tails;
+   Adjustable complementary EQ. Q8 filter states preserve quiet tails;
    one final Q23 division makes flat settings bit-exact, including startup.
-   Bilinear one-pole crossovers have -3 dB corners at 250 / 2500 Hz,
+   Bilinear one-pole crossovers default to 250, 800, 2500 and 5000 Hz,
    zero response at Nyquist and complementary low/mid/high bands. */
 int32_t equalizer_process(EqualizerState *state,const Equalizer *eq,int32_t input) {
   static const int32_t gain[]={8231,9235,10362,11627,13045,14637,16423,18427,
     20675,23198,26029,29205,32768,36766,41252,46286,51934,58271,65381,73358,
     82309,92353,103622,116265,130452};
   int64_t x=(int64_t)input*256;
-  state->low=((x+state->previous)*1534+state->low*29700)/32768;
-  state->upper=((x+state->previous)*11414+state->upper*9940)/32768;
-  state->middle=((x+state->previous)*4480+state->middle*23808)/32768;
-  state->top=((x+state->previous)*19643+state->top*-6518)/32768;
+  int a=EQ_COEFFICIENT[0][eq_index(eq,0)],b=EQ_COEFFICIENT[1][eq_index(eq,1)],c=EQ_COEFFICIENT[2][eq_index(eq,2)],d=EQ_COEFFICIENT[3][eq_index(eq,3)];
+  state->low=((x+state->previous)*a+state->low*(32768-2*a))/32768;
+  state->middle=((x+state->previous)*b+state->middle*(32768-2*b))/32768;
+  state->upper=((x+state->previous)*c+state->upper*(32768-2*c))/32768;
+  state->top=((x+state->previous)*d+state->top*(32768-2*d))/32768;
   state->previous=x;
   int64_t result=state->low*gain[eq->low+12]+(state->middle-state->low)*gain[eq->low_mid+12]+(state->upper-state->middle)*gain[eq->mid+12]+(state->top-state->upper)*gain[eq->high_mid+12]+(x-state->top)*gain[eq->high+12];
   if(eq->bypass)return input;

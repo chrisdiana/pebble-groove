@@ -268,7 +268,7 @@ static void grid_draw(GContext *ctx,int w,int h) {
 static bool eq_screen(void){return s_screen==TRACK_EQ||s_screen==MASTER_EQ;}
 static Equalizer *current_eq(void){return s_screen==MASTER_EQ?&s_song.master.eq:&track()->eq;}
 static int eq_field(int row){static const uint8_t fields[]={0,3,1,4,2,5,6};return fields[row];}
-static const char *eq_name(int row){static const char *names[]={"100 Hz","450 Hz","1.5 kHz","3.5 kHz","6.5 kHz","Preamp","Bypass"};return names[row];}
+static const char *eq_name(int row){static const char *names[]={"Low","Low mid","Mid","High mid","High","Preamp","Bypass","Low split","Low-mid split","High-mid split","High split"};return names[row];}
 static uint8_t s_effect;
 static int effect_field(int row){static const uint8_t start[]={0,3,6,8};return start[s_effect]+row;}
 static const uint8_t sound_fields[]={0,2,17,23,12,13,16,15,9};
@@ -296,7 +296,7 @@ static int sound_row(int field){for(unsigned i=0;i<sizeof(sound_fields);++i)if(s
 static int row_count(void) {
   switch(s_screen) { case TRACK:return 7; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?8:9;case FILTER:return 4;
     case SESSION:return 14;case AMP_ENV:case FILTER_ENV:return 5;case VOICING:return track()->patch.instrument==INST_CHORD?7:8;case CHORD_EDIT:return 9;case LOCKS:return LOCK_COUNT*2;case PRESETS:return factory_preset_count()+USER_PRESETS;case ENGINE_SETTINGS:return engine_rows();case ARRANGE:return 3+CHAIN_SLOTS;case CHAIN_EDIT:return 2;case BACKUP:return 2; case MIXER:return TRACKS+1;case CHANNEL:return 5;case FX:return 5;case EFFECT:return s_effect==2?2:3;case DRIVE_SETTINGS:return 4;
-    case TRACK_EQ:case MASTER_EQ:return 7;case MASTER:case MASTER_COMP:case FM_OP:return 3;
+    case TRACK_EQ:case MASTER_EQ:return 11;case MASTER:case MASTER_COMP:case FM_OP:return 3;
     case OSC_LIST:return 5;
     case OSC_EDIT:return 5;case FM_MENU:case LFO_EDIT:return 6;case LFO_LIST:return 2;default:return 0; }
 }
@@ -341,7 +341,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
     if(row==0)snprintf(value,vsize,"%d%%",s_song.master.level);else snprintf(value,vsize,">");
   } else if(s_screen==TRACK_EQ || s_screen==MASTER_EQ) {
     snprintf(label,lsize,"%s",eq_name(row));const int8_t *bands=(const int8_t *)current_eq();
-    if(row==6)snprintf(value,vsize,"%s",bands[6]?"On":"Off");else snprintf(value,vsize,"%+d dB",bands[eq_field(row)]);
+    if(row>=7)snprintf(value,vsize,"%u Hz",equalizer_frequency(current_eq(),row-7));else if(row==6)snprintf(value,vsize,"%s",bands[6]?"On":"Off");else snprintf(value,vsize,"%+d dB",bands[eq_field(row)]);
   } else if(s_screen==MASTER_COMP) {
     static const char *labels[]={"Amount","Threshold","Makeup"};snprintf(label,lsize,"%s",labels[row]);
     const uint8_t *fields=(const uint8_t *)&s_song.master.compressor;
@@ -523,8 +523,8 @@ static void eq_draw(GContext *ctx,int w,int h){
  const int8_t *bands=(const int8_t *)current_eq();graphics_context_set_stroke_color(ctx,GColorDarkGray);
  graphics_draw_rect(ctx,GRect(15,55,w-30,52));graphics_draw_line(ctx,GPoint(16,81),GPoint(w-16,81));
  GPoint previous=GPoint(20,81);for(int b=0;b<5;++b){int x=20+b*(w-40)/4;GPoint point=GPoint(x,81-bands[eq_field(b)]*2);graphics_context_set_stroke_color(ctx,bands[6]?GColorDarkGray:GColorCyan);if(b)graphics_draw_line(ctx,previous,point);fill(ctx,GRect(x-2,point.y-2,5,5),b==s_row?GColorWhite:GColorCyan,1);previous=point;}
- int first=s_row>=5?s_row-4:0;for(int row=first;row<7&&row<first+5;++row){int y=110+(row-first)*16;bool selected=row==s_row;fill(ctx,GRect(5,y,w-10,16),selected?(s_editing?GColorCyan:s_panel):s_bg,2);GColor color=selected&&s_editing?GColorBlack:GColorWhite;char label[24],value[16];row_text(row,label,sizeof(label),value,sizeof(value));text(ctx,label,10,y-3,100,20,FONT_KEY_GOTHIC_14_BOLD,color);text(ctx,value,115,y-3,w-125,20,FONT_KEY_GOTHIC_14_BOLD,color);}
- footer(ctx,w,h,s_editing?"UP/DOWN gain / SELECT done":s_touch_enabled?"Drag curve / SELECT edit":"Band gains / SELECT edit","Hold SELECT: play / stop");
+ int first=s_row>=5?s_row-4:0;for(int row=first;row<11&&row<first+5;++row){int y=110+(row-first)*16;bool selected=row==s_row;fill(ctx,GRect(5,y,w-10,16),selected?(s_editing?GColorCyan:s_panel):s_bg,2);GColor color=selected&&s_editing?GColorBlack:GColorWhite;char label[24],value[16];row_text(row,label,sizeof(label),value,sizeof(value));text(ctx,label,10,y-3,100,20,FONT_KEY_GOTHIC_14_BOLD,color);text(ctx,value,115,y-3,w-125,20,FONT_KEY_GOTHIC_14_BOLD,color);}
+ footer(ctx,w,h,s_editing?"UP/DOWN value / SELECT done":s_touch_enabled?"Drag curve / SELECT edit":"EQ / SELECT edit","Hold SELECT: play / stop");
 }
 static void help_draw(GContext *ctx,int w,int h) {
   header(ctx,w,"QUICK GUIDE",GColorCyan);
@@ -612,7 +612,7 @@ static void change_value(int delta) {
     fields[row]=clamp(fields[row]+delta,low,high);
   } else if(s_screen==TRACK_EQ || s_screen==MASTER_EQ) {
     Equalizer *eq=s_screen==MASTER_EQ?&s_song.master.eq:&track()->eq;
-    int8_t *bands=(int8_t *)eq;int field=eq_field(row);bands[field]=row==6?delta>0:clamp(bands[field]+delta,-12,12);
+    if(row>=7)equalizer_frequency_step(eq,row-7,delta);else{int8_t *bands=(int8_t *)eq;int field=eq_field(row);bands[field]=row==6?delta>0:clamp(bands[field]+delta,-12,12);}
   } else if(s_screen==MASTER_COMP) {
     uint8_t *fields=(uint8_t *)&s_song.master.compressor;fields[row]=clamp(fields[row]+delta,0,100);
   } else if(s_screen==MASTER) {

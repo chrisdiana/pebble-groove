@@ -1,13 +1,12 @@
 {
-  "version": "0.11.1",
-  "saved_format_version": 10,
-  "packed_song_bytes": 8560,
-  "eq_bands_hz": [
-    100,
-    450,
-    1500,
-    3500,
-    6500
+  "version": "0.12.0",
+  "saved_format_version": 11,
+  "packed_song_bytes": 8634,
+  "default_eq_splits_hz": [
+    250,
+    800,
+    2500,
+    5000
   ],
   "status": "prepared; not uploaded or published",
   "name": "PebbleGroove",
@@ -18,17 +17,21 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.11.1.pbw",
-  "pbw_bytes": 170938,
-  "pbw_sha256": "f3ca469c03df4ef3e4ba8735077575f6d172edc1fc5b9d23240419fd90253b60",
-  "static_footprint_bytes": 129360,
-  "heap_capacity_bytes": 1712,
+  "pbw": "releases/pebble-groove-0.12.0.pbw",
+  "pbw_bytes": 169958,
+  "pbw_sha256": "c3ecdd0eeff5f0beb50101ce4e2243cebefa4467c8fa60494a4e4471b358fffb",
+  "static_footprint_bytes": 129064,
+  "heap_capacity_bytes": 2008,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS ordered frequencies, legacy compatibility, v10/v11 migration and all 801 pitch scales",
+    "PASS adjusted-frequency native/WASM parity",
+    "PASS v11 browser playback and backup files",
+    "PASS track/master frequency edits, restore and playback",
     "PASS direct/mixer EQ identity, Back routing and playback",
     "PASS five-band DSP, legacy-audio parity, v9/v10 migration, native sanitizer suite",
     "PASS v9 persisted-bank migration and custom Track 8 preservation",
@@ -37,7 +40,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "231415701cc8ab3e1a327c00b445e9e29bc8ac42cf4b8e60d72a32e2f3f17a14",
+  "menu_source_sha256": "4d8ea123dcb98d0b6aa115f7f8efe853a26c597df197abde70b371bc518b455d",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -55,8 +58,8 @@
         200,
         228
       ],
-      "bytes": 5035,
-      "sha256": "3a62a22bb6eee48debbe9f6f03db104533e884ccfdc0edc7b7b57c3b6de2c5ea"
+      "bytes": 5050,
+      "sha256": "aa16ddf5b373847c2bba0c0f23ebb2c4d6b1ae6393b65873160580b34d09f883"
     },
     "screenshots/emery_steps.png": {
       "size": [
@@ -87,16 +90,16 @@
         200,
         228
       ],
-      "bytes": 2831,
-      "sha256": "102a5ae6e019ce8ff6148dfafea559aebe6b8e0c5f247e5c52b3161732dc3e27"
+      "bytes": 2751,
+      "sha256": "b7874f13af07f8a324bbeb1440048a7052204c78b559792bd1404524d8a10568"
     },
     "screenshots/banner.png": {
       "size": [
         720,
         320
       ],
-      "bytes": 27695,
-      "sha256": "10526c7d95684d86ce19ad9341a98837c47b99ab995686633d6890596e4ee307"
+      "bytes": 27690,
+      "sha256": "24857206c948f2670cad28d7d8e0795a34f516ecf7d2d0382d37ec57d9a2c8ff"
     },
     "resources/store/icon_80x80.png": {
       "size": [

@@ -10,6 +10,6 @@ print('Built bundled phone player and file settings page.')
 
 import hashlib,json
 files=['phone/dsp.c','phone/config.template.html','phone/player.js','phone/page.js','src/pkjs/protocol.js','tools/build_phone.sh','tools/build_phone.py']
-files += ['src/c/'+name for name in ['groove.c','groove.h','workflow.c','engines.c','drive.c','arp.c','synthesis.c','storage.c','storage.h','tables.h','wavetables.h']]
+files += ['src/c/'+name for name in ['groove.c','groove.h','workflow.c','engines.c','drive.c','arp.c','synthesis.c','storage.c','storage.h','tables.h','wavetables.h','pitch_residuals.h']]
 manifest={'sources':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in files},'config_sha256':hashlib.sha256((root/'phone/config.html').read_bytes()).hexdigest()}
 (root/'phone/build.json').write_text(json.dumps(manifest,indent=2)+'\n')

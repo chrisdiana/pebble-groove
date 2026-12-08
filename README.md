@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.11.1** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.12.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -115,7 +115,7 @@ Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An o
 
 **Session → Backup → Send to phone** captures a song snapshot. In PebbleGroove’s settings in the phone app, use **Get song from watch**, then **Save backup file** and choose a folder. **Import backup file** opens a file picker and restores a validated JSON backup to the watch. The phone app asks for access only to the file or folder you choose. A text fallback remains under Text fallback for older workflows. Song transfers stop watch playback; restoring stops phone playback as well.
 
-Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v10 (8,560 bytes)**, with v5–v9 JSON import and v1–v9 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
+Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v11 (8,634 bytes)**, with v5–v10 JSON import and v1–v10 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
 
 ## Phone output and touch
 
@@ -206,7 +206,7 @@ Select **Mixer → Master** (UP from Lead) for:
 
 Master settings apply to the whole song and remain the same when patterns change. They are separate from **Session → Speaker vol.**, which controls the physical speaker volume. Master defaults are 100% level, flat EQ and bypassed compression, preserving the previous mix.
 
-Each track has **Track → EQ**, also available through **Mixer → channel → EQ**, independently saved in each pattern. Track EQ processes its sound and effect tails before the channel fader. EQ now offers five overlapping bands, labeled **100 Hz, 450 Hz, 1.5 kHz, 3.5 kHz and 6.5 kHz**, each adjustable ±12 dB, plus a ±12 dB preamp and bypass. The curve displays band gains rather than a measured spectrum. Buttons edit the selected control; with Touch enabled, drag the curve handles. Track and master EQ have the same controls. The complementary crossovers are 250, 800, 2500 and 5000 Hz; the displayed frequencies identify broad ranges, not narrow parametric centers. Flat settings are bit-exact. Older three-band settings migrate by sharing their mid/high gains across the new split bands, preserving their audio response. Reduce preamp when boosting several bands to preserve headroom.
+Each track has **Track → EQ**, also available through **Mixer → channel → EQ**, independently saved in each pattern. Track EQ processes its sound and effect tails before the channel fader. EQ now offers five overlapping bands, labeled **Low, Low mid, Mid, High mid and High**, each adjustable ±12 dB, plus a ±12 dB preamp and bypass. The curve displays band gains rather than a measured spectrum. Buttons edit the selected control; with Touch enabled, drag the curve handles. Track and master EQ have the same controls. The complementary crossovers default to 250, 800, 2500 and 5000 Hz. The four split controls below Bypass adjust these boundaries using stepped Hz choices, keeping the boundaries strictly ordered. These controls change broad band ranges rather than narrow parametric centers. Flat settings are bit-exact. Older three-band settings migrate by sharing their mid/high gains across the new split bands, preserving their audio response. Reduce preamp when boosting several bands to preserve headroom.
 
 ## Per-track effects
 
@@ -248,7 +248,7 @@ PebbleGroove keeps the same app UUID, so installing this PBW updates the existin
 - Migrated effects start bypassed to preserve the old arrangement.
 - Old saves are removed only after the new snapshot commits successfully.
 
-Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,560-byte** v10 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
+Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,634-byte** v11 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
 
 ## Build and install
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.11.1.pbw](releases/pebble-groove-0.11.1.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.12.0.pbw](releases/pebble-groove-0.12.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.11.1.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.12.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,7 +372,7 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.11.1 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.12.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
 ### Sound menu cleanup (0.10.3)
 
@@ -387,3 +387,9 @@ Sound → Filter groups Cutoff, Resonance, Filter type and Filter envelope. Effe
 [Filter controls](docs/previews/filter-menu.png) · [Effect pages](docs/previews/effects-submenus.png) · [Track graphic EQ](docs/previews/graphic-eq-track.png) · [Master graphic EQ](docs/previews/graphic-eq-master.png).
 
 Track → EQ opens the same channel EQ directly; Back returns to the selected EQ shortcut. Opening EQ through the mixer returns to the channel controls.
+
+### Adjustable EQ frequencies (0.12.0)
+
+In Track → EQ or Master → EQ, scroll below Bypass to Low split, Low-mid split, High-mid split and High split. SELECT edits a frequency; UP/DOWN chooses the next valid Hz setting. Neighboring splits cannot cross. Each split has eight choices, constrained by its neighbors; changing an upper split can make more lower-split choices available. Existing songs retain their crossover frequencies and audio response. v11 saves the frequency choices in songs, user presets, Undo and file backups, with v1–v10 save migration. The pitch lookup is losslessly compressed; all 801 original pitch scales match exactly.
+
+[Track EQ frequency controls](docs/previews/eq-frequency-track.png) · [Master EQ frequency controls](docs/previews/eq-frequency-master.png).

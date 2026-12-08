@@ -6,7 +6,7 @@
 #define STEPS 16
 #define PATTERNS 4
 #define SAMPLE_RATE 16000
-#define GROOVE_VERSION 10
+#define GROOVE_VERSION 11
 #define DELAY_SAMPLES 2048
 #define CHORUS_SAMPLES 512
 #define REVERB_SAMPLES (149+211+263+293+71)
@@ -34,7 +34,7 @@ typedef struct {
 enum { DRIVE_OFF,DRIVE_SOFT,DRIVE_HARD,DRIVE_FUZZ,DRIVE_FOLD,DRIVE_TYPE_COUNT };
 typedef struct { uint8_t type,amount,tone,mix; } Drive;
 typedef struct { int32_t history[7],low,dc_previous,dc,previous_input,older_input;uint8_t position,type,active,fade; } DriveState;
-typedef struct { int8_t low,mid,high,low_mid,high_mid,preamp;uint8_t bypass; } Equalizer;
+typedef struct { int8_t low,mid,high,low_mid,high_mid,preamp;uint8_t bypass,frequencies[2]; } Equalizer;
 typedef struct { uint8_t amount,threshold,makeup; } Compressor;
 typedef struct { uint8_t level;Equalizer eq;Compressor compressor; } Master;
 typedef struct { int64_t low,upper,previous,middle,top; } EqualizerState;
@@ -144,6 +144,9 @@ const char *track_name(uint8_t track);
 const char *chord_name(uint8_t chord);
 
 /* Wide-headroom processing, shared by tracks, master bus and host validation. */
+unsigned equalizer_frequency(const Equalizer *eq,int split);
+bool equalizer_frequency_step(Equalizer *eq,int split,int delta);
+bool equalizer_frequency_valid(const Equalizer *eq);
 int32_t equalizer_process(EqualizerState *state,const Equalizer *eq,int32_t input);
 int32_t compressor_process(CompressorState *state,const Compressor *settings,int32_t input);
 
