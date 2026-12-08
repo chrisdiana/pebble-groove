@@ -52,5 +52,6 @@
       "sources": [],
       "actions": []
     }
-  }
+  },
+  "description": "A music studio on your wrist: an eight-track Pebble Time 2 groovebox with synths, drums, 61 presets, sequencing, chords, effects and optional phone audio."
 }

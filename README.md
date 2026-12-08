@@ -1,6 +1,16 @@
 # PebbleGroove
 
-Version **0.10.1** — an eight-track standalone groovebox for Pebble Time 2 (`emery`, 200 × 228). Synthesizers, sequencer, mixer and effects run on the watch. Watch audio is the default and works without a phone. Optional foreground phone playback uses the same synthesis engine.
+**A music studio on your wrist.** Build beats, write melodies and shape your own sounds with an eight-track groovebox for Pebble Time 2. Play through the watch’s speaker wherever inspiration strikes, or switch to the foreground phone player for headphone listening.
+
+- **Create complete grooves:** four 16-step patterns, swing, pattern chaining, parameter locks and a dedicated arpeggiator.
+- **Explore a full synth palette:** three-oscillator Analog, two- and four-operator FM, Wavetable, Pluck, Synth, Chords and Perc engines.
+- **Start with inspiring sounds:** 61 factory presets, including classic-inspired basses, leads, pads and electric pianos, plus four slots for your own patches.
+- **Go beyond basic chords:** 30 chord types, custom intervals, inversions and voicings.
+- **Shape every track:** envelopes, LFOs, filters, chorus, delay, reverb, drive, compression and EQ, with a mixer and master processing.
+- **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
+- **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
+
+Version **0.10.1** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
