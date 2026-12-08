@@ -1,5 +1,5 @@
 {
-  "version": "0.10.2",
+  "version": "0.10.3",
   "status": "prepared; not uploaded or published",
   "name": "PebbleGroove",
   "developer": "Chris Diana",
@@ -9,19 +9,23 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.10.2.pbw",
-  "pbw_bytes": 169238,
-  "pbw_sha256": "c75d5e68b3d1905d2359b739b73d498fbf8d78c98f6aeaffda31e26e94873354",
-  "static_footprint_bytes": 128448,
-  "heap_capacity_bytes": 2624,
+  "pbw": "releases/pebble-groove-0.10.3.pbw",
+  "pbw_bytes": 169939,
+  "pbw_sha256": "8142e539c941de70c188aa442b4a52c6c95b50b9e9933c400b48608477dfc8a6",
+  "static_footprint_bytes": 129128,
+  "heap_capacity_bytes": 1944,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of all six UI captures, icons and banner",
-    "PASS clean exit; zero remaining app allocations"
+    "PASS clean exit; zero remaining app allocations",
+    "PASS engine menu routes, edits, return navigation and chord-note controls",
+    "PASS touch grid/envelope and playback regression",
+    "PASS phone-mode session and touch regression"
   ],
-  "prior_functional_evidence": "releases/validation-0.10.1.json (same synthesis and UI C sources)",
+  "prior_functional_evidence": "releases/validation-0.10.1.json (same synthesis sources; menu routing exercised separately in tests/menu_watch.py)",
+  "menu_source_sha256": "eadf9b15f7d45a4a90b37ba03af0264ec8ee507cd0c7bba5f219d2254608debc",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"

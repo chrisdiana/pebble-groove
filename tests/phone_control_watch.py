@@ -18,8 +18,8 @@ try:
  shot('engine-icons');click('up');click('select');click('select',hold=900);time.sleep(2)
  text=(root/'artifacts/phone-control.log').read_text();sid=int(re.findall(r'Phone session: (\d+)',text)[-1]);send(10,sid-1,1);shot('phone-stale-ready');send(10,sid,1);shot('phone-playing-watch');click('select',hold=900);send(10,sid,1);shot('phone-late-ready')
  assert 'Audio start:' not in (root/'artifacts/phone-control.log').read_text()
- click('back');click('down');click('select');click('down');click('select');shot('engine-icon-sound');click('down',16);click('select');click('down',21);shot('toms-preset');click('select');click('back');shot('perc-engine')
- click('select');click('up');click('select');click('down',10);click('select');click('select');shot('wave-shape-buttons')
+ click('back');click('down');click('select');click('down');click('select');shot('engine-icon-sound');click('down',9);click('select');click('down',21);shot('toms-preset');click('select');click('back');shot('perc-engine')
+ click('up',9);click('select');click('up');click('select');click('down',5);click('select');click('select');click('select');shot('wave-shape-buttons')
  q=socket.create_connection(('127.0.0.1',s['qmp']),timeout=5);f=q.makefile('rwb');f.readline()
  def qmp(command,arguments=None):
   value={'execute':command}
@@ -31,7 +31,7 @@ try:
    if 'return' in result:return
  qmp('qmp_capabilities');axes=[{'type':'abs','data':{'axis':'x','value':math.ceil(100*32767/200)}},{'type':'abs','data':{'axis':'y','value':math.ceil(64*32767/228)}}]
  qmp('input-send-event',{'events':axes+[{'type':'btn','data':{'button':'left','down':True}}]});time.sleep(.1);qmp('input-send-event',{'events':[{'type':'btn','data':{'button':'left','down':False}}]});time.sleep(.2);shot('wave-shape-touch')
- click('back',2);click('down',3);click('select')
+ click('back',3);click('down',2);click('select')
  def tap(x,y):
   axes=[{'type':'abs','data':{'axis':'x','value':math.ceil(x*32767/200)}},{'type':'abs','data':{'axis':'y','value':math.ceil(y*32767/228)}}]
   qmp('input-send-event',{'events':axes+[{'type':'btn','data':{'button':'left','down':True}}]});time.sleep(.1);qmp('input-send-event',{'events':[{'type':'btn','data':{'button':'left','down':False}}]});time.sleep(.2)

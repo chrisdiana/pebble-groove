@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.10.2** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.10.3** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -43,17 +43,17 @@ There are **30 chord types**: minor, major, sus2, sus4, diminished, augmented, p
 
 **Chord enabled** also applies the selected shape to Synth, Analog and FM engines, with one synth voice per tone. The Chords instrument always uses its internal chord generator. Voice mode offers Mono, Legato and Poly; Polyphony sets the per-track overlapping-note limit (1–7). A chord reserves at least its number of tones. There are eight dedicated voices plus **12 shared extra voices**, so the whole app is bounded at 20 simultaneous synth voices. Extra notes steal older voices under load; eight seven-note Analog/FM chords cannot all sustain their full voicings at once. The dedicated Chords engine generates up to seven tones inside one voice and is the more economical choice for several chord tracks.
 
-Sound editing retains waveform (sine/triangle/saw/square), tuning, attack, decay, filter cutoff/resonance and FM amount/ratio. Sound changes apply at the next triggered hit. Waveform affects Synth and Chords; when Analog is selected it aliases oscillator 1 waveform. FM amount controls routing depth on FM2/FM4; in FM4, Sound → Op2 ratio aliases operator 2 ratio. Level is in the Mixer.
+The Sound menu keeps Instrument, Tune, Cutoff, Resonance and Filter type at the top, followed by Engine settings, LFOs, Amp envelope, Filter envelope, Presets and Voice / chord. Chord quality is last for non-Chords instruments; the dedicated Chords instrument keeps quality beside the root note in step editing. Attack/decay shortcuts are removed: edit the full ADSR in Amp envelope. Engine settings contains waveform for Synth/Chords, oscillators for Analog, FM amount/ratio for FM2, FM amount and operators for FM4, drum model for Perc, and the Wavetable/Pluck controls. Arp shows its six performance controls followed by its selected source engine’s controls. Sound changes apply at the next triggered hit. Level is in the Mixer.
 
 Each step has a note (C0–C7), velocity (0–127; zero means rest), cutoff lock (Off or 1–100), gate length and tie, plus six additional parameter locks. Toggling a step on sets velocity to 100. The initial installation includes four eight-track demo patterns.
 
 ## Oscillators, FM operators and LFOs
 
-Select **Sound → Instrument → Analog** or **FM 4** for the new engines. Existing **Synth** (one oscillator) and **FM 2** (two operators) remain available for old patches. Sound also provides dedicated Oscillators, FM operators and LFOs submenus.
+Select **Sound → Instrument → Analog** or **FM 4** for the new engines. Existing **Synth** (one oscillator) and **FM 2** (two operators) remain available for old patches. Engine settings provides the selected engine’s oscillator/operator controls; LFOs remain in Sound.
 
 ### Analog
 
-**Sound → Oscillators** has three independent oscillators, each with:
+**Sound → Engine settings → Oscillators** has three independent oscillators, each with:
 
 - Sine, triangle, saw or pulse (Square) waveform.
 - Octave −2…+2 and detune −50…+50 cents.
@@ -68,7 +68,7 @@ The oscillators feed the existing amp envelope and selected resonant filter. Mix
 
 ### Four-operator FM
 
-**Sound → FM operators** provides Algorithm, Feedback and four operator editors. Each operator has a ratio (0.5:1 or 1:1–8:1), level, and independent decay. Decay's **Amp env** setting follows the main envelope without an extra decay; other values add an operator-specific decay, allowing timbre to change during a note.
+**Sound → Engine settings → FM operators** provides Algorithm, Feedback and four operator editors. Each operator has a ratio (0.5:1 or 1:1–8:1), level, and independent decay. Decay's **Amp env** setting follows the main envelope without an extra decay; other values add an operator-specific decay, allowing timbre to change during a note.
 
 | Algorithm | Routing |
 |---|---|
@@ -78,7 +78,7 @@ The oscillators feed the existing amp envelope and selected resonant filter. Mix
 | Mixed | 4 → 3 → 1 plus carrier 2 |
 | Additive | Four carriers |
 
-Feedback uses operator 4's previous sample. Sound → FM amount is the global modulation depth; feedback remains an independent control. Carrier mixing is normalized by the algorithm's carrier count. Synthesis and operator changes apply on the next hit. Strong FM can generate aliased sidebands despite the operator frequency bounds.
+Feedback uses operator 4's previous sample. Sound → Engine settings → FM amount is the global modulation depth; feedback remains an independent control. Carrier mixing is normalized by the algorithm's carrier count. Synthesis and operator changes apply on the next hit. Strong FM can generate aliased sidebands despite the operator frequency bounds.
 
 ### Two LFOs per track
 
@@ -183,7 +183,7 @@ New roots replace the held root but retain the arp's clock and position. Ties re
 
 Straight and triplet timing follow the sequencer's swung sixteenth spans at96 musical ticks per quarter. Rate changes take effect by restarting scheduling at the next sixteenth boundary. Most other settings affect the next generated note. With Legato and Gate100%, a held envelope can continue; a closed gate or changed source starts a fresh articulation. Arp notes share the same20-voice pool as other synths.
 
-Three factory presets are appended without changing old preset identities: **Up arp**, **FM arp**, and **Plucked arp**. User slots follow the factory bank. Oscillator/FM menus retain source sound settings; for detailed Wave/Pluck settings, prepare that sound first, then choose Arp and the matching source.
+Three factory presets are appended without changing old preset identities: **Up arp**, **FM arp**, and **Plucked arp**. User slots follow the factory bank. The selected source engine’s controls follow the six arpeggiator controls in Engine settings, including direct Wavetable and Pluck editing.
 
 [Arp preview](docs/previews/arp-preview.png) shows the roles and editor. `artifacts/arp-audio.wav` (generated locally) records FM4/Pluck arp playback; the `artifacts/demo.wav` (generated locally) now includes the new Perc/Arp lineup. Native tests cover all rates with swing, triplets across step/bar boundaries, direction/octave/custom voicings, root changes, ties, both gates, latch, mute phase, independent Random, source/legato changes, all six backends, pattern/song transitions, presets, save and migration. The emulator also verified v6 backup role migration and v7 arp/user-preset backup round trips byte-for-byte.
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.10.2.pbw](releases/pebble-groove-0.10.2.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.10.3.pbw](releases/pebble-groove-0.10.3.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.2.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.10.3.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,4 +372,8 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.10.2 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.10.3 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+
+### Sound menu cleanup (0.10.3)
+
+Attack and Decay are edited in Amp envelope, alongside Sustain and Release. Engine-specific controls are grouped in Engine settings, including direct editing of the selected Arp source. Chord and Voice / chord are at the bottom; the dedicated Chords engine retains chord quality in note editing. Back restores the parent menu selection. [Sound menu](docs/previews/menu-sound-bottom.png) · [Engine settings](docs/previews/menu-fm4.png).

@@ -263,21 +263,55 @@ static void grid_draw(GContext *ctx,int w,int h) {
   }
   footer(ctx,w,h,s_touch_enabled?"Tap hit / swipe patterns":"SELECT hit / hold UP: details","Hold SELECT: play / stop");
 }
-/* Chord-instrument quality belongs beside the sequenced root note. Keep
-   canonical field IDs stable so the other instruments retain their menus. */
+/* Sound menu layout uses stable field IDs; chord quality stays in note
+   editing for the dedicated Chords instrument. */
+static const uint8_t sound_fields[]={0,2,5,6,18,17,12,13,14,16,15,9};
+static uint8_t engine_instrument(void){return track()->patch.instrument==INST_ARP?arp_source_instrument(track()->arp.source):track()->patch.instrument;}
+static int engine_field(int row){
+  uint8_t i=engine_instrument();
+  if(i==INST_ANALOG3)return 20; /* Oscillators */
+  if(i==INST_FM4)return row?21:7; /* Operators / FM amount */
+  if(i==INST_FM)return row?8:7;
+  if(i==INST_PERC || i<3 || i==INST_TOM)return 22;
+  return 1; /* Synth / Chords waveform */
+}
+static uint8_t perc_model(void){uint8_t i=track()->patch.instrument;return i==INST_KICK?2:i==INST_SNARE?3:i==INST_HAT?4:i==INST_TOM?1:track()->timbre.perc;}
+static int engine_rows(void){uint8_t i=engine_instrument();int n=engine_parameter_count(i);return (track()->patch.instrument==INST_ARP?6:0)+(n?n:i==INST_FM4||i==INST_FM?2:1);}
 static int field_row(Screen screen,int row){
+  if(screen==SOUND)return sound_fields[row];
   if(track()->patch.instrument!=INST_CHORD)return row;
-  if(screen==SOUND && row>=9)return row+1;
   if(screen==VOICING && row>=5)return row+1;
   if(screen==DETAIL){if(row==1)return 7;if(row>1)return row-1;}
   return row;
 }
+static int sound_row(int field){for(unsigned i=0;i<sizeof(sound_fields);++i)if(sound_fields[i]==field)return i;return 0;}
 static int row_count(void) {
-  switch(s_screen) { case TRACK:return 6; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?18:19;
-    case SESSION:return 14;case AMP_ENV:case FILTER_ENV:return 5;case VOICING:return track()->patch.instrument==INST_CHORD?7:8;case CHORD_EDIT:return 9;case LOCKS:return LOCK_COUNT*2;case PRESETS:return factory_preset_count()+USER_PRESETS;case ENGINE_SETTINGS:return track()->patch.instrument==INST_ARP?6:engine_parameter_count(track()->patch.instrument)?5:1;case ARRANGE:return 3+CHAIN_SLOTS;case CHAIN_EDIT:return 2;case BACKUP:return 2; case MIXER:return TRACKS+1;case CHANNEL:return 5;case FX:return 12;case DRIVE_SETTINGS:return 4;
+  switch(s_screen) { case TRACK:return 6; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?11:12;
+    case SESSION:return 14;case AMP_ENV:case FILTER_ENV:return 5;case VOICING:return track()->patch.instrument==INST_CHORD?7:8;case CHORD_EDIT:return 9;case LOCKS:return LOCK_COUNT*2;case PRESETS:return factory_preset_count()+USER_PRESETS;case ENGINE_SETTINGS:return engine_rows();case ARRANGE:return 3+CHAIN_SLOTS;case CHAIN_EDIT:return 2;case BACKUP:return 2; case MIXER:return TRACKS+1;case CHANNEL:return 5;case FX:return 12;case DRIVE_SETTINGS:return 4;
     case MASTER:case TRACK_EQ:case MASTER_EQ:case MASTER_COMP:case FM_OP:return 3;
     case OSC_LIST:return 5;
     case OSC_EDIT:return 5;case FM_MENU:case LFO_EDIT:return 6;case LFO_LIST:return 2;default:return 0; }
+}
+static void sound_row_text(int row,char *label,size_t lsize,char *value,size_t vsize){
+    static const char *labels[]={"Instrument","Waveform","Tune","Attack","Decay","Cutoff","Resonance","FM amount","FM ratio","Chord","Oscillators","FM operators","LFOs","Amp envelope","Filter envelope","Voice / chord","Presets","Engine settings","Filter type"};
+    Patch *v=&track()->patch; snprintf(label,lsize,"%s",row<19?labels[row]:"");
+    if(row==1 && engine_instrument()==INST_ANALOG3)snprintf(label,lsize,"Osc1 wave");
+    if(row==8 && engine_instrument()==INST_FM4)snprintf(label,lsize,"Op2 ratio");
+    if(row==20 || row==21 || row==22){snprintf(label,lsize,"%s",row==20?"Oscillators":row==21?"FM operators":"Drum model");if(row==22){static const char *n[]={"Metal","Toms","Kick","Snare","Hat"};snprintf(value,vsize,"%s",n[perc_model()]);}else snprintf(value,vsize,">");return;}
+    switch(row) {
+      case 0:snprintf(value,vsize,"%s",instrument_name(v->instrument));break;
+      case 1:snprintf(value,vsize,"%s",wave_name(engine_instrument()==INST_ANALOG3?track()->synth.oscillators[0].wave:v->wave));break;
+      case 2:snprintf(value,vsize,"%+d st",v->tune);break;
+      case 3:snprintf(value,vsize,"%d ms",1+v->attack*4);break;
+      case 4:snprintf(value,vsize,"%d ms",10+v->decay*10);break;
+      case 5:snprintf(value,vsize,"%d",v->cutoff);break;
+      case 6:snprintf(value,vsize,"%d",v->resonance);break;
+      case 7:snprintf(value,vsize,"%d",v->fm);break;
+      case 8:{int ratio=engine_instrument()==INST_FM4?track()->synth.operators[1].ratio:v->ratio;if(ratio)snprintf(value,vsize,"%d:1",ratio);else snprintf(value,vsize,"0.5:1");break;}
+      case 9:snprintf(value,vsize,"%s",chord_name(v->chord));break;
+      case 18:snprintf(value,vsize,"%s",filter_name(track()->timbre.filter));break;
+      default:snprintf(value,vsize,">");break;
+    }
 }
 static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) {
   row=field_row(s_screen,row);
@@ -349,11 +383,13 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
   } else if(s_screen==LOCKS){
     static const char *n[]={"Resonance","Level","Pitch shift","FM amount","Pulse width","Delay wet"};int l=row/2;snprintf(label,lsize,"%s%s",n[l],row%2?"":" on");if(row%2)snprintf(value,vsize,l==LOCK_PITCH?"%+d st":"%d",step()->locks[l]);else snprintf(value,vsize,"%s",step()->lock_mask&(1<<l)?"On":"Off");
   } else if(s_screen==ENGINE_SETTINGS){
-    uint8_t instrument=track()->patch.instrument;
-    if(instrument==INST_ARP){static const char *names[]={"Source","Rate","Direction","Octaves","Gate","Latch"};snprintf(label,lsize,"%s",names[row]);Arpeggiator *a=&track()->arp;
+    uint8_t instrument=engine_instrument();
+    if(track()->patch.instrument==INST_ARP && row<6){static const char *names[]={"Source","Rate","Direction","Octaves","Gate","Latch"};snprintf(label,lsize,"%s",names[row]);Arpeggiator *a=&track()->arp;
       if(row==0)snprintf(value,vsize,"%s",arp_source_name(a->source));else if(row==1)snprintf(value,vsize,"%s",arp_rate_name(a->rate));else if(row==2)snprintf(value,vsize,"%s",arp_direction_name(a->direction));else if(row==3)snprintf(value,vsize,"%d",a->octaves);else if(row==4)snprintf(value,vsize,"%d%%",a->gate);else snprintf(value,vsize,"%s",a->latch?"On":"Off");}
-    else if(!engine_parameter_count(instrument)){snprintf(label,lsize,instrument<3||instrument==INST_TOM||instrument==INST_PERC?"Perc sounds":"Use Wavetable");snprintf(value,vsize,instrument<3||instrument==INST_TOM||instrument==INST_PERC?"Presets":"or Pluck");}
-    else{snprintf(label,lsize,"%s",engine_parameter_name(instrument,row));int n=engine_parameter_get(&track()->synth,instrument,row);
+    else{
+      if(track()->patch.instrument==INST_ARP)row-=6;
+      if(!engine_parameter_count(instrument)){sound_row_text(engine_field(row),label,lsize,value,vsize);return;}
+      snprintf(label,lsize,"%s",engine_parameter_name(instrument,row));int n=engine_parameter_get(&track()->synth,instrument,row);
       if(instrument==INST_WAVETABLE && row==0)snprintf(value,vsize,"%s",wavetable_bank_name(n));
       else if(instrument==INST_WAVETABLE && row==3){if(n)snprintf(value,vsize,"%d.%d Hz",n/10,n%10);else snprintf(value,vsize,"Stopped");}
       else snprintf(value,vsize,"%d%%",n);}
@@ -398,24 +434,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
     if(row==4)snprintf(value,vsize,"%s",lfo_sync_name(o->sync));
     if(row==5)snprintf(value,vsize,"%s",o->retrigger?"On":"Off");
   } else if(s_screen==SOUND) {
-    static const char *labels[]={"Instrument","Waveform","Tune","Attack","Decay","Cutoff","Resonance","FM amount","FM ratio","Chord","Oscillators","FM operators","LFOs","Amp envelope","Filter envelope","Voice / chord","Presets","Engine settings","Filter type"};
-    Patch *v=&track()->patch; snprintf(label,lsize,"%s",labels[row]);
-    if(row==1 && v->instrument==INST_ANALOG3)snprintf(label,lsize,"Osc1 wave");
-    if(row==8 && v->instrument==INST_FM4)snprintf(label,lsize,"Op2 ratio");
-    switch(row) {
-      case 0:snprintf(value,vsize,"%s",instrument_name(v->instrument));break;
-      case 1:snprintf(value,vsize,"%s",wave_name(v->instrument==INST_ANALOG3?track()->synth.oscillators[0].wave:v->wave));break;
-      case 2:snprintf(value,vsize,"%+d st",v->tune);break;
-      case 3:snprintf(value,vsize,"%d ms",1+v->attack*4);break;
-      case 4:snprintf(value,vsize,"%d ms",10+v->decay*10);break;
-      case 5:snprintf(value,vsize,"%d",v->cutoff);break;
-      case 6:snprintf(value,vsize,"%d",v->resonance);break;
-      case 7:snprintf(value,vsize,"%d",v->fm);break;
-      case 8:{int ratio=v->instrument==INST_FM4?track()->synth.operators[1].ratio:v->ratio;if(ratio)snprintf(value,vsize,"%d:1",ratio);else snprintf(value,vsize,"0.5:1");break;}
-      case 9:snprintf(value,vsize,"%s",chord_name(v->chord));break;
-      case 18:snprintf(value,vsize,"%s",filter_name(track()->timbre.filter));break;
-      default:snprintf(value,vsize,">");break;
-    }
+    sound_row_text(row,label,lsize,value,vsize);
   } else if(s_screen==SESSION) {
     static const char *labels[]={"Transport","Pattern","Tempo","Swing","Speaker vol.","Save","Copy to","Copy now","Help","Arrangement","Undo","Backup","Audio output","Touch"};
     snprintf(label,lsize,"%s",labels[row]);
@@ -507,6 +526,23 @@ static void draw(Layer *layer,GContext *ctx) {
   else list_draw(ctx,w,h);
   if(s_playing){uint32_t elapsed=audio_elapsed(started);if(elapsed>s_max_draw_ms)s_max_draw_ms=elapsed;}
 }
+static void change_sound_field(int row,int delta){
+    Patch *p=&track()->patch;
+    switch(row) {
+      case 0:if(p->instrument<3||p->instrument==INST_TOM)track()->timbre.perc=p->instrument==INST_KICK?2:p->instrument==INST_SNARE?3:p->instrument==INST_HAT?4:1;p->instrument=instrument_next(p->instrument,delta);break;
+      case 1:if(engine_instrument()==INST_ANALOG3)track()->synth.oscillators[0].wave=clamp(track()->synth.oscillators[0].wave+delta,0,WAVE_COUNT-1);else p->wave=clamp(p->wave+delta,0,WAVE_COUNT-1);break;
+      case 2:p->tune=clamp(p->tune+delta,-24,24);break;
+      case 3:p->attack=clamp(p->attack+delta,0,100);break;
+      case 4:p->decay=clamp(p->decay+delta,0,100);break;
+      case 5:p->cutoff=clamp(p->cutoff+delta,1,100);break;
+      case 6:p->resonance=clamp(p->resonance+delta,0,100);break;
+      case 7:p->fm=clamp(p->fm+delta,0,100);break;
+      case 8:if(engine_instrument()==INST_FM4)track()->synth.operators[1].ratio=clamp(track()->synth.operators[1].ratio+delta,0,8);else p->ratio=clamp(p->ratio+delta,1,8);break;
+      case 9:p->chord=clamp(p->chord+delta,0,CHORD_COUNT-1);break;
+      case 22:track()->timbre.perc=clamp(perc_model()+delta,0,4);p->instrument=INST_PERC;break;
+      case 18:track()->timbre.filter=clamp(track()->timbre.filter+delta,0,FILTER_COUNT-1);break;
+    }
+}
 static void change_value(int delta) {
   int row=field_row(s_screen,s_row);
   if(s_screen==SESSION && row>=12){if(row==12){if(s_playing)stop_audio();phone_stop();s_output=delta>0;}else{s_touch_enabled=delta>0;touch_apply();}preferences_save();return;}
@@ -529,22 +565,13 @@ static void change_value(int delta) {
   } else if(s_screen==LOCKS){int l=row/2;if(row%2)step()->locks[l]=clamp(step()->locks[l]+delta,l==LOCK_PITCH?-24:0,l==LOCK_PITCH?24:100);else if(delta>0)step()->lock_mask|=1<<l;else step()->lock_mask&=~(1<<l);
   } else if(s_screen==ARRANGE){Arrangement *a=&s_song.arrangement;if(row==0)a->mode=delta>0;else if(row==1)a->loop=delta>0;else if(row==2)a->length=clamp(a->length+delta,1,CHAIN_SLOTS);
   } else if(s_screen==CHAIN_EDIT){ChainSlot *v=&s_song.arrangement.slots[s_slot];if(row)v->repeats=clamp(v->repeats+delta,1,16);else v->pattern=clamp(v->pattern+delta,0,3);
-  } else if(s_screen==ENGINE_SETTINGS){uint8_t instrument=track()->patch.instrument;if(instrument==INST_ARP){uint8_t *a=(uint8_t *)&track()->arp;static const uint8_t lo[]={0,0,0,1,1,0},hi[]={5,5,3,3,100,1};a[row]=clamp(a[row]+delta,lo[row],hi[row]);}else if(engine_parameter_count(instrument)){int lo=instrument==INST_PLUCK && row==3?5:0,hi=instrument==INST_WAVETABLE && row==0?3:instrument==INST_PLUCK && row==3?95:100;int v=engine_parameter_get(&track()->synth,instrument,row);engine_parameter_set(&track()->synth,instrument,row,clamp(v+delta,lo,hi));}
+  } else if(s_screen==ENGINE_SETTINGS){uint8_t instrument=engine_instrument();
+    if(track()->patch.instrument==INST_ARP && row<6){uint8_t *a=(uint8_t *)&track()->arp;static const uint8_t lo[]={0,0,0,1,1,0},hi[]={5,5,3,3,100,1};a[row]=clamp(a[row]+delta,lo[row],hi[row]);}
+    else{if(track()->patch.instrument==INST_ARP)row-=6;
+      if(engine_parameter_count(instrument)){int lo=instrument==INST_PLUCK && row==3?5:0,hi=instrument==INST_WAVETABLE && row==0?3:instrument==INST_PLUCK && row==3?95:100;int v=engine_parameter_get(&track()->synth,instrument,row);engine_parameter_set(&track()->synth,instrument,row,clamp(v+delta,lo,hi));}
+      else change_sound_field(engine_field(row),delta);}
   } else if(s_screen==SOUND) {
-    Patch *p=&track()->patch;
-    switch(row) {
-      case 0:if(p->instrument<3||p->instrument==INST_TOM)track()->timbre.perc=p->instrument==INST_KICK?2:p->instrument==INST_SNARE?3:p->instrument==INST_HAT?4:1;p->instrument=instrument_next(p->instrument,delta);break;
-      case 1:if(p->instrument==INST_ANALOG3)track()->synth.oscillators[0].wave=clamp(track()->synth.oscillators[0].wave+delta,0,WAVE_COUNT-1);else p->wave=clamp(p->wave+delta,0,WAVE_COUNT-1);break;
-      case 2:p->tune=clamp(p->tune+delta,-24,24);break;
-      case 3:p->attack=clamp(p->attack+delta,0,100);break;
-      case 4:p->decay=clamp(p->decay+delta,0,100);break;
-      case 5:p->cutoff=clamp(p->cutoff+delta,1,100);break;
-      case 6:p->resonance=clamp(p->resonance+delta,0,100);break;
-      case 7:p->fm=clamp(p->fm+delta,0,100);break;
-      case 8:if(p->instrument==INST_FM4)track()->synth.operators[1].ratio=clamp(track()->synth.operators[1].ratio+delta,0,8);else p->ratio=clamp(p->ratio+delta,1,8);break;
-      case 9:p->chord=clamp(p->chord+delta,0,CHORD_COUNT-1);break;
-      case 18:track()->timbre.filter=clamp(track()->timbre.filter+delta,0,FILTER_COUNT-1);break;
-    }
+    change_sound_field(row,delta);
   } else if(s_screen==OSC_LIST){
     if(row==3)track()->timbre.sub=clamp(track()->timbre.sub+delta,0,100);
     if(row==4)track()->timbre.noise=clamp(track()->timbre.noise+delta,0,100);
@@ -622,7 +649,7 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
     case GRID:storage_checkpoint(&s_song,&s_io);step()->velocity=step()->velocity?0:100;s_dirty=true;phone_sync();break;
     case SCOPE:enter(SOUND);break;
     case SOUND:
-      if(row==18)begin_edit();else if(row==10)enter(OSC_LIST);else if(row==11)enter(FM_MENU);else if(row==12)enter(LFO_LIST);else if(row==17)enter(ENGINE_SETTINGS);else if(row>=13)enter(row==16?PRESETS:(Screen)(AMP_ENV+row-13));else begin_edit();break;
+      if(row==18)begin_edit();else if(row==12)enter(LFO_LIST);else if(row==17)enter(ENGINE_SETTINGS);else if(row>=13)enter(row==16?PRESETS:(Screen)(AMP_ENV+row-13));else begin_edit();break;
     case OSC_LIST:if(row>=3)begin_edit();else{s_osc=row;enter(OSC_EDIT);}break;
     case FM_MENU:if(row>=2){s_operator=row-2;enter(FM_OP);}else begin_edit();break;
     case LFO_LIST:s_lfo=row;enter(LFO_EDIT);break;
@@ -631,7 +658,11 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
     case BACKUP:if(s_playing){notice("Stop before backup");break;}if(row)notice("Open phone app settings");else backup_export();break;
     case PRESETS:storage_checkpoint(&s_song,&s_io);if(row<factory_preset_count())factory_preset_apply(track(),row);else {int i=row-factory_preset_count();if(s_song.preset_mask&(1<<i))patch_set(track(),&s_song.presets[i]);else{patch_get(&s_song.presets[i],track());s_song.preset_mask|=1<<i;}}s_dirty=true;phone_sync();notice("Preset applied / user slot saved");break;
     case ARRANGE:if(row>=3){s_slot=row-3;enter(CHAIN_EDIT);}else begin_edit();break;
-    case ENGINE_SETTINGS:if(track()->patch.instrument==INST_ARP || engine_parameter_count(track()->patch.instrument))begin_edit();break;
+    case ENGINE_SETTINGS:{int engine_row=row-(track()->patch.instrument==INST_ARP?6:0);int field=engine_field(engine_row);
+      if(engine_row>=0 && !engine_parameter_count(engine_instrument()) && field==20)enter(OSC_LIST);
+      else if(engine_row>=0 && !engine_parameter_count(engine_instrument()) && field==21)enter(FM_MENU);
+      else begin_edit();
+      break;}
     case FX:if(row==11)enter(DRIVE_SETTINGS);else begin_edit();break;
     case DRIVE_SETTINGS:case AMP_ENV:case FILTER_ENV:case CHORD_EDIT:case LOCKS:case CHAIN_EDIT:case TRACK_EQ:case MASTER_EQ:case MASTER_COMP:case OSC_EDIT:case FM_OP:case LFO_EDIT:begin_edit();break;
     case MIXER:
@@ -684,15 +715,18 @@ static void back_click(ClickRecognizerRef recognizer,void *ctx) {
     case MASTER_COMP:enter(MASTER);s_row=2;break;
     case TRACK_EQ:enter(CHANNEL);s_row=4;break;
     case OSC_EDIT:enter(OSC_LIST);s_row=s_osc;break;
-    case OSC_LIST:enter(SOUND);s_row=10;break;
+    case OSC_LIST:enter(ENGINE_SETTINGS);s_row=track()->patch.instrument==INST_ARP?6:0;break;
     case FM_OP:enter(FM_MENU);s_row=s_operator+2;break;
-    case FM_MENU:enter(SOUND);s_row=11;break;
+    case FM_MENU:enter(ENGINE_SETTINGS);s_row=(track()->patch.instrument==INST_ARP?6:0)+1;break;
     case LFO_EDIT:enter(LFO_LIST);s_row=s_lfo;break;
-    case LFO_LIST:enter(SOUND);s_row=12;break;
+    case LFO_LIST:enter(SOUND);s_row=sound_row(12);break;
     case GRID:case SOUND:case SCOPE:enter(TRACK);break;
     case DETAIL:enter(GRID);break;
-    case ENGINE_SETTINGS:enter(SOUND);s_row=17;break;
-    case AMP_ENV:case FILTER_ENV:case VOICING:case PRESETS:enter(SOUND);break;
+    case ENGINE_SETTINGS:enter(SOUND);s_row=sound_row(17);break;
+    case AMP_ENV:enter(SOUND);s_row=sound_row(13);break;
+    case FILTER_ENV:enter(SOUND);s_row=sound_row(14);break;
+    case VOICING:enter(SOUND);s_row=sound_row(15);break;
+    case PRESETS:enter(SOUND);s_row=sound_row(16);break;
     case CHORD_EDIT:enter(VOICING);s_row=7;break;
     case LOCKS:enter(DETAIL);s_row=6;break;
     case CHAIN_EDIT:enter(ARRANGE);s_row=s_slot+3;break;
@@ -700,7 +734,6 @@ static void back_click(ClickRecognizerRef recognizer,void *ctx) {
     case HELP:enter(SESSION);s_row=8;break;
   }
   if(track()->patch.instrument==INST_CHORD){
-    if(s_screen==SOUND && s_row>=9)--s_row;
     if(s_screen==VOICING && s_row>=5)--s_row;
     if(s_screen==DETAIL && s_row>=1)++s_row;
   }
