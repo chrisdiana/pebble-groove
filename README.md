@@ -17,6 +17,18 @@
 - **Keep your ideas:** four song save slots, working-song autosave, Undo, four user-patch slots and file backup/import through the phone app.
 - **Start making music:** 61 factory presets and three loadable demos—Neon Causeway, synthwave Afterglow and ambient Cloud Station.
 
+## Inside the groovebox
+
+**Eight flexible tracks.** Start with Lead, Bass, Chords, Arp, Kick, Snare, Hat and Perc. These are musical roles: each track can use any instrument. Sequence melodies, drums and chords across four patterns, then chain patterns into a song. Each track has its own sound, modulation, effects and mix controls.
+
+**Eight synth engines, plus an arpeggiator.** Synth covers direct oscillator tones; Analog layers oscillators for basses, leads and pads; FM2 and FM4 create electric pianos, bells and evolving digital timbres. Wavetable morphs between harmonic frames, Pluck models ringing strings, Chords generates rich harmony, and Perc supplies synthesized drums. The arpeggiator turns chord shapes into moving phrases using a selectable synth source.
+
+**Oscillators and FM operators.** Analog combines three independently tuned oscillators with sine, triangle, saw and pulse waves, detune, levels and pulse width, plus sub and noise layers. FM4 offers four operators with individual ratios, levels and decays, five routing algorithms and feedback. Shape the result with resonant low-pass, high-pass or band-pass filters, amp/filter envelopes, glide and voice modes.
+
+**Two LFOs per track.** Add vibrato, filter sweeps, tremolo, PWM or shifting FM intensity. Each LFO has its own waveform, depth, destination and retrigger behavior, with free-running or tempo-synced timing. Analog oscillator, sub and noise levels can also be modulated. Per-step parameter locks add precise changes to individual hits.
+
+**Independent effects and a complete mixer.** Every track has chorus, delay, reverb, compression and drive, with Soft clip, Hard clip, Fuzz and Wavefold types. Five-band graphic EQ adds adjustable frequency boundaries, preamp and bypass. Balance tracks with levels, mute/solo and live meters, then finish the mix with master EQ, compression and level.
+
 ## Screenshots
 
 | Feature tour | Sound | Waveform | Envelope | EQ |
@@ -29,10 +41,14 @@ Download [PebbleGroove 0.17.0](releases/pebble-groove-0.17.0.pbw) and open it wi
 
 Hold **SELECT** to play or stop. **UP/DOWN** selects a track or setting; **SELECT** opens it; **BACK** returns. In Steps, SELECT toggles a hit and holding UP opens note editing. Find the mixer, song slots and demos in **SESSION**.
 
-Watch audio is the default. Optional phone playback follows the phone’s media/headphone output and requires the watchapp and phone player page to remain open; background and screen-locked playback are not supported.
-
 ## Documentation
 
-See the [user guide](docs/guide.md), [synthesis reference](docs/synthesis.md), and [mixer/effects reference](docs/mixing.md) for detailed controls. For source builds and verification, see [development](docs/development.md). Store materials are in the [publishing guide](PUBLISHING.md), with implementation notes in [development history](docs/history.md).
+- [user guide](docs/guide.md)
+- [synthesis reference](docs/synthesis.md)
+- [mixer/effects reference](docs/mixing.md)
 
-By Chris Diana. Classic-inspired presets are interpretations, rather than exact hardware emulations.
+## Development
+
+- [development](docs/development.md)
+- [publishing guide](PUBLISHING.md)
+- [development history](docs/history.md)
