@@ -1,6 +1,14 @@
 {
-  "version": "0.16.1",
+  "version": "0.17.0",
   "saved_format_version": 12,
+  "song_slots": 4,
+  "factory_presets": 61,
+  "synth_engines": 8,
+  "demo_songs": [
+    "Neon Causeway",
+    "Afterglow",
+    "Cloud Station"
+  ],
   "packed_song_bytes": 8634,
   "default_eq_splits_hz": [
     250,
@@ -17,17 +25,23 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.16.1.pbw",
-  "pbw_bytes": 171760,
-  "pbw_sha256": "7aeabc8a5d6a43a8d4451a27d771cd28cc7cbc9bac37d98bdecdd71dd5799d79",
-  "static_footprint_bytes": 129112,
-  "heap_capacity_bytes": 1960,
+  "pbw": "releases/pebble-groove-0.17.0.pbw",
+  "pbw_bytes": 203534,
+  "pbw_sha256": "ee92ae6830c37d1a179800bb79f7fa329df5ad72352d6899385bb0cca0976914",
+  "static_footprint_bytes": 127704,
+  "heap_capacity_bytes": 3368,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS song library native sanitizer suite",
+    "PASS slot interruption recovery and migration",
+    "PASS three demos and factory resource parity",
+    "PASS current native/phone parity",
+    "PASS slots, demos, navigation and Undo",
+    "PASS multi-page tour and live waveform capture",
     "PASS real-pump gap-free scheduling replay and exact PCM order across 16 phases",
     "PASS priming with full/partial/backpressured writes and redraw reserve",
     "PASS primed-start sustained emulator playback and clean exit",
@@ -68,16 +82,16 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "b397efd448999069718ae0b19a50eb8b7d44af59dfc44764c55188e8ed8489c4",
+  "menu_source_sha256": "65f09a76e11e1507ab64e8260b451274d4576d663b73216fcebf60dfd897b3a7",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
   ],
   "selected_screenshots": [
     "screenshots/emery_overview.gif",
-    "screenshots/emery_steps.png",
+    "screenshots/emery_sound.png",
+    "screenshots/emery_waveform.png",
     "screenshots/emery_envelope.png",
-    "screenshots/emery_mixer.png",
     "screenshots/emery_eq.png"
   ],
   "assets": {
@@ -86,48 +100,104 @@
         200,
         228
       ],
-      "bytes": 3666,
-      "sha256": "b6bc51ad1079fbc932856dc206744b54ba2a56af3bd56d0a662f64500ffdcd3b"
+      "bytes": 31703,
+      "sha256": "c067adc29971ccc4c937e3726659c515876b1d04c57fc3ca565565ab99250a71"
     },
-    "screenshots/emery_steps.png": {
+    "screenshots/emery_sound.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2820,
-      "sha256": "c30f22c60761340511bcf6fe14ce2df8f8825d0ef08070adc408d5238cb82179"
+      "bytes": 2624,
+      "sha256": "9c56707cb7e8f28472f97adaba8349151becadb4970d326b86d9283f6e3a8f7b"
+    },
+    "screenshots/emery_waveform.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 1968,
+      "sha256": "e984f6c5971916973c7c276aa4e9960d6d4780639522c47c3c534130f08337c9"
     },
     "screenshots/emery_envelope.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2705,
-      "sha256": "ef71c5e2ba95cd91a84021726dc5f8fa71a6238b1c4e9454db9df2f10c057578"
-    },
-    "screenshots/emery_mixer.png": {
-      "size": [
-        200,
-        228
-      ],
-      "bytes": 2679,
-      "sha256": "25a334cd7238670977e181bfdba5a66a0c14bb700aedc5b091af27d44f10d7f6"
+      "bytes": 2556,
+      "sha256": "88d1805af311e5c691b527a04a1054b7309d2dabce3d1ef7cd1e43f02836147d"
     },
     "screenshots/emery_eq.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2353,
-      "sha256": "e676507e2183d46d5b76703ff03e1518e1af1570700882b9e5fda2daea804661"
+      "bytes": 2567,
+      "sha256": "f6b3be0bb7f1d6cf304bac046cdad0c18c836f20989cf52fcab395f22e5b0edd"
+    },
+    "screenshots/emery_steps.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2956,
+      "sha256": "fb422032f40b430511d06267098828e39d5fef72497268ec54389fdcd3e43792"
+    },
+    "screenshots/emery_effects.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2008,
+      "sha256": "43a49eb8fd2cc118435edf2aeed53a9c417e7a6f6f9a7be420406ae4398daccf"
+    },
+    "screenshots/emery_mixer.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2800,
+      "sha256": "325aed736a26b1c41af7130d631b1698109369be08221ea028796cc0b6bc2a39"
+    },
+    "screenshots/emery_presets.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2874,
+      "sha256": "0054c4b4b19ebd0c07486043346e4e1c3ca2a00408c0cfd62fe1e501279ea9ff"
+    },
+    "screenshots/emery_demos.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2293,
+      "sha256": "45f36eae1089a0e27fa2860ea2e2a4b9d8e5f72e6678ada5c575b644250d2fb3"
+    },
+    "screenshots/emery_slots.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2170,
+      "sha256": "5994eec2793507fb0b98424e35d72b0d70fd8a3e13e1e76102f1362a592948cd"
+    },
+    "screenshots/emery_overview.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3492,
+      "sha256": "9e2bbe5fe40e098246cad68ae70aa5a72ce87a85e235b4130e724937bb4a65c5"
     },
     "screenshots/banner.png": {
       "size": [
         720,
         320
       ],
-      "bytes": 28085,
-      "sha256": "dca38066079ea8f73f7ab4f9f87ba1a1bf9feb1f3c1939eee6d872fb936a2e4f"
+      "bytes": 29513,
+      "sha256": "9b3b6afb4728296961ad67a422b317f2a823b3092ab846564002054cc97a8bed"
     },
     "resources/store/icon_80x80.png": {
       "size": [
@@ -152,9 +222,17 @@
       ],
       "bytes": 122,
       "sha256": "a8769211191e0dfc36610fa8e028aec5ac4e484534c1bc470bb3c54dc6979b4d"
+    },
+    "screenshots/banner-social-square.png": {
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 1512593,
+      "sha256": "660afc7288eab85d3cb716b94808cb6bc6e1c9e181bb3be8c7c6d70a440f8212"
     }
   },
-  "native_demo_benchmark": [
+  "historical_native_demo_benchmark": [
     "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",
     "Normal 240 seconds full demo: 0.958 s CPU wall, PCM hash 8a98cedd",
     "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",

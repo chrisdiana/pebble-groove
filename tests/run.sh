@@ -42,3 +42,11 @@ cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc/c tests/test_waveform_tables.c -o bu
 build/tests/test_waveform_tables
 
 python3 tests/test_audio_queue.py
+
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c -DGROOVE_WATCH tests/test_song_slots.c -o build/tests/test_song_slots
+build/tests/test_song_slots
+cc -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_demo_library.c -lm -o build/tests/test_demo_library
+build/tests/test_demo_library
+
+cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c tests/test_pwm_width.c -o build/tests/test_pwm_width
+build/tests/test_pwm_width

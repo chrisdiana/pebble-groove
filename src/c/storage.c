@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #define CHUNK 240
-#define MAGIC 0x5047523cu
+#define MAGIC (0x50475230u+GROOVE_VERSION)
 #define V11_MAGIC 0x5047523bu
 #define V10_MAGIC 0x5047523au
 #define V9_MAGIC 0x50475239u
@@ -222,3 +222,31 @@ bool storage_checkpoint(const Song *s,const StorageIO *io){
 }
 bool storage_undo(Song *s,const StorageIO *io){Header h;if(!read_blob(io,2000,&h,scratch,SONG_PACKED_SIZE,MAGIC))return false;Song *candidate=storage_candidate_acquire();if(!candidate)return false;bool ok=song_unpack(candidate,scratch,SONG_PACKED_SIZE);if(ok)*s=*candidate;storage_candidate_release(candidate);if(ok)io->remove(2000,io->ctx);return ok;}
 uint8_t *storage_buffer(void){return scratch;}
+
+/* Two banks per slot; commit records are last, as for the active song. */
+static bool read_slot_blob(const StorageIO *io,uint32_t base,Header *h){
+ Header probe;
+ return io->read(base,&probe,sizeof(probe),io->ctx)==sizeof(probe)&&probe.bytes>0&&probe.bytes<=SONG_PACKED_SIZE&&read_blob(io,base,h,scratch,probe.bytes,probe.magic)&&h->magic==0x50475230u+scratch[0];
+}
+static int slot_read(unsigned slot,Song *out,Header *best,const StorageIO *io){
+ if(slot>=SONG_SLOTS)return -2;
+ Song *candidate=storage_candidate_acquire();if(!candidate)return -2;
+ int found=-1;Header h;
+ for(int bank=0;bank<2;++bank)if(read_slot_blob(io,1000+slot*128+bank*64,&h)&&song_unpack(candidate,scratch,h.bytes)&&(found<0||(int32_t)(h.generation-best->generation)>0)){
+  *best=h;found=bank;if(out)*out=*candidate;
+ }
+ storage_candidate_release(candidate);return found;
+}
+bool storage_slot_exists(unsigned slot,const StorageIO *io){
+ if(slot>=SONG_SLOTS)return false;
+ Header h;
+ for(int bank=0;bank<2;++bank)if(io->read(1000+slot*128+bank*64,&h,sizeof(h),io->ctx)==sizeof(h)&&h.magic>=V2_MAGIC&&h.magic<=MAGIC&&h.bytes>0&&h.bytes<=SONG_PACKED_SIZE)return true;
+ return false;
+}
+bool storage_slot_load(unsigned slot,Song *song,const StorageIO *io){Header h={0};return slot_read(slot,song,&h,io)>=0;}
+bool storage_slot_save(unsigned slot,const Song *song,const StorageIO *io){
+ Header previous={0};int bank=slot_read(slot,NULL,&previous,io);if(bank==-2||!song_pack(song,scratch))return false;
+ uint32_t base=1000+slot*128+(bank==0?64:0);io->remove(base,io->ctx);
+ for(size_t off=0;off<SONG_PACKED_SIZE;off+=CHUNK){size_t n=SONG_PACKED_SIZE-off;if(n>CHUNK)n=CHUNK;if(io->write(base+1+off/CHUNK,scratch+off,n,io->ctx)!=(int)n)return false;}
+ Header h={MAGIC,previous.generation+1,hash(scratch,SONG_PACKED_SIZE),SONG_PACKED_SIZE};return io->write(base,&h,sizeof(h),io->ctx)==sizeof(h);
+}

@@ -2,6 +2,7 @@
 """Compose PebbleGroove's original vector-style icon and listing banner."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+import re
 ROOT=Path(__file__).resolve().parents[1]
 
 def glyph(size, color=True):
@@ -31,12 +32,30 @@ def main():
     home=ROOT/'screenshots/emery_overview.png'
     if not home.exists():return
     banner=Image.new('RGB',(720,320),'#07121c');d=ImageDraw.Draw(banner)
-    banner.paste(glyph(58),(30,24))
-    d.text((103,35),'PebbleGroove',font=font(36,True),fill='white')
-    d.text((30,113),'A full-featured groovebox',font=font(29,True),fill='#55ffff')
-    d.text((30,150),'on your wrist.',font=font(29,True),fill='#55ffff')
-    d.text((30,210),'8 tracks  /  61 presets',font=font(23),fill='white')
-    d.text((30,245),'Synths, beats, chords & effects',font=font(21),fill='#b9cbd5')
+    for x in range(0,720,24):d.line((x,0,x,320),fill='#0b1a26')
+    for y in range(0,320,24):d.line((0,y,720,y),fill='#0b1a26')
+    display='/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf'
+    body='/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf'
+    def fit(text,path,size,width):
+        f=ImageFont.truetype(path,size)
+        while d.textlength(text,font=f)>width:
+            size-=1;f=ImageFont.truetype(path,size)
+        return f
+    banner.paste(glyph(46),(30,22))
+    tagline='A full-featured groovebox on your wrist'
+    d.text((88,31),tagline,font=fit(tagline,body,20,372),fill='white')
+    title=fit('PebbleGroove',display,96,430)
+    d.text((30,76),'Pebble',font=title,fill='white')
+    d.text((30+d.textlength('Pebble',font=title),76),'Groove',font=title,fill='#55ffff')
+    for step in range(16):
+        x=30+step*26;d.rectangle((x,181,x+16,186),fill='#55ffff' if step%4==0 else '#235068')
+    tracks=int(re.search(r'#define TRACKS (\d+)',(ROOT/'src/c/groove.h').read_text()).group(1))
+    presets=(ROOT/'resources/data/preset-names.bin').stat().st_size//17
+    counts=f'8 synth engines, {tracks} tracks, {presets} presets'
+    features='Chords, Arps, Drums, Effects, LFOs, Filters, Mixer'
+    d.text((30,207),counts,font=fit(counts,body,25,430),fill='white')
+    d.text((30,251),features,font=fit(features,display,23,430),fill='#b9cbd5')
+    d.rounded_rectangle((481,37,699,283),radius=12,fill='#102734',outline='#315569',width=2)
     banner.paste(Image.open(home).convert('RGB'),(490,46))
     banner.save(ROOT/'screenshots/banner.png')
 

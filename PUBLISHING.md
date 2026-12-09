@@ -1,6 +1,6 @@
 # Publishing PebbleGroove
 
-Prepared candidate: **0.16.1**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
+Prepared candidate: **0.17.0**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
 
 Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing installs and saved songs belong to the same app. This candidate uses the v12 song format with v1–v11 save migration and all 61 factory patches. It includes launcher/store artwork and submission materials, plus Filter and effect submenus, five-band graphic track/master EQ, adjustable crossover frequencies, preamp and bypass. Current native sanitizer tests also validate the eight-bar demo, zero clipped samples and all 128 losslessly reconstructed DDS increments. Current native sanitizer tests cover the five-band responses, v9 persisted-bank migration, legacy audio parity and v11 song/preset round trips; active EQ also matches the phone renderer byte-for-byte. Attack/Decay shortcuts have moved to the full Amp envelope editor. The new Neon Causeway demo is available through Session → Load demo, with confirmation, user-preset preservation and Undo. Existing saved songs remain intact during upgrade.
 
@@ -8,15 +8,15 @@ Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing install
 
 | Item | Path |
 | --- | --- |
-| Release bundle | `releases/pebble-groove-0.16.1.pbw` |
+| Release bundle | `releases/pebble-groove-0.17.0.pbw` |
 | Verification and hashes | `store/release.json` |
 | Listing description | `store/description.txt` |
 | Release notes | `store/release-notes.txt` |
 | Small / large store icons | `resources/store/icon_80x80.png`, `resources/store/icon_144x144.png` |
 | Launcher icon | `resources/images/launcher_icon.png` |
 | Listing banner | `screenshots/banner.png` (720 × 320) |
-| First screenshot | `screenshots/emery_overview.gif` (live playback) |
-| Remaining screenshots | `screenshots/emery_steps.png`, `emery_envelope.png`, `emery_mixer.png`, `emery_eq.png` |
+| First screenshot | `screenshots/emery_overview.gif` (multi-page feature tour) |
+| Remaining screenshots | `screenshots/emery_sound.png`, `emery_waveform.png`, `emery_envelope.png`, `emery_eq.png` |
 
 The five upload images are unframed, native 200 × 228 captures of the release PBW. The static overview and preset browser are extra review images. Upload the banner separately through the Developer Dashboard; the installed CLI has no banner option.
 
@@ -45,7 +45,7 @@ Sign in with the same Pebble account/developer identity used for TinyCity. The f
 
 ```sh
 pebble login
-pebble publish --pbw releases/pebble-groove-0.16.1.pbw \
+pebble publish --pbw releases/pebble-groove-0.17.0.pbw \
   --non-interactive \
   --name PebbleGroove \
   --description "$(cat store/description.txt)" \
@@ -54,8 +54,8 @@ pebble publish --pbw releases/pebble-groove-0.16.1.pbw \
   --icon-small resources/store/icon_80x80.png \
   --icon-large resources/store/icon_144x144.png \
   --no-gif-all-platforms \
-  --screenshots screenshots/emery_overview.gif screenshots/emery_steps.png \
-    screenshots/emery_envelope.png screenshots/emery_mixer.png screenshots/emery_eq.png
+  --screenshots screenshots/emery_overview.gif screenshots/emery_sound.png \
+    screenshots/emery_waveform.png screenshots/emery_envelope.png screenshots/emery_eq.png
 ```
 
 Alternatively use the [Developer Dashboard](https://developer.repebble.com/dashboard): create a new watchapp, upload the PBW, copy the prepared description and notes, choose Tools & Utilities, upload both icons and the five screenshots, and upload the banner. Review visibility before submitting. After publication, record the returned app ID, listing URL and downloadable bundle checksum here and in `store/release.json`. Do not claim publication until the returned listing and download have been verified.
@@ -66,3 +66,5 @@ For later releases, keep the UUID, choose an unused version, rebuild and verify,
 
 - [Preparing a Submission](https://developer.repebble.com/guides/appstore-publishing/preparing-a-submission/)
 - [Publishing an App](https://developer.repebble.com/guides/appstore-publishing/publishing-an-app/)
+
+Social-only artwork: `screenshots/banner-social-square.png` (1254 × 1254), with watch frame and bands. Keep it separate from the five native-size store captures. This candidate adds four song slots and the Afterglow/Cloud Station demos; generated resources and test evidence are recorded in the release manifest.

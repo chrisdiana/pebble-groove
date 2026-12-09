@@ -98,6 +98,16 @@ int32_t analog_wave(uint32_t phase,uint32_t increment,uint8_t wave,uint32_t puls
   else {uint32_t i=phase>>24,frac=(phase>>16)&255;value=(sine_sample(i)*(int32_t)(256-frac)+sine_sample((i+1)&255)*(int32_t)frac)/256;}
   return clamp(value,-32767,32767);
 }
+/* Valid modulation is the sum of two bounded LFOs (+/-65534).
+   1717986918 = 52430*32767 + 13108: same signed truncation,
+   with a bounded 32-bit remainder product instead of wide division. */
+static uint32_t pulse_width(uint8_t pulse,int32_t offset){
+ int64_t width=(uint32_t)pulse*42949672u+((uint32_t)pulse*96u)/100;
+ if(offset)width+=(int64_t)offset*52430+offset*13108/32767;
+ if(width<214748364)width=214748364;
+ if(width>4080218931ll)width=4080218931ll;
+ return width;
+}
 int32_t analog_sample(Engine *e,Voice *v,int t){
   int32_t sum=0;uint32_t sub_increment=0;int32_t width_offset=e->modulation[t].value[LFO_PULSE-1];
   for(int o=0;o<3;++o){const AnalogOsc *p=&v->synth.oscillators[o];uint32_t inc=limit_increment(synthesis_pitch(e,t,v->osc_inc[o]));
@@ -105,16 +115,7 @@ int32_t analog_sample(Engine *e,Voice *v,int t){
     int level=clamp(p->level+e->modulation[t].value[LFO_OSC1-1+o]*100/32767,0,100);
     if(level){
       uint32_t pulse=0;
-      if(p->wave==WAVE_SQUARE){
-        /* Exact floor(pulse * 2^32 / 100), without 64-bit division.
-           Only pulse waves need width, and only nonzero modulation needs
-           the wide signed multiply/divide. Saw/triangle/sine skip both. */
-        int64_t width=(uint32_t)p->pulse*42949672u+((uint32_t)p->pulse*96u)/100;
-        if(width_offset)width+=(int64_t)width_offset*1717986918/32767;
-        if(width<214748364)width=214748364;
-        if(width>4080218931ll)width=4080218931ll;
-        pulse=width;
-      }
+      if(p->wave==WAVE_SQUARE)pulse=pulse_width(p->pulse,width_offset);
       sum+=analog_wave(v->osc_phase[o],inc,p->wave,pulse)*level/100;
     }
     v->osc_phase[o]+=inc;

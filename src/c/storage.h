@@ -36,3 +36,9 @@ void storage_set_buffer(uint8_t *buffer);
 void storage_set_workspace(Song *workspace);
 Song *storage_candidate_acquire(void);
 void storage_candidate_release(Song *candidate);
+
+#define SONG_SLOTS 4
+/* Named slot snapshots are separate from autosave and Undo; stopped-only. */
+bool storage_slot_exists(unsigned slot,const StorageIO *io);
+bool storage_slot_save(unsigned slot,const Song *song,const StorageIO *io);
+bool storage_slot_load(unsigned slot,Song *song,const StorageIO *io);

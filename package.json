@@ -1,7 +1,7 @@
 {
   "name": "pebble-groove",
   "author": "Chris Diana",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "keywords": [
     "pebble-app"
   ],
@@ -35,6 +35,26 @@
           "type": "raw",
           "name": "PRESET_NAMES",
           "file": "data/preset-names.bin"
+        },
+        {
+          "type": "raw",
+          "name": "DEMO_NEON",
+          "file": "data/demo-neon.bin"
+        },
+        {
+          "type": "raw",
+          "name": "DEMO_SYNTHWAVE",
+          "file": "data/demo-synthwave.bin"
+        },
+        {
+          "type": "raw",
+          "name": "DEMO_AMBIENT",
+          "file": "data/demo-ambient.bin"
+        },
+        {
+          "type": "raw",
+          "name": "FACTORY_PATCHES",
+          "file": "data/factory-patches.bin"
         }
       ]
     },

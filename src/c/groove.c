@@ -1,6 +1,10 @@
 #include "groove.h"
 #include <string.h>
 #include "tables.h"
+#ifdef GROOVE_WATCH_UI
+#include <pebble.h>
+#include "storage.h"
+#endif
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 const char *instrument_name(uint8_t i) {
   static const char *names[] = {"Perc", "Perc", "Perc", "Synth", "FM 2", "Chords", "Perc", "Perc", "Analog", "FM 4", "Wavetable", "Pluck", "Arp"};
@@ -23,6 +27,13 @@ void song_migrate_track_order(Song *s){for(int p=0;p<PATTERNS;++p){uint8_t *byte
 /* Original factory groove: A minor 9 / F major 7 / C major 9 / G add 9.
    Keep the plain initializer in Pattern mode for callers building new songs. */
 void song_default(Song *s) {
+#ifdef GROOVE_WATCH_UI
+  if(resource_load(resource_get_handle(RESOURCE_ID_DEMO_NEON),storage_buffer(),SONG_PACKED_SIZE)==SONG_PACKED_SIZE&&song_unpack(s,storage_buffer(),SONG_PACKED_SIZE))return;
+  APP_LOG(APP_LOG_LEVEL_ERROR,"Factory demo unavailable");
+  memset(s,0,sizeof(*s));s->version=GROOVE_VERSION;s->bpm=118;s->volume=65;s->master.level=100;s->master.compressor.threshold=25;s->arrangement.loop=1;s->arrangement.length=1;
+  for(int i=0;i<CHAIN_SLOTS;++i)s->arrangement.slots[i].repeats=1;
+  for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t)factory_preset_apply(&s->patterns[p].tracks[t],6);
+#else
   memset(s,0,sizeof(*s));s->version=GROOVE_VERSION;s->bpm=118;s->volume=65;
   s->arrangement.loop=1;s->arrangement.length=1;s->master.level=100;s->master.compressor.threshold=25;
   for(int i=0;i<CHAIN_SLOTS;++i)s->arrangement.slots[i].repeats=1;
@@ -55,6 +66,7 @@ void song_default(Song *s) {
     }
   }
   song_migrate_track_order(s);
+#endif
 }
 void song_demo(Song *s){song_default(s);s->swing=6;s->master.level=94;s->master.compressor.amount=20;s->master.compressor.threshold=35;s->arrangement.mode=1;s->arrangement.length=4;for(int p=0;p<4;++p)s->arrangement.slots[p]=(ChainSlot){p,2};}
 static bool eq_valid(const Equalizer *eq) {

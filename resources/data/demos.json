@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "src/c/groove.c": "a720f6185a43b55dddbe16a1c18a79b3ed6cb84326045e2f8abd6de1434b2feb",
+    "src/c/workflow.c": "e297639e1cc9e5c38431880bf9bc0d56b6afa71656db648ae818071796fe3295",
+    "src/c/engines.c": "3e5e8e7f1163b83c0fa30109c37526de72d4908e58fd4551751cc31ddeda033e",
+    "src/c/drive.c": "976b8079a8bf8a21c11eb58f16850ac1ed6d86f39a4b3fc5366c863e46d8de3f",
+    "src/c/arp.c": "8d21a74b148ae07ddda6295fd3fb0227a9e8abdf39a5e4a77e6c9510c063680c",
+    "src/c/synthesis.c": "da1f08e5079d99693dd56640f9242aa2522347cea15e725cba43e11e33b8331a",
+    "src/c/storage.c": "bcfd09ee67733cd76c2070dceda0823d53ff3d6d2b7cdee2adb7016f35887866",
+    "src/c/groove.h": "295974cc3abec11f8737b56eb0f78ffb1925f45f76387e11b34b4d6f52c05745",
+    "src/c/storage.h": "7308c71e59a029af7afedb79f7e7aa7e080a9141d79f4079b99f5ab1b8eb40b6",
+    "tools/demo_songs.c": "a710fab2e6ed5515e9b17031ce570dbf7bb5f7da33de6d43d4ce34331e647d84",
+    "tools/build_demos.py": "be9418130806fc9497f2157ef6e99ef31cfce08b244f9d2981b2b594c6500b73"
+  },
+  "resources": {
+    "resources/data/factory-patches.bin": "fc5734f1417089029233f72f48b119f7eb8297fc340b68280c89aa03f2e90fbf",
+    "resources/data/demo-neon.bin": "a440b85daa943ebf71497091a1b932ef99fe3798dc37faa365629c53f4fc0206",
+    "resources/data/demo-synthwave.bin": "47b253353308ddf7d79643baaaa5e720fcfe6e3da24f5a9d44f6b5cc5bd666c4",
+    "resources/data/demo-ambient.bin": "7b4a79c316c9a16610d1407e8f35eaa68be5f38c478959f41f64091f0ab36c65"
+  }
+}

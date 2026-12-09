@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.16.1** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.17.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.16.1.pbw](releases/pebble-groove-0.16.1.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.17.0.pbw](releases/pebble-groove-0.17.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.16.1.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.17.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,7 +372,7 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.16.1 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.17.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
 ### Sound menu cleanup (0.10.3)
 
@@ -453,3 +453,14 @@ Physical v0.16.0 timing showed full-mix renders up to 15 ms, callback gaps up to
 Watch playback now submits a 128 ms silent lead-in before its prepared first music block. This builds queue reserve cheaply, retains every music sample, and uses a small temporary zero buffer rather than another permanent PCM allocation. The first redraw waits until priming has completed. Both Normal and Eco use the lead-in; phone playback is unchanged. Starting playback has an extra short delay.
 
 `python3 tests/test_audio_queue.py` exercises the actual pump with synthetic watch-sized render peaks, 26 ms redraws and 28 ms scheduling stalls. v0.16.0 reproduces a post-start silence gap; v0.16.1 passes all 16 render-spike phases with exact PCM ordering. An optional C source path lets the test check an older pump. Emulator playback also passes; physical-watch confirmation remains required. Stop logs now include elapsed milliseconds alongside generated music samples, to distinguish a draining reserve from sustained DSP overload.
+
+
+### Song library and demos (0.17.0)
+
+**Session → Song slots** provides four complete song snapshots, separate from the working song’s autosave and the four user-patch slots. Choose Save here or Load song; overwriting and loading require confirmation. Loading supports Undo and preserves the speaker volume. Each slot uses two checksummed banks so an interrupted write retains its previous committed copy.
+
+**Session → Load demo** now offers Neon Causeway (original), Afterglow (110 BPM synthwave with Juno-style Analog lead and chorus pad), and Cloud Station (72 BPM ambient with layered chords, plucks, reverb and delay). Both new songs chain four patterns into eight bars. Demo loading retains user presets and device preferences; existing saved songs are retained on upgrade. Step details is now the last Track menu item.
+
+Factory patches and demo snapshots are loaded from flash on the watch, leaving more heap available. Analog PWM scaling replaces a wide division with mathematically equivalent 32-bit arithmetic, verified against 11.9 million input combinations. Native sanitizer tests cover slot interruptions, migration, demo playback in Normal/Eco, and factory-patch parity; phone output matches the native renderer. QEMU checks cover navigation, slots, demos and Undo.
+
+The five store captures are the [feature tour](screenshots/emery_overview.gif), [Sound](screenshots/emery_sound.png), [Waveform](screenshots/emery_waveform.png), [Envelope](screenshots/emery_envelope.png), and [adjusted EQ](screenshots/emery_eq.png), in that order. The tour also shows Effects, mixer, steps and the song library. Social artwork has a framed watch and bands: [square banner](screenshots/banner-social-square.png). It is separate from the unframed store captures. Its imagegen prompt is saved in [tools/social-square-prompt.txt](tools/social-square-prompt.txt).

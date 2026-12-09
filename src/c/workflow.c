@@ -31,7 +31,13 @@ static const char *const factory_names[]={"Analog bass","Warm pad","FM keys","FM
 int factory_preset_count(void){return sizeof(factory_names)/sizeof(factory_names[0]);}
 const char *factory_preset_name(int i){return factory_names[i>=0&&i<factory_preset_count()?i:0];}
 #endif
-void factory_preset_apply(Track *t,int i){track_synthesis_default(t);workflow_default(&t->workflow);drive_default(&t->drive);arp_default(&t->arp);t->eq=(Equalizer){0};t->fx=(Effects){.chorus_rate=35,.chorus_depth=35,.delay_time=22,.feedback=35,.room=45,.threshold=25};t->patch=(Patch){.instrument=INST_ANALOG3,.wave=WAVE_SAW,.decay=40,.cutoff=65,.resonance=20,.ratio=2,.fm=40,.level=65};t->workflow.amp_mode=1;
+void factory_preset_apply(Track *t,int i){
+#ifdef GROOVE_WATCH_UI
+  PatchData patch;if(i<0||i>=factory_preset_count())i=0;
+  if(resource_load_byte_range(resource_get_handle(RESOURCE_ID_FACTORY_PATCHES),i*sizeof(patch),(uint8_t *)&patch,sizeof(patch))==sizeof(patch))patch_set(t,&patch);
+  else APP_LOG(APP_LOG_LEVEL_ERROR,"Factory patch unavailable");
+#else
+track_synthesis_default(t);workflow_default(&t->workflow);drive_default(&t->drive);arp_default(&t->arp);t->eq=(Equalizer){0};t->fx=(Effects){.chorus_rate=35,.chorus_depth=35,.delay_time=22,.feedback=35,.room=45,.threshold=25};t->patch=(Patch){.instrument=INST_ANALOG3,.wave=WAVE_SAW,.decay=40,.cutoff=65,.resonance=20,.ratio=2,.fm=40,.level=65};t->workflow.amp_mode=1;
   switch(i){case 0:t->patch.cutoff=35;t->workflow.glide=8;break;case 1:t->patch.attack=25;t->workflow.release=50;t->workflow.sustain=80;t->fx.chorus=35;t->fx.reverb=25;break;case 2:t->patch.instrument=INST_FM4;t->workflow.sustain=40;break;case 3:t->patch.instrument=INST_FM4;t->synth.algorithm=FM_STACK;t->patch.fm=75;t->workflow.sustain=0;t->workflow.release=35;t->fx.delay=25;break;case 4:case 5:t->patch.instrument=INST_CHORD;t->patch.chord=i==4?CHORD_MAJ9:CHORD_MIN11;t->patch.wave=WAVE_TRIANGLE;t->workflow.release=40;t->fx.chorus=20;t->fx.reverb=20;break;case 6:t->patch.wave=WAVE_SINE;t->patch.instrument=INST_SYNTH;t->patch.cutoff=100;break;case 7:t->patch.resonance=75;t->workflow.filter_amount=60;t->workflow.filter_decay=20;t->workflow.sustain=50;t->workflow.glide=12;break;case 8:t->synth.oscillators[0].wave=WAVE_TRIANGLE;t->patch.attack=8;t->fx.delay=15;break;case 9:t->patch.instrument=INST_PERC;t->timbre.perc=2;t->patch.decay=35;t->patch.cutoff=100;t->workflow.amp_mode=0;break;case 10:t->patch.instrument=INST_PERC;t->timbre.perc=3;t->patch.decay=18;t->workflow.amp_mode=0;break;case 11:t->patch.instrument=INST_PERC;t->timbre.perc=4;t->patch.decay=6;t->patch.cutoff=100;t->workflow.amp_mode=0;break;
   case 18:case 19:case 20:
     if(i==20){t->patch.instrument=INST_PLUCK;new_engine_default(t);}
@@ -97,6 +103,8 @@ void factory_preset_apply(Track *t,int i){track_synthesis_default(t);workflow_de
     if(i==15){engine_parameter_set(&t->synth,INST_PLUCK,2,25);engine_parameter_set(&t->synth,INST_PLUCK,0,65);}
     if(i==16){engine_parameter_set(&t->synth,INST_PLUCK,0,10);engine_parameter_set(&t->synth,INST_PLUCK,2,100);}
     if(i==17){engine_parameter_set(&t->synth,INST_PLUCK,3,8);engine_parameter_set(&t->synth,INST_PLUCK,4,30);t->fx.delay=20;}
-    break;}}
+    break;}
+#endif
+}
 uint8_t delay_encode(int32_t input){int sign=input<0?0x80:0;if(input<0)input=-input;if(input>32635)input=32635;input+=132;int exponent=7;for(int mask=0x4000;exponent>0 && !(input&mask);mask>>=1)--exponent;return (uint8_t)~(sign|(exponent<<4)|((input>>(exponent+3))&15));}
 int32_t delay_decode(uint8_t input){int c=(uint8_t)~input;int value=(((c&15)<<3)+132)<<((c>>4)&7);return c&128?132-value:value-132;}

@@ -33,6 +33,14 @@ def build(ctx):
         if hashlib.sha256(config_file.read()).hexdigest() != phone_manifest['config_sha256']:
             ctx.fatal('Phone page is stale: run sh tools/build_phone.sh')
 
+    with open('resources/data/demos.json') as demo_file:
+        demos = json.load(demo_file)
+    for group in demos.values():
+        for filename, digest in group.items():
+            with open(filename, 'rb') as source_file:
+                if hashlib.sha256(source_file.read()).hexdigest() != digest:
+                    ctx.fatal('Demos are stale: run python3 tools/build_demos.py')
+
     build_worker = os.path.exists('worker_src')
     binaries = []
 

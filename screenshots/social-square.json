@@ -1,0 +1,15 @@
+{
+  "tool": "image_gen built-in",
+  "asset": "screenshots/banner-social-square.png",
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "purpose": "Square social banner; not an App Store screenshot",
+  "reference": "User-supplied Pebble case and bands reference",
+  "inputs": [
+    "screenshots/banner.png",
+    "screenshots/emery_overview.png"
+  ],
+  "prompt_file": "tools/social-square-prompt.txt"
+}

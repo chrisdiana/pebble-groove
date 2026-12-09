@@ -1,0 +1,14 @@
+{
+  "scanner": "gitleaks 8.30.1",
+  "date": "2026-12-09",
+  "history": {
+    "scope": "all refs, 20 commits before v0.17.0",
+    "findings": 0
+  },
+  "candidate_files": {
+    "scope": "tracked and nonignored candidate files, archive traversal depth 3",
+    "findings": 0
+  },
+  "local_ignored_files": "Workspace-only credentials were detected in ignored Waf build locks. These files are excluded from Git; no exceptions or allowlists were added.",
+  "limits": "Pattern-based scanning cannot prove absence of all possible secrets. Repository visibility has not been changed."
+}
