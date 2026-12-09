@@ -12,6 +12,9 @@ static void empty(void){song_default(&s);s.bpm=40;for(int p=0;p<PATTERNS;++p)for
 static Track *tone(int instrument){empty();Track *tr=&s.patterns[0].tracks[0];tr->patch=(Patch){.instrument=instrument,.wave=WAVE_SINE,.ratio=2,.level=100,.decay=100,.cutoff=40,.fm=50};tr->steps[0]=(Step){.note=60,.velocity=127,.cutoff=0};return tr;}
 static void regression(void){
   uint8_t saved[SONG_V3_SIZE];FILE *f=fopen("tests/fixtures/song-v3.bin","rb");assert(f);assert(fread(saved,1,sizeof(saved),f)==sizeof(saved));fclose(f);assert(song_unpack(&s,saved,sizeof(saved)));
+  /* Keep historical channel order for the bit-level DSP reference: noise seeds
+     and shared effect summation depend on channel position. Migration is tested separately. */
+  for(int p=0;p<PATTERNS;++p){Track arp=s.patterns[p].tracks[3];for(int t=3;t<7;++t)s.patterns[p].tracks[t]=s.patterns[p].tracks[t+1];s.patterns[p].tracks[7]=arp;}
   f=fopen("tests/fixtures/audio-v3.pcm","rb");assert(f);assert(fread(a,2,64000,f)==64000);fclose(f);
   engine_start(&e,&s);engine_render(&e,b,64000);double err=0,power=0;for(int i=0;i<64000;++i){double d=a[i]-b[i];err+=d*d;power+=(double)a[i]*a[i];}printf("Legacy echo RMS difference %.5f%%\n",100*sqrt(err/power));assert(sqrt(err/power)<0.01);
   for(int t=0;t<TRACKS;++t)for(int l=0;l<2;++l){s.patterns[0].tracks[t].synth.lfos[l].target=LFO_PITCH;s.patterns[0].tracks[t].synth.lfos[l].sync=3;s.patterns[0].tracks[t].synth.lfos[l].retrigger=1;}

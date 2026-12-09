@@ -1,7 +1,7 @@
 {
   "name": "pebble-groove",
   "author": "Chris Diana",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "keywords": [
     "pebble-app"
   ],
@@ -30,6 +30,11 @@
           "type": "raw",
           "name": "HELP_TEXT",
           "file": "data/help.bin"
+        },
+        {
+          "type": "raw",
+          "name": "PRESET_NAMES",
+          "file": "data/preset-names.bin"
         }
       ]
     },

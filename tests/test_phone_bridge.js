@@ -13,7 +13,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),protocol=requir
  app({1:7,2:124,3:0,7:0});app({1:8,2:123});assert.equal(config({type:'state'}).transport.id,124);
  // Committed restores replace the cached snapshot only after the final ACK.
  handlers={};messages=[];values['groove-backup']=protocol.wrap(bytes);vm.runInNewContext(fs.readFileSync('src/pkjs/index.js','utf8'),context);
- const candidate=protocol.wrap(Array.from({length:protocol.SIZE},(_,i)=>i===0?11:i&255));assert(config({type:'restore',json:candidate}).ok);const sid=messages.at(-1)[2];app({1:5,2:sid,3:0});
+ const candidate=protocol.wrap(Array.from({length:protocol.SIZE},(_,i)=>i===0?12:i&255));assert(config({type:'restore',json:candidate}).ok);const sid=messages.at(-1)[2];app({1:5,2:sid,3:0});
  while(context.transfer.active){const pending=messages.at(-1);assert(pending[1]===3||pending[1]===4);app({1:5,2:sid,3:pending[1]===3?pending[3]+pending[6].length:protocol.SIZE});}
  assert.equal(config({type:'state'}).backup,candidate);
  let fileHandler,savedText='',filename='';

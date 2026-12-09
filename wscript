@@ -44,7 +44,7 @@ def build(ctx):
         ctx.env.append_unique('LINKFLAGS', ['-flto'])
         app_elf = '{}/pebble-app.elf'.format(ctx.env.BUILD_DIR)
         ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'),
-                      target=app_elf, bin_type='app', defines=['GROOVE_WATCH'])
+                      target=app_elf, bin_type='app', defines=['GROOVE_WATCH','GROOVE_WATCH_UI'])
 
         if build_worker:
             worker_elf = '{}/pebble-worker.elf'.format(ctx.env.BUILD_DIR)

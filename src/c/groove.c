@@ -14,9 +14,12 @@ const char *wave_name(uint8_t i) {
   return names[i < WAVE_COUNT ? i : 0];
 }
 const char *track_name(uint8_t t) {
-  static const char *names[] = {"Lead", "Bass", "Chords", "Kick", "Snare", "Hat", "Perc", "Arp"};
+  static const char *names[] = {"Lead", "Bass", "Chords", "Arp", "Kick", "Snare", "Hat", "Perc"};
   return names[t < TRACKS ? t : 0];
 }
+/* v1-v11 stored Arp last. Rotate complete tracks without a second Track
+   buffer; sequencer data, patch, FX, EQ and mute travel together. */
+void song_migrate_track_order(Song *s){for(int p=0;p<PATTERNS;++p){uint8_t *bytes=(uint8_t *)s->patterns[p].tracks;for(size_t i=0;i<sizeof(Track);++i){uint8_t last=bytes[7*sizeof(Track)+i];for(int t=7;t>3;--t)bytes[t*sizeof(Track)+i]=bytes[(t-1)*sizeof(Track)+i];bytes[3*sizeof(Track)+i]=last;}}}
 /* Original factory groove: A minor 9 / F major 7 / C major 9 / G add 9.
    Keep the plain initializer in Pattern mode for callers building new songs. */
 void song_default(Song *s) {
@@ -51,6 +54,7 @@ void song_default(Song *s) {
       if(t==7){st->note=root[p]+12;if(n==0||n==8)st->velocity=n?58:72;}
     }
   }
+  song_migrate_track_order(s);
 }
 void song_demo(Song *s){song_default(s);s->swing=6;s->master.level=94;s->master.compressor.amount=20;s->master.compressor.threshold=35;s->arrangement.mode=1;s->arrangement.length=4;for(int p=0;p<4;++p)s->arrangement.slots[p]=(ChainSlot){p,2};}
 static bool eq_valid(const Equalizer *eq) {

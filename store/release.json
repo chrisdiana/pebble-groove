@@ -1,6 +1,6 @@
 {
-  "version": "0.14.0",
-  "saved_format_version": 11,
+  "version": "0.15.0",
+  "saved_format_version": 12,
   "packed_song_bytes": 8634,
   "default_eq_splits_hz": [
     250,
@@ -17,17 +17,21 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.14.0.pbw",
-  "pbw_bytes": 171923,
-  "pbw_sha256": "381b667f83ba638381750eefb50d93ace4d328612105f02f3d147173fb41b632",
-  "static_footprint_bytes": 129464,
-  "heap_capacity_bytes": 1608,
+  "pbw": "releases/pebble-groove-0.15.0.pbw",
+  "pbw_bytes": 172512,
+  "pbw_sha256": "fdf5d357173e13ed74da47c4b27aef68167fc4cf2d023ebf47b47378603992e5",
+  "static_footprint_bytes": 128864,
+  "heap_capacity_bytes": 2208,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS v12 browser playback and backup files",
+    "PASS normal/queued transport alignment within half a pixel",
+    "PASS v12 full-track migration, native sanitizer suite and positive-write transport refresh",
+    "PASS v12 phone/native DSP parity",
     "PASS compact views, Session mixer, touch geometry, icons and playback",
     "PASS resized step/envelope hit boundaries",
     "PASS all engine/chaining Help pages, button/touch navigation and playback",
@@ -49,7 +53,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "e50df0a323eb86cb3553eff4aa0d88da900aed7979f20996382977986bb93435",
+  "menu_source_sha256": "ac28c76ae16c9151e84068c0663b0be5f5cc92bf0d1415fe5a473733f5f5e7c6",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -68,47 +72,47 @@
         228
       ],
       "bytes": 3757,
-      "sha256": "aec258df56581068450230737ea9d314acb9cd6da5d57c326ec44ae10b960690"
+      "sha256": "a708e8b122886c20acea60526d7a3b86daddab44b6051039974310eebd60d5e2"
     },
     "screenshots/emery_steps.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2837,
-      "sha256": "dd6ec2b87bc9859eafc77d8e05d2942ec93d87f1a06796e5ec2b9741330e24bc"
+      "bytes": 2845,
+      "sha256": "10a96595e3bb1b0ee202ccf9bf74f3ce833a7247d8a570815a027e7b2f7777c6"
     },
     "screenshots/emery_envelope.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2704,
-      "sha256": "c4804791dd321cf016deb3de3bc2a731584b25ffaf72999999dc792ccf1f37b0"
+      "bytes": 2705,
+      "sha256": "ef71c5e2ba95cd91a84021726dc5f8fa71a6238b1c4e9454db9df2f10c057578"
     },
     "screenshots/emery_mixer.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2685,
-      "sha256": "8083a94635cfbd790729bdd3f16a54ebf2e34b780c4d6fc27f0fb596c3645406"
+      "bytes": 2679,
+      "sha256": "25a334cd7238670977e181bfdba5a66a0c14bb700aedc5b091af27d44f10d7f6"
     },
     "screenshots/emery_eq.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2313,
-      "sha256": "69fa7f63073764ea4c6a86bebe448088b77da4f38f5ca6d407287182726ad626"
+      "bytes": 2309,
+      "sha256": "ae24a0fc1477ba18385cefdcf8e24dfb5a98e37b95d19e1ab46db52b74f18b6d"
     },
     "screenshots/banner.png": {
       "size": [
         720,
         320
       ],
-      "bytes": 28071,
-      "sha256": "e15ef0c153ce6344ea368244232444a88903e420cd86f8b564504244490c1772"
+      "bytes": 28075,
+      "sha256": "0bf33778b2678f8b54216517b2f097121e553131d600861e834f1551a808f4cf"
     },
     "resources/store/icon_80x80.png": {
       "size": [

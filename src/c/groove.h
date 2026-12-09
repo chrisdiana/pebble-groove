@@ -6,7 +6,7 @@
 #define STEPS 16
 #define PATTERNS 4
 #define SAMPLE_RATE 16000
-#define GROOVE_VERSION 11
+#define GROOVE_VERSION 12
 #define DELAY_SAMPLES 2048
 #define CHORUS_SAMPLES 512
 #define REVERB_SAMPLES (149+211+263+293+71)
@@ -131,6 +131,7 @@ typedef struct {
   uint8_t pattern, step, next_step;
   int8_t queued, solo;
 } Engine;
+void song_migrate_track_order(Song *song);
 void song_default(Song *song);
 void song_demo(Song *song);
 bool song_valid(const Song *song);

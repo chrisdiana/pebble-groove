@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.14.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.15.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -31,11 +31,11 @@ There are four independent, saved 16-step patterns, A1–A4. Session controls te
 | 1 Lead | Four-operator FM |
 | 2 Bass | Three-oscillator Analog synth |
 | 3 Chords | Up to seven simultaneous chord tones |
-| 4 Kick | Pitch-swept sine drum |
-| 5 Snare | Noise and pitched body |
-| 6 Hat | High-passed noise |
-| 7 Perc | Perc family: metallic percussion and drum presets |
-| 8 Arp | Chord arpeggiator using a selectable synth source |
+| 4 Arp | Chord arpeggiator using a selectable synth source |
+| 5 Kick | Pitch-swept sine drum |
+| 6 Snare | Noise and pitched body |
+| 7 Hat | High-passed noise |
+| 8 Perc | Perc family: metallic percussion and drum presets |
 
 Each track can use any instrument. Kick, Snare, Hat and Toms are presets of **Perc**, rather than separate choices in the instrument selector. Older songs retain their original drum sound generation. Track names describe their intended roles. The chord instrument plays up to seven simultaneous tones. For the Chords instrument, hold UP in Steps and choose **Chord (track)** directly below **Note**. Quality is shared by the track; each step supplies its root note. **Sound → Voice / chord** contains inversions and the voicing editor. Other instruments retain their Sound chord controls.
 
@@ -115,7 +115,7 @@ Step details adds **Gate** (1–100% of the actual swung step) and **Tie**. An o
 
 **Session → Backup → Send to phone** captures a song snapshot. In PebbleGroove’s settings in the phone app, use **Get song from watch**, then **Save backup file** and choose a folder. **Import backup file** opens a file picker and restores a validated JSON backup to the watch. The phone app asks for access only to the file or folder you choose. A text fallback remains under Text fallback for older workflows. Song transfers stop watch playback; restoring stops phone playback as well.
 
-Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v11 (8,634 bytes)**, with v5–v10 JSON import and v1–v10 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
+Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v12 (8,634 bytes)**, with v5–v11 JSON import and v1–v11 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
 
 ## Phone output and touch
 
@@ -166,7 +166,7 @@ Both engines use the existing track FX, EQ, mixer and master processing. Synth p
 
 The lineup is **Lead, Bass, Chords, Kick, Snare, Hat, Perc, Arp**. Track7 is now the broader Perc role; Toms is available as a Perc preset. Fresh songs use metallic percussion there. Existing tom patches keep their sound, notes, mixer and effects.
 
-Track8 is now **Arp**. During upgrade from an older saved format, its sequence, tuning, envelopes, mixer, EQ and effects are retained while its instrument becomes Arp. Synth, Analog, FM2, FM4, Wavetable and Pluck become their matching arp source; percussion or the internal chord engine maps to Synth. Older saved user presets are retained unchanged. Current-format saves/imports retain any explicit instrument choice you make afterward. Any track can select the Arp instrument.
+Track 4 is **Arp** (previously track 8). During upgrade from a pre-v7 saved format, its sequence, tuning, envelopes, mixer, EQ and effects are retained while its instrument becomes Arp. Synth, Analog, FM2, FM4, Wavetable and Pluck become their matching arp source; percussion or the internal chord engine maps to Synth. Older saved user presets are retained unchanged. Current-format saves/imports retain any explicit instrument choice you make afterward. Any track can select the Arp instrument.
 
 Open **Arp → Sound → Engine settings** for:
 
@@ -248,7 +248,7 @@ PebbleGroove keeps the same app UUID, so installing this PBW updates the existin
 - Migrated effects start bypassed to preserve the old arrangement.
 - Old saves are removed only after the new snapshot commits successfully.
 
-Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,634-byte** v11 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
+Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,634-byte** v12 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
 
 ## Build and install
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.14.0.pbw](releases/pebble-groove-0.14.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.15.0.pbw](releases/pebble-groove-0.15.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.14.0.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.15.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,7 +372,7 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.14.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.15.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
 ### Sound menu cleanup (0.10.3)
 
@@ -411,3 +411,9 @@ Neon Causeway runs at 118 BPM with 6% swing. A1–A4 follow Am9, Fmaj7, Cmaj9 an
 The overview shows all eight tracks and Session together. Session contains the global mixer, which shows all eight channels and Master at once. Track → Mixer still opens that track’s channel controls. Pattern number and a transport icon occupy the top right; tempo and swing are edited in Session. Triangle means playing, square means stopped, yellow clock means waiting for phone audio, and a red slash indicates the watch speaker is muted. Footers use one small line. The step grid, envelope/scope plots and parameter lists use the freed space, with matching touch targets.
 
 [Compact overview](docs/previews/compact-overview.png) · [Expanded step grid](docs/previews/compact-grid.png) · [All-channel mixer](docs/previews/compact-mixer.png).
+
+### Transport and track order (0.15.0)
+
+Playback refreshes the transport icon even when every speaker write succeeds. Normal and queued pattern labels are centered beside the icon. The default order is Lead, Bass, Chords, Arp, Kick, Snare, Hat, Perc. v12 migrates complete tracks from v1–v11 songs and backups, preserving notes, sounds, effects, EQ and mute state.
+
+Factory preset names use a flash resource to retain watch heap capacity; regenerate it with `python3 tools/build_preset_names.py` when changing factory labels.

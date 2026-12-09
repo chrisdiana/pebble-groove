@@ -32,3 +32,5 @@ build/tests/test_eq
 
 cc -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_demo.c -lm -o build/tests/test_demo
 build/tests/test_demo
+
+python3 tests/test_transport_redraw.py

@@ -73,10 +73,10 @@ static void legacy(void) {
   assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
   assert(song_import_v1(&a,raw,sizeof(raw)));assert(a.version==GROOVE_VERSION && a.bpm==137 && a.swing==23 && a.current==2);
   Step st=a.patterns[1].tracks[1].steps[5];assert(st.note==61 && st.velocity==119 && st.cutoff==77);
-  assert(a.patterns[2].tracks[4].muted==1);
+  assert(a.patterns[2].tracks[5].muted==1);
   for(int p=0;p<4;++p)for(int t=0;t<8;++t) {
     Effects *fx=&a.patterns[p].tracks[t].fx;assert(!fx->chorus && !fx->delay && !fx->reverb && !fx->compressor);
-    if(t==0||t==2||t==6||t==7)for(int n=0;n<16;++n)assert(!a.patterns[p].tracks[t].steps[n].velocity);
+    if(t==0||t==2||t==3||t==7)for(int n=0;n<16;++n)assert(!a.patterns[p].tracks[t].steps[n].velocity);
   }
   for(int fail=0;fail<=(SONG_PACKED_SIZE+239)/240+1;++fail) {
     reset();
@@ -104,10 +104,10 @@ static void version_two(void) {
   assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
   assert(song_unpack(&a,raw,sizeof(raw)));assert(a.version==GROOVE_VERSION);
   assert(a.bpm==133 && a.swing==17 && a.current==3);
-  assert(a.patterns[2].tracks[7].steps[5].note==63);
-  assert(a.patterns[2].tracks[7].steps[5].velocity==121);
-  assert(a.patterns[2].tracks[7].steps[5].cutoff==79);
-  assert(a.patterns[3].tracks[6].fx.makeup==73 && a.patterns[1].tracks[0].muted);
+  assert(a.patterns[2].tracks[3].steps[5].note==63);
+  assert(a.patterns[2].tracks[3].steps[5].velocity==121);
+  assert(a.patterns[2].tracks[3].steps[5].cutoff==79);
+  assert(a.patterns[3].tracks[7].fx.makeup==73 && a.patterns[1].tracks[0].muted);
   assert(a.master.level==100 && a.master.compressor.amount==0);
   assert(a.master.eq.low==0 && a.master.eq.mid==0 && a.master.eq.high==0);
   for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t)
@@ -162,10 +162,10 @@ static void version_seven(void){
  for(int fail=0;fail<=(SONG_PACKED_SIZE+239)/240+1;++fail){
   reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
   uint32_t header[]={0x50475237,40,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));
-  SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_FM4);a.patterns[0].tracks[0].timbre=(Timbre){80,40,FILTER_HP,0};write_count=0;fail_at=fail;
+  SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[3].patch.instrument==INST_FM4);a.patterns[0].tracks[0].timbre=(Timbre){80,40,FILTER_HP,0};write_count=0;fail_at=fail;
   if(fail){assert(!storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert(b.patterns[0].tracks[0].timbre.sub==0);}
   else{assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert(!state.migrated&&!state.upgrade_roles);assert_same(&a,&b);}
-  assert(b.patterns[0].tracks[7].patch.instrument==INST_FM4);
+  assert(b.patterns[0].tracks[3].patch.instrument==INST_FM4);
  }
 }
 static void streamed_undo(void){
@@ -180,20 +180,31 @@ static void version_eight(void){
  size_t bit=256+7*((SONG_V8_SIZE-32-4*102)*8/32)+16*83;
  for(int i=0;i<4;++i){raw[(bit+i)/8]&=~(1u<<((bit+i)%8));raw[(bit+i)/8]|=((INST_PLUCK>>i)&1u)<<((bit+i)%8);}
  reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
- uint32_t header[]={0x50475238,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
+ uint32_t header[]={0x50475238,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[3].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
 }
 static void version_nine(void){
  uint8_t raw[SONG_V9_SIZE];FILE *f=fopen("tests/fixtures/song-v9.bin","rb");assert(f);assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
  size_t bit=256+7*((SONG_V9_SIZE-32-4*103)*8/32)+16*83;
  for(int i=0;i<4;++i){raw[(bit+i)/8]&=~(1u<<((bit+i)%8));raw[(bit+i)/8]|=((INST_PLUCK>>i)&1u)<<((bit+i)%8);}
  reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
- uint32_t header[]={0x50475239,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
+ uint32_t header[]={0x50475239,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[3].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
 }
 static void version_ten(void){
  uint8_t raw[SONG_V10_SIZE];FILE *f=fopen("tests/fixtures/song-v10.bin","rb");assert(f);assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
  size_t bit=256+7*((SONG_V9_SIZE-32-4*103)*8/32)+16*83;
  for(int i=0;i<4;++i){raw[(bit+i)/8]&=~(1u<<((bit+i)%8));raw[(bit+i)/8]|=((INST_PLUCK>>i)&1u)<<((bit+i)%8);}
  reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
- uint32_t header[]={0x5047523a,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[7].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
+ uint32_t header[]={0x5047523a,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[3].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
 }
-int main(void) {storage_set_buffer(io_scratch);streamed_undo();version_eight();version_nine();version_ten();storage_set_workspace(&workspace);version_seven();version_five();storage_set_workspace(NULL);undo();roundtrip();atomic_saves();legacy();version_two();version_three();puts("PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations");}
+static void version_eleven(void){
+ uint8_t raw[SONG_PACKED_SIZE];FILE *f=fopen("tests/fixtures/song-v11.bin","rb");assert(f);assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
+ assert(raw[0]==11);assert(song_unpack(&a,raw,sizeof(raw)));
+ /* Re-encode the migrated song, then treat its tagged channels as old-order data. */
+ for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t){Track *tr=&a.patterns[p].tracks[t];tr->steps[0].note=40+t;tr->patch.level=50+t;tr->fx.makeup=60+t;tr->eq.low=t;tr->muted=t%2;}
+ assert(song_pack(&a,raw));raw[0]=11;
+ assert(song_unpack(&b,raw,sizeof(raw)));const int old[]={0,1,2,7,3,4,5,6};
+ for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t)assert(!memcmp(&b.patterns[p].tracks[t],&a.patterns[p].tracks[old[t]],sizeof(Track)));
+ reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
+ uint32_t header[]={0x5047523b,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert_same(&a,&b);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert(!state.migrated);assert_same(&a,&b);
+}
+int main(void) {storage_set_buffer(io_scratch);streamed_undo();version_eleven();version_eight();version_nine();version_ten();storage_set_workspace(&workspace);version_seven();version_five();storage_set_workspace(NULL);undo();roundtrip();atomic_saves();legacy();version_two();version_three();puts("PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations");}

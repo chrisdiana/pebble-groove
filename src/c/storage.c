@@ -2,7 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 #define CHUNK 240
-#define MAGIC 0x5047523bu
+#define MAGIC 0x5047523cu
+#define V11_MAGIC 0x5047523bu
 #define V10_MAGIC 0x5047523au
 #define V9_MAGIC 0x50475239u
 #define V8_MAGIC 0x50475238u
@@ -102,7 +103,7 @@ bool song_unpack(Song *s,const uint8_t *in,size_t size) {
   if(size!=SONG_V10_SIZE && size!=SONG_V9_SIZE && size!=SONG_PACKED_SIZE && size!=SONG_V2_SIZE && size!=SONG_V3_SIZE && size!=SONG_V4_SIZE && size!=SONG_V5_SIZE && size!=SONG_V6_SIZE && size!=SONG_V7_SIZE && size!=SONG_V8_SIZE)return false;
   memset(s,0,sizeof(*s));size_t bit=0;
   uint32_t version=get(in,&bit,8);
-  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=7 || size!=SONG_V7_SIZE) && (version!=8 || size!=SONG_V8_SIZE) && (version!=9 || size!=SONG_V9_SIZE) && (version!=10 || size!=SONG_V10_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
+  if((version!=2 || size!=SONG_V2_SIZE) && (version!=3 || size!=SONG_V3_SIZE) && (version!=4 || size!=SONG_V4_SIZE) && (version!=5 || size!=SONG_V5_SIZE) && (version!=6 || size!=SONG_V6_SIZE) && (version!=7 || size!=SONG_V7_SIZE) && (version!=8 || size!=SONG_V8_SIZE) && (version!=9 || size!=SONG_V9_SIZE) && (version!=10 || size!=SONG_V10_SIZE) && (version!=11 || size!=SONG_PACKED_SIZE) && (version!=GROOVE_VERSION || size!=SONG_PACKED_SIZE))return false;
   s->version=GROOVE_VERSION;s->bpm=get(in,&bit,8)+40;
   s->swing=get(in,&bit,6);s->volume=get(in,&bit,7);s->current=get(in,&bit,2);
   s->master.level=100;s->master.compressor.threshold=25;
@@ -143,6 +144,7 @@ bool song_unpack(Song *s,const uint8_t *in,size_t size) {
   else{ s->master.eq.low_mid=s->master.eq.mid;s->master.eq.high_mid=s->master.eq.high;
     for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t){Equalizer *eq=&s->patterns[p].tracks[t].eq;eq->low_mid=eq->mid;eq->high_mid=eq->high;}
     for(int i=0;i<USER_PRESETS;++i){Equalizer *eq=&s->presets[i].eq;eq->low_mid=eq->mid;eq->high_mid=eq->high;}}
+  if(version<12)song_migrate_track_order(s);
   return song_valid(s);
 }
 /* Exact legacy layout: 7-byte global header, 16 x 59-byte tracks, 1 padding byte. */
@@ -162,7 +164,7 @@ bool song_import_v1(Song *s,const void *data,size_t size) {
     memset(&tr->fx,0,sizeof(tr->fx));tr->fx.delay_time=22;tr->fx.chorus_rate=35;tr->fx.chorus_depth=35;tr->fx.room=45;tr->fx.threshold=25;
     for(int n=0;n<STEPS;++n)tr->steps[n].velocity=0;
   }
-  static const uint8_t mapping[]={3,4,5,1};
+  static const uint8_t mapping[]={4,5,6,1};
   for(int p=0;p<PATTERNS;++p)for(int t=0;t<4;++t) {
     const TrackV1 *src=&old.patterns[p].tracks[t];Track *dst=&s->patterns[p].tracks[mapping[t]];
     if(src->patch.instrument>INST_FM)return false;
@@ -183,11 +185,11 @@ bool storage_load(SaveState *state,Song *s,const StorageIO *io) {
   *state=(SaveState){.bank=-1};song_default(s);Song *candidate=storage_candidate_acquire();if(!candidate)return false;
   Header h;bool found=false;
   for(int pass=0;pass<3;++pass)for(int bank=0;bank<2;++bank){bool read=false;uint32_t base=pass==0?400+bank*64:pass==1?200+bank*20:100+bank*20;
-    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_V10_SIZE,V10_MAGIC)||read_blob(io,base,&h,scratch,SONG_V9_SIZE,V9_MAGIC)||read_blob(io,base,&h,scratch,SONG_V8_SIZE,V8_MAGIC)||read_blob(io,base,&h,scratch,SONG_V7_SIZE,V7_MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
+    if(pass==0)read=read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,MAGIC)||read_blob(io,base,&h,scratch,SONG_PACKED_SIZE,V11_MAGIC)||read_blob(io,base,&h,scratch,SONG_V10_SIZE,V10_MAGIC)||read_blob(io,base,&h,scratch,SONG_V9_SIZE,V9_MAGIC)||read_blob(io,base,&h,scratch,SONG_V8_SIZE,V8_MAGIC)||read_blob(io,base,&h,scratch,SONG_V7_SIZE,V7_MAGIC)||read_blob(io,base,&h,scratch,SONG_V6_SIZE,V6_MAGIC)||read_blob(io,base,&h,scratch,SONG_V5_SIZE,V5_MAGIC);
     else if(pass==1)read=read_blob(io,base,&h,scratch,SONG_V4_SIZE,V4_MAGIC)||read_blob(io,base,&h,scratch,SONG_V3_SIZE,V3_MAGIC)||read_blob(io,base,&h,scratch,SONG_V2_SIZE,V2_MAGIC);
     else read=read_blob(io,base,&h,scratch,sizeof(SongV1),LEGACY_MAGIC);
     if(read && (pass==2?song_import_v1(candidate,scratch,h.bytes):song_unpack(candidate,scratch,h.bytes)) && (!found || (int32_t)(h.generation-state->generation)>0)){
-      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;state->upgrade_roles=pass!=0 || (h.magic!=MAGIC && h.magic!=V7_MAGIC && h.magic!=V8_MAGIC && h.magic!=V9_MAGIC && h.magic!=V10_MAGIC);found=true;
+      *s=*candidate;state->generation=h.generation;state->bank=pass==0?bank:-1;state->migrated=pass!=0 || h.magic!=MAGIC;state->upgrade_roles=pass!=0 || (h.magic!=MAGIC && h.magic!=V7_MAGIC && h.magic!=V8_MAGIC && h.magic!=V9_MAGIC && h.magic!=V10_MAGIC && h.magic!=V11_MAGIC);found=true;
     }
   }
   storage_candidate_release(candidate);return found;

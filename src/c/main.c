@@ -13,7 +13,7 @@ static Song s_song;
 static union { Engine engine;struct {Song candidate;uint8_t packed[SONG_PACKED_SIZE];} stopped; } s_audio;
 _Static_assert(sizeof(s_audio.stopped)<=sizeof(Engine),"Stopped workspace fits engine");
 #define s_engine s_audio.engine
-static bool s_playing, s_editing, s_dirty,s_audio_ready;
+static bool s_playing, s_editing, s_dirty;
 static int s_track, s_step, s_row, s_home, s_pattern, s_copy_to = 1;
 static int8_t s_solo = -1;
 static SaveState s_store;
@@ -121,14 +121,14 @@ static void audio_pump(void *unused) {
     s_pending=PCM_BLOCK_SAMPLES*sizeof(s_pcm[0]);s_offset=0;
   }
   uint32_t written=speaker_stream_write((uint8_t *)s_pcm+s_offset,s_pending);
-  if(!written){++s_zero_writes;s_audio_ready=true;}
+  if(!written){++s_zero_writes;}
   s_offset+=written;s_pending-=written;
   if(s_engine.finished){stop_audio();notice("Arrangement finished / saved");return;}
   ++s_pump_count;
   uint32_t elapsed=audio_elapsed(started);
   if(s_pump_count==1)APP_LOG(APP_LOG_LEVEL_INFO,"Started cooperative 256-sample refills");
   else if (elapsed > s_max_pump_ms) s_max_pump_ms = elapsed;
-  if (s_audio_ready && s_engine.samples - s_draw_samples >= 3200) { s_draw_samples = s_engine.samples; redraw(); }
+  if (s_engine.samples - s_draw_samples >= 3200) { s_draw_samples = s_engine.samples; redraw(); }
   s_last_pump_end=audio_clock_ms();
   if (s_playing) s_audio_timer = app_timer_register(written?1:5, audio_pump, NULL);
 }
@@ -144,7 +144,7 @@ static void toggle_play(void) {
   if (!speaker_stream_open(SpeakerPcmFormat_16kHz_16bit, s_song.volume)) {
     notice("Speaker busy / unavailable"); return;
   }
-  s_playing = true;s_audio_ready=false;s_pending=sizeof(s_pcm);s_offset=0;
+  s_playing = true;s_pending=sizeof(s_pcm);s_offset=0;
   s_pump_count = s_zero_writes = s_max_pump_ms = 0;
   s_last_pump_end=s_max_gap_ms=s_max_render_ms=s_max_draw_ms=0;
   s_draw_samples = 0;
@@ -177,11 +177,12 @@ static void header(GContext *ctx,int w,const char *title,GColor color){
   if(queued>=0)snprintf(pattern,sizeof(pattern),"A%d>%d",s_engine.pattern+1,queued+1);
   else if(s_phone_active&&s_phone_pattern!=s_pattern)snprintf(pattern,sizeof(pattern),"A%d>%d",s_phone_pattern+1,s_pattern+1);
   else snprintf(pattern,sizeof(pattern),"A%d",s_pattern+1);
-  text(ctx,pattern,w-61,3,34,24,queued>=0?FONT_KEY_GOTHIC_14_BOLD:FONT_KEY_GOTHIC_18_BOLD,GColorLightGray);
+  bool compact_pattern=queued>=0||(s_phone_active&&s_phone_pattern!=s_pattern);
+  text(ctx,pattern,w-61,compact_pattern?5:2,34,24,compact_pattern?FONT_KEY_GOTHIC_14_BOLD:FONT_KEY_GOTHIC_18_BOLD,GColorLightGray);
   GColor status=s_phone_pending?GColorYellow:playing()?GColorMintGreen:GColorLightGray;
   graphics_context_set_stroke_color(ctx,status);graphics_context_set_stroke_width(ctx,1);
   if(s_phone_pending){graphics_draw_circle(ctx,GPoint(w-13,14),6);graphics_draw_line(ctx,GPoint(w-13,14),GPoint(w-13,10));graphics_draw_line(ctx,GPoint(w-13,14),GPoint(w-10,16));}
-  else if(playing()){for(int x=0;x<=12;++x)graphics_draw_line(ctx,GPoint(w-19+x,7+x/2),GPoint(w-19+x,19-x/2));}
+  else if(playing()){for(int x=0;x<=12;++x)graphics_draw_line(ctx,GPoint(w-19+x,8+x/2),GPoint(w-19+x,20-x/2));}
   else fill(ctx,GRect(w-18,8,12,12),status,0);
   if(s_playing&&speaker_is_muted()){graphics_context_set_stroke_color(ctx,GColorRed);graphics_draw_line(ctx,GPoint(w-19,20),GPoint(w-7,8));}
 }
@@ -842,8 +843,8 @@ static void unload(Window *window) {layer_destroy(s_layer);s_layer=NULL;}
 static void backup_notice(const char *msg){s_touch_tracking=false;s_touch_field=0;if(s_phone_pending&&!strcmp(msg,"Backup saved on phone"))msg="Open phone settings / enable audio";if(!strcmp(msg,"Receiving phone backup"))phone_stop();if(s_playing)stop_audio();if(!strcmp(msg,"Backup restored / saved")){s_pattern=s_song.current;s_dirty=false;s_home=0;enter(HOME);}notice(msg);}
 static void init(void) {
   s_phone_session=(uint32_t)time(NULL);s_bg=GColorBlack;s_panel=GColorOxfordBlue;
-  s_accent[0]=GColorCyan;s_accent[1]=GColorMintGreen;s_accent[2]=GColorLavenderIndigo;s_accent[3]=GColorOrange;
-  s_accent[4]=GColorMelon;s_accent[5]=GColorYellow;s_accent[6]=GColorVividCerulean;s_accent[7]=GColorMagenta;
+  s_accent[0]=GColorCyan;s_accent[1]=GColorMintGreen;s_accent[2]=GColorLavenderIndigo;s_accent[3]=GColorMagenta;
+  s_accent[4]=GColorOrange;s_accent[5]=GColorMelon;s_accent[6]=GColorYellow;s_accent[7]=GColorVividCerulean;
   storage_set_workspace(&s_audio.stopped.candidate);storage_set_buffer(s_audio.stopped.packed);load_song();backup_init(&s_song,&s_store,&s_io,backup_notice);backup_set_control_handler(phone_received);s_engine.queued=-1;s_engine.solo=-1;
   s_window=window_create();if(!s_window) return;
   window_set_background_color(s_window,s_bg);

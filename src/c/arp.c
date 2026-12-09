@@ -5,7 +5,7 @@ uint8_t arp_source_instrument(uint8_t i){static const uint8_t source[]={INST_SYN
 const char *arp_source_name(uint8_t i){static const char *n[]={"Synth","Analog","FM2","FM4","Wave","Pluck"};return n[i<ARP_SOURCE_COUNT?i:0];}
 const char *arp_rate_name(uint8_t i){static const char *n[]={"1/4","1/8","1/16","1/32","1/8 T","1/16 T"};return n[i<ARP_RATE_COUNT?i:0];}
 const char *arp_direction_name(uint8_t i){static const char *n[]={"Up","Down","Up/down","Random"};return n[i<ARP_DIRECTION_COUNT?i:0];}
-void song_upgrade_roles(Song *s){for(int p=0;p<PATTERNS;++p){Track *t=&s->patterns[p].tracks[7];if(t->patch.instrument==INST_ARP)continue;uint8_t old=t->patch.instrument;arp_default(&t->arp);for(int i=0;i<ARP_SOURCE_COUNT;++i)if(arp_source_instrument(i)==old)t->arp.source=i;t->patch.instrument=INST_ARP;}}
+void song_upgrade_roles(Song *s){for(int p=0;p<PATTERNS;++p){Track *t=&s->patterns[p].tracks[3];if(t->patch.instrument==INST_ARP)continue;uint8_t old=t->patch.instrument;arp_default(&t->arp);for(int i=0;i<ARP_SOURCE_COUNT;++i)if(arp_source_instrument(i)==old)t->arp.source=i;t->patch.instrument=INST_ARP;}}
 void arp_start(Engine *e){for(int t=0;t<TRACKS;++t)e->arps[t].seed=0x51a7d39bu+7919*t;}
 static void locks(Engine *e,int t,const Step *s){e->step_level[t]=s->lock_mask&(1<<LOCK_LEVEL)?s->locks[LOCK_LEVEL]:-1;e->step_delay[t]=s->lock_mask&(1<<LOCK_DELAY)?s->locks[LOCK_DELAY]:-1;}
 void arp_step(Engine *e,int t,const Track *tr,const Step *st,bool next_tied){ArpState *a=&e->arps[t];uint32_t tick=(e->steps_played-1)*24;
