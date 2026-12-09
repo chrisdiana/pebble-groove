@@ -18,7 +18,14 @@ static void frequencies(void){
  f=fopen("tests/fixtures/cents-scales.bin","rb");assert(f);for(int i=0;i<801;++i){uint8_t b[4];assert(fread(b,1,4,f)==4);uint32_t expected=b[0]|(uint32_t)b[1]<<8|(uint32_t)b[2]<<16|(uint32_t)b[3]<<24;assert(cents_scale(i)==expected);}fclose(f);
  puts("PASS: all ordered frequency combinations flat-exact, audible crossover shifts, boundaries, v10 migration/v11 preset round trips, all 801 pitch scales unchanged");
 }
-int main(void){frequencies();
+static void live_enable(void){
+ for(int bypass=0;bypass<2;++bypass){Equalizer flat={.bypass=bypass},active={.low=8,.mid=-5,.high_mid=3};EqualizerState a={0},b={0};
+  for(int n=0;n<2048;++n){int x=(n*7919)%40001-20000;assert(equalizer_process(&a,&flat,x)==x);(void)equalizer_process(&b,&active,x);}
+  for(int n=0;n<1024;++n){int x=(n*6271)%40001-20000;assert(equalizer_process(&a,&active,x)==equalizer_process(&b,&active,x));}
+ }
+ puts("PASS: enabling flat/bypassed EQ retains exact warmed crossover history");
+}
+int main(void){live_enable();frequencies();
  Equalizer eq={.low=7,.mid=-4,.high=9,.low_mid=-4,.high_mid=9};EqualizerState old={0},now={0};
  for(int n=0;n<50000;++n){int x=(n*1723)%200001-100000;assert(equalizer_process(&now,&eq,x)==old_eq(&old,&eq,x));}
  static const int hz[]={100,450,1500,3500,6500},index[]={0,3,1,4,2};double values[5];

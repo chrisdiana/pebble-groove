@@ -1,5 +1,5 @@
 {
-  "version": "0.15.0",
+  "version": "0.15.1",
   "saved_format_version": 12,
   "packed_song_bytes": 8634,
   "default_eq_splits_hz": [
@@ -17,17 +17,20 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.15.0.pbw",
-  "pbw_bytes": 172512,
-  "pbw_sha256": "fdf5d357173e13ed74da47c4b27aef68167fc4cf2d023ebf47b47378603992e5",
-  "static_footprint_bytes": 128864,
-  "heap_capacity_bytes": 2208,
+  "pbw": "releases/pebble-groove-0.15.1.pbw",
+  "pbw_bytes": 172692,
+  "pbw_sha256": "4fc3d7130acccec187bc07491d77bd3164ae32699ee9af72c72be4337b96544b",
+  "static_footprint_bytes": 128904,
+  "heap_capacity_bytes": 2168,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS optimized DSP native sanitizer suite",
+    "PASS optimized DSP phone/native parity",
+    "PASS sustained demo playback without internal zero gaps >=2ms, mixer-first navigation and clean exit",
     "PASS v12 browser playback and backup files",
     "PASS normal/queued transport alignment within half a pixel",
     "PASS v12 full-track migration, native sanitizer suite and positive-write transport refresh",
@@ -53,7 +56,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "ac28c76ae16c9151e84068c0663b0be5f5cc92bf0d1415fe5a473733f5f5e7c6",
+  "menu_source_sha256": "fba87ed71e73baeee195b7a477c9419e614676daec78ddbe88caf1304e28c8dd",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -138,5 +141,16 @@
       "bytes": 122,
       "sha256": "a8769211191e0dfc36610fa8e028aec5ac4e484534c1bc470bb3c54dc6979b4d"
     }
-  }
+  },
+  "native_demo_benchmark": [
+    "before 240 seconds full demo: 1.140 s CPU wall, PCM hash 8a98cedd",
+    "before 240 seconds full demo: 1.135 s CPU wall, PCM hash 8a98cedd",
+    "before 240 seconds full demo: 1.136 s CPU wall, PCM hash 8a98cedd",
+    "after 240 seconds full demo: 1.007 s CPU wall, PCM hash 8a98cedd",
+    "after 240 seconds full demo: 1.012 s CPU wall, PCM hash 8a98cedd",
+    "after 240 seconds full demo: 1.017 s CPU wall, PCM hash 8a98cedd",
+    "final 240 seconds full demo: 0.960 s CPU wall, PCM hash 8a98cedd",
+    "final 240 seconds full demo: 0.953 s CPU wall, PCM hash 8a98cedd",
+    "final 240 seconds full demo: 0.955 s CPU wall, PCM hash 8a98cedd"
+  ]
 }

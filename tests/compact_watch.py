@@ -15,8 +15,8 @@ def click(b,n=1,hold=.04):
  for _ in range(n):ws.send_binary(bytes([11,8,{'back':1,'up':2,'select':4,'down':8}[b]]));time.sleep(hold);ws.send_binary(bytes([11,8,0]));time.sleep(.14)
 def shot(name):run('screenshot','--no-open','artifacts/'+name+'.png')
 try:
- shot('compact-overview');click('up');click('select');shot('compact-session');click('up');click('select');shot('compact-mixer');click('back');shot('compact-mixer-return');click('back');click('down');click('select');shot('compact-track');click('down');click('select');shot('compact-sound');click('down',5);click('select');shot('compact-envelope');click('back',2);click('down',6);click('select');click('select',hold=.9);time.sleep(8);shot('compact-waveform-playing');click('select',hold=.9);click('back',2)
- click('up');click('select');click('down',13);click('select');click('up');click('select');click('back');click('down');click('select',2);shot('compact-grid')
+ shot('compact-overview');click('up');click('select');shot('compact-session');click('select');shot('compact-mixer');click('back');shot('compact-mixer-return');click('back');click('down');click('select');shot('compact-track');click('down');click('select');shot('compact-sound');click('down',5);click('select');shot('compact-envelope');click('back',2);click('down',6);click('select');click('select',hold=.9);time.sleep(8);shot('compact-waveform-playing');click('select',hold=.9);click('back',2)
+ click('up');click('select');click('down',14);click('select');click('up');click('select');click('back');click('down');click('select',2);shot('compact-grid')
  import socket,math
  q=socket.create_connection(('127.0.0.1',s['qmp']),timeout=5);f=q.makefile('rwb');f.readline()
  def qmp(command,arguments=None):
@@ -34,9 +34,9 @@ try:
  tap(75,53);shot('compact-grid-touched');assert Image.open('artifacts/compact-grid.png').convert('RGB').getpixel((75,58))!=Image.open('artifacts/compact-grid-touched.png').convert('RGB').getpixel((75,58))
  tap(75,220);tap(150,13);shot('compact-grid-outside');assert ImageChops.difference(Image.open('artifacts/compact-grid-touched.png').convert('RGB'),Image.open('artifacts/compact-grid-outside.png').convert('RGB')).getbbox() is None
  tap(187,13);time.sleep(.3);touch(130,53,True);touch(40,53,True);touch(40,53,False);shot('compact-grid-queued');tap(187,13)
- click('back',2);tap(50,102);tap(50,102);shot('compact-touch-arp');click('back');tap(50,202);tap(50,202);click('up');tap(50,196);shot('compact-touch-mixer');tap(50,202);tap(50,202);shot('compact-touch-master');click('back',3);click('down');click('select');click('down',5);click('select');shot('compact-eq');touch(20,69,True);touch(20,54,True);touch(20,54,False);shot('compact-eq-touch');click('down',10);shot('compact-eq-frequencies')
+ click('back',2);tap(50,102);tap(50,102);shot('compact-touch-arp');click('back');tap(50,202);tap(50,202);tap(50,42);shot('compact-touch-mixer');tap(50,202);tap(50,202);shot('compact-touch-master');click('back',3);click('down');click('select');click('down',5);click('select');shot('compact-eq');touch(20,69,True);touch(20,54,True);touch(20,54,False);shot('compact-eq-touch');click('down',10);shot('compact-eq-frequencies')
  click('back');click('up',4);click('select');click('down',5);click('select');touch(145,101,True);touch(145,72,True);touch(145,72,False);shot('compact-envelope-touch');click('back',3);click('down');click('select');click('down');click('select');click('down',2);click('select',3);shot('compact-oscillator');tap(100,46);shot('compact-oscillator-touch');click('back',5)
- click('up',2);click('select');click('down',8);click('select');click('down',2);shot('compact-help');click('back');click('down',4);click('select');click('up');click('select');click('select',hold=.9);time.sleep(2);shot('compact-phone-wait');click('select',hold=.9);click('back',2);time.sleep(.5)
+ click('up',2);click('select');click('down',9);click('select');click('down',2);shot('compact-help');click('back');click('down',4);click('select');click('up');click('select');click('select',hold=.9);time.sleep(2);shot('compact-phone-wait');click('select',hold=.9);click('back',2);time.sleep(.5)
  q.close();text=Path('artifacts/compact-watch.log').read_text();assert 'Audio start:' in text and 'Audio stop:' in text and 'Still allocated <0B>' in text
  print('PASS: compact overview/mixer/steps/editors, Session mixer routing, matching touch hits, ignored footer/pattern taps, transport icons, Help and playback')
 finally:

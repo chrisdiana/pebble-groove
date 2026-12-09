@@ -292,8 +292,15 @@ int32_t equalizer_process(EqualizerState *state,const Equalizer *eq,int32_t inpu
   state->upper=((x+state->previous)*c+state->upper*(32768-2*c))/32768;
   state->top=((x+state->previous)*d+state->top*(32768-2*d))/32768;
   state->previous=x;
-  int64_t result=state->low*gain[eq->low+12]+(state->middle-state->low)*gain[eq->low_mid+12]+(state->upper-state->middle)*gain[eq->mid+12]+(state->top-state->upper)*gain[eq->high_mid+12]+(x-state->top)*gain[eq->high+12];
+  /* Keep crossover history warm for live edits, but flat bands telescope to
+     the input exactly. Avoid five 64-bit multiplies per channel/sample. */
   if(eq->bypass)return input;
+  if(!(eq->low|eq->low_mid|eq->mid|eq->high_mid|eq->high)){
+    if(!eq->preamp)return input;
+    int64_t result=(int64_t)input*gain[eq->preamp+12]/32768;
+    return result>INT32_MAX?INT32_MAX:result<INT32_MIN?INT32_MIN:(int32_t)result;
+  }
+  int64_t result=state->low*gain[eq->low+12]+(state->middle-state->low)*gain[eq->low_mid+12]+(state->upper-state->middle)*gain[eq->mid+12]+(state->top-state->upper)*gain[eq->high_mid+12]+(x-state->top)*gain[eq->high+12];
   result/=8388608;
   result=result*gain[eq->preamp+12]/32768;
   return result>INT32_MAX?INT32_MAX:result<INT32_MIN?INT32_MIN:(int32_t)result;
@@ -332,12 +339,15 @@ static int32_t effects_sample(Engine *e,int t,int32_t dry,const Effects *p) {
   uint32_t pos=(uint32_t)e->samples&(CHORUS_SAMPLES-1);
   e->chorus[t][pos]=clamp(dry,-32767,32767);
   f->lfo+=(10u+p->chorus_rate)*2684u;
-  int32_t delay_q8=200*256+SINE[f->lfo>>24]*p->chorus_depth/128;
-  uint32_t offset=delay_q8/256;int32_t frac=delay_q8%256;
-  int32_t a=e->chorus[t][(pos-offset)&(CHORUS_SAMPLES-1)];
-  int32_t b=e->chorus[t][(pos-offset-1)&(CHORUS_SAMPLES-1)];
-  int32_t shifted=(a*(256-frac)+b*frac)/256;
-  int32_t signal=(dry*(200-p->chorus)+shifted*p->chorus)/200;
+  int32_t signal=dry;
+  if(p->chorus){
+    int32_t delay_q8=200*256+SINE[f->lfo>>24]*p->chorus_depth/128;
+    uint32_t offset=delay_q8/256;int32_t frac=delay_q8%256;
+    int32_t a=e->chorus[t][(pos-offset)&(CHORUS_SAMPLES-1)];
+    int32_t b=e->chorus[t][(pos-offset-1)&(CHORUS_SAMPLES-1)];
+    int32_t shifted=(a*(256-frac)+b*frac)/256;
+    signal=(dry*(200-p->chorus)+shifted*p->chorus)/200;
+  }
   f->sum+=signal;
   if((e->samples&3)==3) {
     int32_t input=f->sum/4;f->sum=0;

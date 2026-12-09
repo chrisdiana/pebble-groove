@@ -38,7 +38,7 @@ def main():
         click('select',2);shot('emery_steps.png');click('back');click('down',6);click('select');time.sleep(1);shot('emery_waveform.png')
         click('select',hold=.9);click('back');click('down');click('select');click('down',6);click('select');click('down',39);click('select');time.sleep(2);shot('emery_presets.png')
         click('back');click('up');click('select');shot('emery_envelope.png')
-        click('back',3);click('up');click('select');click('up');click('select');shot('emery_mixer.png')
+        click('back',3);click('up');click('select');click('select');shot('emery_mixer.png')
         click('select');click('down',4);click('select');shot('emery_eq.png');click('back',5)
         print('Captured release overview animation, steps, waveform, presets, envelope and mixer')
     finally:
