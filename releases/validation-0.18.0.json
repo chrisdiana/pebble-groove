@@ -1,0 +1,279 @@
+{
+  "version": "0.18.0",
+  "saved_format_version": 12,
+  "song_slots": 4,
+  "factory_presets": 61,
+  "synth_engines": 8,
+  "demo_songs": [
+    "Neon Causeway",
+    "Afterglow",
+    "Cloud Station"
+  ],
+  "packed_song_bytes": 8634,
+  "default_eq_splits_hz": [
+    250,
+    800,
+    2500,
+    5000
+  ],
+  "status": "prepared; not uploaded or published",
+  "name": "PebbleGroove",
+  "developer": "Chris Diana",
+  "category": "tools",
+  "platforms": [
+    "emery"
+  ],
+  "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
+  "repository_visibility": "private; public source link omitted",
+  "pbw": "releases/pebble-groove-0.18.0.pbw",
+  "pbw_bytes": 206336,
+  "pbw_sha256": "d19ca2c5b1c264f7c0776bcd9fc40327ce6f887fac5be6faba23c289f83981af",
+  "static_footprint_bytes": 128608,
+  "heap_capacity_bytes": 2464,
+  "checks": [
+    "PASS PBW metadata, launcher resource and bundled phone files",
+    "PASS store artwork sizes, formats, animation and hashes",
+    "PASS release emulator playback and navigation",
+    "PASS visual review of store captures, icons and banner",
+    "PASS clean exit; zero remaining app allocations",
+    "PASS shared condensed/expanded drawing and touch boundaries",
+    "PASS view placement, touch rows, scrolling, persistence and playback",
+    "PASS bounded frequency-aware editor geometry and ordered frequency drags",
+    "PASS frequency-aware EQ graph, button edits and real touch gestures",
+    "PASS song library native sanitizer suite",
+    "PASS slot interruption recovery and migration",
+    "PASS three demos and factory resource parity",
+    "PASS current native/phone parity",
+    "PASS slots, demos, navigation and Undo",
+    "PASS multi-page tour and live waveform capture",
+    "PASS real-pump gap-free scheduling replay and exact PCM order across 16 phases",
+    "PASS priming with full/partial/backpressured writes and redraw reserve",
+    "PASS primed-start sustained emulator playback and clean exit",
+    "PASS adaptive-refill sustained playback without internal zero gaps >=2ms",
+    "PASS cached/unused FX, Eco timing, block invariance, unclipped full arrangement and exact waveform tables",
+    "PASS cached DSP native/phone parity",
+    "PASS 2880000 Normal-mode PCM samples identical to v0.15.3",
+    "PASS gear, Eco placement/default/persistence, button/touch toggles and both playback modes",
+    "PASS FM arithmetic, unclipped demo and redraw-headroom regression",
+    "PASS exact FM native/phone DSP parity",
+    "PASS deadline-aware sustained playback and navigation",
+    "PASS Session label, Mixer/Arrangement/Undo order, return selection and playback",
+    "PASS optimized DSP native sanitizer suite",
+    "PASS optimized DSP phone/native parity",
+    "PASS sustained demo playback without internal zero gaps >=2ms, mixer-first navigation and clean exit",
+    "PASS v12 browser playback and backup files",
+    "PASS normal/queued transport alignment within half a pixel",
+    "PASS v12 full-track migration, native sanitizer suite and positive-write transport refresh",
+    "PASS v12 phone/native DSP parity",
+    "PASS compact views, Session mixer, touch geometry, icons and playback",
+    "PASS resized step/envelope hit boundaries",
+    "PASS all engine/chaining Help pages, button/touch navigation and playback",
+    "PASS demo load preserves speaker volume",
+    "PASS new factory defaults and full native sanitizer suite",
+    "PASS eight-bar arrangement, eight audible tracks, no clipping and exact DDS table",
+    "PASS phone/native DSP parity",
+    "PASS browser playback and backup files",
+    "PASS demo confirmation, Cancel, Undo, preset/preferences preservation and playback",
+    "PASS ordered frequencies, legacy compatibility, v10/v11 migration and all 801 pitch scales",
+    "PASS adjusted-frequency native/WASM parity",
+    "PASS v11 browser playback and backup files",
+    "PASS track/master frequency edits, restore and playback",
+    "PASS direct/mixer EQ identity, Back routing and playback",
+    "PASS five-band DSP, legacy-audio parity, v9/v10 migration, native sanitizer suite",
+    "PASS v9 persisted-bank migration and custom Track 8 preservation",
+    "PASS active EQ phone/native PCM parity and file bridge",
+    "PASS browser player and v10 backup files",
+    "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
+  ],
+  "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
+  "menu_source_sha256": "4524bac1a1fd3f025a622c3e1b9036964cd5dd1142bd4e070dde90d750301070",
+  "physical_device_checks_remaining": [
+    "Install this candidate on Pebble Time 2",
+    "Validate foreground phone audio/headphone routing and native backup file pickers"
+  ],
+  "selected_screenshots": [
+    "screenshots/emery_overview.gif",
+    "screenshots/emery_sound.png",
+    "screenshots/emery_waveform.png",
+    "screenshots/emery_envelope.png",
+    "screenshots/emery_eq.png"
+  ],
+  "assets": {
+    "screenshots/emery_overview.gif": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 44668,
+      "sha256": "26bf7967c3dbf96c26c4ed0eb5906209fae6243d0c2fdaaa29a6c7b55c4848d2"
+    },
+    "screenshots/emery_sound.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2626,
+      "sha256": "52db4a1249e9eaca7584a4fa29988ecf31684722c61ade56c3d3d1289775b80b"
+    },
+    "screenshots/emery_waveform.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 1968,
+      "sha256": "e984f6c5971916973c7c276aa4e9960d6d4780639522c47c3c534130f08337c9"
+    },
+    "screenshots/emery_envelope.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2556,
+      "sha256": "88d1805af311e5c691b527a04a1054b7309d2dabce3d1ef7cd1e43f02836147d"
+    },
+    "screenshots/emery_eq.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2900,
+      "sha256": "a7b88a4e8a728794e3e04a43487fe76d72305582296aacfc5fbc87df8edb5ab6"
+    },
+    "screenshots/emery_eq_dot_drag.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2770,
+      "sha256": "ac9a80611f55732d78eddbf6a17d10035185f715cb13a2b352e536ddb3b1268b"
+    },
+    "screenshots/emery_eq_frequency.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2789,
+      "sha256": "d03a5c8e5be9f9ef1cabce26f16ade3e27527529fff84a73d90ee8e9b8426cfe"
+    },
+    "screenshots/emery_expanded_home.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2261,
+      "sha256": "6075ca247eb1949ba08f9ab7af7caea46049c98bb28d9c161fe1a5c3a7886527"
+    },
+    "screenshots/emery_expanded_menu.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 1846,
+      "sha256": "9c05c776d7bb381e4ad5858660870109bad85465eb7d5466a4bbd26bf6c999ab"
+    },
+    "screenshots/emery_steps.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2956,
+      "sha256": "fb422032f40b430511d06267098828e39d5fef72497268ec54389fdcd3e43792"
+    },
+    "screenshots/emery_effects.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2008,
+      "sha256": "43a49eb8fd2cc118435edf2aeed53a9c417e7a6f6f9a7be420406ae4398daccf"
+    },
+    "screenshots/emery_mixer.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2800,
+      "sha256": "325aed736a26b1c41af7130d631b1698109369be08221ea028796cc0b6bc2a39"
+    },
+    "screenshots/emery_presets.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2872,
+      "sha256": "5ab532e3ffd5afd6ccb88db712d3ac431d0e8d07132f79c60aeabaaec7cdc13e"
+    },
+    "screenshots/emery_demos.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2293,
+      "sha256": "45f36eae1089a0e27fa2860ea2e2a4b9d8e5f72e6678ada5c575b644250d2fb3"
+    },
+    "screenshots/emery_slots.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2170,
+      "sha256": "5994eec2793507fb0b98424e35d72b0d70fd8a3e13e1e76102f1362a592948cd"
+    },
+    "screenshots/emery_overview.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3492,
+      "sha256": "9e2bbe5fe40e098246cad68ae70aa5a72ce87a85e235b4130e724937bb4a65c5"
+    },
+    "screenshots/banner.png": {
+      "size": [
+        720,
+        320
+      ],
+      "bytes": 30034,
+      "sha256": "2812c75fadc9144d0321b82705f9632e5ac22987a241a916d911124e1f39c311"
+    },
+    "resources/store/icon_80x80.png": {
+      "size": [
+        80,
+        80
+      ],
+      "bytes": 3383,
+      "sha256": "0088b5691a8f225604f36ef8e824adef765e2a3adf5deff297ecd2f974bff7ee"
+    },
+    "resources/store/icon_144x144.png": {
+      "size": [
+        144,
+        144
+      ],
+      "bytes": 884,
+      "sha256": "ede2f83bab792b557bd08ceb51bb18bb7da89b6f80a4349083203c6b3d47e2ee"
+    },
+    "resources/images/launcher_icon.png": {
+      "size": [
+        25,
+        25
+      ],
+      "bytes": 122,
+      "sha256": "a8769211191e0dfc36610fa8e028aec5ac4e484534c1bc470bb3c54dc6979b4d"
+    },
+    "screenshots/banner-social-square.png": {
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 1498974,
+      "sha256": "c8569a2213bc86379a01c4f823cb1e3f01874ef76ddadc7954f2e57ceb684bdd"
+    }
+  },
+  "historical_native_demo_benchmark": [
+    "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",
+    "Normal 240 seconds full demo: 0.958 s CPU wall, PCM hash 8a98cedd",
+    "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",
+    "Eco 240 seconds full demo: 0.962 s CPU wall, PCM hash 38eabea5",
+    "Eco 240 seconds full demo: 0.948 s CPU wall, PCM hash 38eabea5",
+    "Eco 240 seconds full demo: 0.997 s CPU wall, PCM hash 38eabea5"
+  ]
+}

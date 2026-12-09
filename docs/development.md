@@ -79,3 +79,5 @@ The build rejects stale phone DSP/page assets. Browser tests exercise foreground
 ## App Store preparation
 
 The 0.17.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](../PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+
+Fixed watch menu labels are packed into flash resources from `resources/ui-labels.json`. Run `python3 tools/build_ui_labels.py` after editing them; the watch build checks for stale resources.

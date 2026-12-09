@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build/tests artifacts
+python3 tools/build_ui_labels.py --check
 cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c tests/test_groove.c -o build/tests/test_groove
 build/tests/test_groove artifacts/demo.wav
 cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c -DGROOVE_WATCH tests/test_storage.c -o build/tests/test_storage

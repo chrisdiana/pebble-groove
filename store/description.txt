@@ -12,7 +12,7 @@ SHAPE THE MIX
 Dial in envelopes, LFOs and filters. Give each track its own chorus, delay, reverb, drive, compressor and five-band graphic EQ. Balance your groove with track and master levels, master compression and graphic EQ. Adjust five gain bands, frequency ranges, preamp and bypass using buttons or touch. Watch your sounds with live waveform displays and editable envelope graphs.
 
 MAKE IT HANDS-ON
-Use the watch buttons throughout, or enable optional touch controls for pattern and envelope editing. Keep four song save slots alongside the auto-saved working song, and export or import backup files through the Pebble mobile app.
+Use the watch buttons throughout, or enable optional touch controls for patterns, envelopes and two-axis EQ editing. Choose Condensed for an overview or Expanded for taller, scrollable rows. Keep four song save slots alongside the auto-saved working song, and export or import backup files through the Pebble mobile app.
 
 LISTEN YOUR WAY
 Watch audio is the default. Optional phone playback uses the phone's media output, including connected headphones. Phone playback requires the watchapp and its settings/player page to stay open; background and screen-locked playback are not supported.

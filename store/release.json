@@ -1,5 +1,5 @@
 {
-  "version": "0.17.2",
+  "version": "0.18.0",
   "saved_format_version": 12,
   "song_slots": 4,
   "factory_presets": 61,
@@ -25,17 +25,19 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.17.2.pbw",
-  "pbw_bytes": 204526,
-  "pbw_sha256": "aa57335d5c6b4a81a0e0d828f052e6c7149311acc107dec9f5aa891332574a2a",
-  "static_footprint_bytes": 128704,
-  "heap_capacity_bytes": 2368,
+  "pbw": "releases/pebble-groove-0.18.0.pbw",
+  "pbw_bytes": 206336,
+  "pbw_sha256": "d19ca2c5b1c264f7c0776bcd9fc40327ce6f887fac5be6faba23c289f83981af",
+  "static_footprint_bytes": 128608,
+  "heap_capacity_bytes": 2464,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS shared condensed/expanded drawing and touch boundaries",
+    "PASS view placement, touch rows, scrolling, persistence and playback",
     "PASS bounded frequency-aware editor geometry and ordered frequency drags",
     "PASS frequency-aware EQ graph, button edits and real touch gestures",
     "PASS song library native sanitizer suite",
@@ -84,7 +86,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "6854465d821cee8294b64adb10496e2ee41a98c4e371e8055c1437ee6d2124e1",
+  "menu_source_sha256": "4524bac1a1fd3f025a622c3e1b9036964cd5dd1142bd4e070dde90d750301070",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -102,16 +104,16 @@
         200,
         228
       ],
-      "bytes": 31995,
-      "sha256": "2e1af04b4c5efeaa2ec2a5858d7e93a158ad6a79f2322ade12ec3360ba08bc2d"
+      "bytes": 44668,
+      "sha256": "26bf7967c3dbf96c26c4ed0eb5906209fae6243d0c2fdaaa29a6c7b55c4848d2"
     },
     "screenshots/emery_sound.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2624,
-      "sha256": "9c56707cb7e8f28472f97adaba8349151becadb4970d326b86d9283f6e3a8f7b"
+      "bytes": 2626,
+      "sha256": "52db4a1249e9eaca7584a4fa29988ecf31684722c61ade56c3d3d1289775b80b"
     },
     "screenshots/emery_waveform.png": {
       "size": [
@@ -134,8 +136,40 @@
         200,
         228
       ],
-      "bytes": 2909,
-      "sha256": "014287e73a91a466241df821ba34239bc7f45d764be3900d63a3816128222e28"
+      "bytes": 2900,
+      "sha256": "a7b88a4e8a728794e3e04a43487fe76d72305582296aacfc5fbc87df8edb5ab6"
+    },
+    "screenshots/emery_eq_dot_drag.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2770,
+      "sha256": "ac9a80611f55732d78eddbf6a17d10035185f715cb13a2b352e536ddb3b1268b"
+    },
+    "screenshots/emery_eq_frequency.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2789,
+      "sha256": "d03a5c8e5be9f9ef1cabce26f16ade3e27527529fff84a73d90ee8e9b8426cfe"
+    },
+    "screenshots/emery_expanded_home.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2261,
+      "sha256": "6075ca247eb1949ba08f9ab7af7caea46049c98bb28d9c161fe1a5c3a7886527"
+    },
+    "screenshots/emery_expanded_menu.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 1846,
+      "sha256": "9c05c776d7bb381e4ad5858660870109bad85465eb7d5466a4bbd26bf6c999ab"
     },
     "screenshots/emery_steps.png": {
       "size": [
@@ -166,8 +200,8 @@
         200,
         228
       ],
-      "bytes": 2874,
-      "sha256": "0054c4b4b19ebd0c07486043346e4e1c3ca2a00408c0cfd62fe1e501279ea9ff"
+      "bytes": 2872,
+      "sha256": "5ab532e3ffd5afd6ccb88db712d3ac431d0e8d07132f79c60aeabaaec7cdc13e"
     },
     "screenshots/emery_demos.png": {
       "size": [

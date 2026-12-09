@@ -41,6 +41,10 @@ def build(ctx):
                 if hashlib.sha256(source_file.read()).hexdigest() != digest:
                     ctx.fatal('Demos are stale: run python3 tools/build_demos.py')
 
+    import subprocess,sys
+    if subprocess.call([sys.executable, 'tools/build_ui_labels.py', '--check']):
+        ctx.fatal('UI labels are stale: run python3 tools/build_ui_labels.py')
+
     build_worker = os.path.exists('worker_src')
     binaries = []
 

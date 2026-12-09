@@ -11,7 +11,7 @@
 - **Design your sounds:** three Analog oscillators, four-operator FM, two LFOs per track, filters, amp/filter envelopes and glide.
 - **Play richer harmony:** 30 chord types, custom intervals, inversions and voicings.
 - **Mix on your wrist:** track levels, mute/solo, chorus, delay, reverb, drive, compression and five-band EQ; master level, compression and EQ.
-- **See and touch your sound:** live waveforms, editable envelope graphs, button controls and optional touch editing.
+- **See and touch your sound:** live waveforms, editable envelope graphs, button controls, optional touch editing, and Condensed or Expanded layouts.
 - **Keep your ideas:** four song save slots, working-song autosave, Undo, four user-patch slots and file backup/import through the phone app.
 - **Start making music:** 61 factory presets and three loadable demos.
 
@@ -35,7 +35,7 @@
 
 ## Get started
 
-Download [PebbleGroove 0.17.2](releases/pebble-groove-0.17.2.pbw) and open it with the Pebble mobile app.
+Download [PebbleGroove 0.18.0](releases/pebble-groove-0.18.0.pbw) and open it with the Pebble mobile app.
 
 Hold **SELECT** to play or stop. **UP/DOWN** selects a track or setting; **SELECT** opens it; **BACK** returns. In Steps, SELECT toggles a hit and holding UP opens note editing. Find the mixer, song slots and demos in **SESSION**.
 

@@ -1,0 +1,112 @@
+[
+  [
+    "Transport",
+    "Pattern",
+    "Tempo",
+    "Swing",
+    "Speaker vol.",
+    "Save",
+    "Copy to",
+    "Copy now",
+    "Help",
+    "Arrangement",
+    "Undo",
+    "Backup",
+    "Audio output",
+    "Touch",
+    "Load demo",
+    "Mixer",
+    "Eco mode",
+    "Song slots",
+    "View"
+  ],
+  [
+    "Rate",
+    "Waveform",
+    "Depth",
+    "Destination",
+    "Sync",
+    "Retrigger"
+  ],
+  [
+    "Ratio",
+    "Level",
+    "Decay"
+  ],
+  [
+    "Waveform",
+    "Octave",
+    "Detune",
+    "Level",
+    "Pulse width"
+  ],
+  [
+    "Note",
+    "Hit",
+    "Velocity",
+    "Cutoff lock",
+    "Gate",
+    "Tie",
+    "More locks"
+  ],
+  [
+    "Chorus",
+    "Ch. rate",
+    "Ch. depth",
+    "Delay",
+    "Delay time",
+    "Feedback",
+    "Reverb",
+    "Room",
+    "Compressor",
+    "Threshold",
+    "Makeup"
+  ],
+  [
+    "Amount",
+    "Threshold",
+    "Makeup"
+  ],
+  [
+    "Level",
+    "EQ",
+    "Compressor"
+  ],
+  [
+    "Level",
+    "Mute",
+    "Solo",
+    "Effects",
+    "EQ"
+  ],
+  [
+    "Steps",
+    "Sound",
+    "Step details",
+    "Mixer",
+    "Effects",
+    "EQ",
+    "Waveform"
+  ],
+  [
+    "Instrument",
+    "Waveform",
+    "Tune",
+    "Attack",
+    "Decay",
+    "Cutoff",
+    "Resonance",
+    "FM amount",
+    "FM ratio",
+    "Chord",
+    "Oscillators",
+    "FM operators",
+    "LFOs",
+    "Amp envelope",
+    "Filter envelope",
+    "Voice / chord",
+    "Presets",
+    "Engine settings",
+    "Filter type"
+  ]
+]

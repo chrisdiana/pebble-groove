@@ -85,3 +85,11 @@ Neon Causeway runs at 118 BPM with 6% swing. A1–A4 follow Am9, Fmaj7, Cmaj9 an
 Factory patches and demo snapshots are loaded from flash on the watch, leaving more heap available. Analog PWM scaling replaces a wide division with mathematically equivalent 32-bit arithmetic, verified against 11.9 million input combinations. Native sanitizer tests cover slot interruptions, migration, demo playback in Normal/Eco, and factory-patch parity; phone output matches the native renderer. QEMU checks cover navigation, slots, demos and Undo.
 
 The five store captures are the [feature tour](../screenshots/emery_overview.gif), [Sound](../screenshots/emery_sound.png), [Waveform](../screenshots/emery_waveform.png), [Envelope](../screenshots/emery_envelope.png), and [adjusted EQ](../screenshots/emery_eq.png), in that order. The tour also shows Effects, mixer, steps and the song library. Social artwork has a framed watch and bands: [square banner](../screenshots/banner-social-square.png). It is separate from the unframed store captures. Its imagegen prompt is saved in [tools/social-square-prompt.txt](../tools/social-square-prompt.txt).
+
+## Condensed and Expanded views
+
+**Session → View**, directly below Eco mode, selects Condensed (default) or Expanded. Condensed keeps all eight tracks and Session visible together. Expanded uses taller track, mixer and menu rows, with scrolling to reach the remaining items. EQ and envelope parameter rows also become taller while keeping their graphs visible.
+
+Use UP/DOWN to navigate. With Session → Touch enabled, tap a row to select it, tap it again to open/edit it, and swipe vertically through expanded lists. Graph drags and step-grid gestures keep their existing functions. View is a device preference saved immediately, retained across song loads and restarts, and excluded from song backups; changing it does not replace Undo.
+
+[Expanded tracks](previews/expanded-home.png) · [View setting](previews/expanded-session.png) · [Expanded mixer](previews/expanded-mixer.png).

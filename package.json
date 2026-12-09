@@ -1,7 +1,7 @@
 {
   "name": "pebble-groove",
   "author": "Chris Diana",
-  "version": "0.17.2",
+  "version": "0.18.0",
   "keywords": [
     "pebble-app"
   ],
@@ -55,6 +55,11 @@
           "type": "raw",
           "name": "FACTORY_PATCHES",
           "file": "data/factory-patches.bin"
+        },
+        {
+          "type": "raw",
+          "name": "UI_LABELS",
+          "file": "data/ui-labels.bin"
         }
       ]
     },
