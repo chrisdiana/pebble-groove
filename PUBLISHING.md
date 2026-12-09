@@ -1,10 +1,12 @@
 # Publishing PebbleGroove
 
-Prepared candidate: **0.18.1**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**. Preparation does not upload or publish a listing.
+Published release: **0.18.1**, for **Pebble Time 2** (`emery`) in **Tools & Utilities**. Developer: **Chris Diana**.
+
+Live listing: [PebbleGroove on the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173). App ID: `f764d05b13db437bad4a0173`. The published PBW matches the tested release byte-for-byte. Screenshots, icons and the Emery banner are recorded in `store/release.json`.
 
 Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing installs and saved songs belong to the same app. This candidate uses the v12 song format with v1–v11 save migration and all 61 factory patches. It includes launcher/store artwork and submission materials, plus Filter and effect submenus, five-band graphic track/master EQ, adjustable crossover frequencies, preamp and bypass. Current native sanitizer tests also validate the eight-bar demo, zero clipped samples and all 128 losslessly reconstructed DDS increments. Current native sanitizer tests cover the five-band responses, v9 persisted-bank migration, legacy audio parity and v11 song/preset round trips; active EQ also matches the phone renderer byte-for-byte. Attack/Decay shortcuts have moved to the full Amp envelope editor. The new Neon Causeway demo is available through Session → Load demo, with confirmation, user-preset preservation and Undo. Existing saved songs remain intact during upgrade.
 
-## Prepared files
+## Release files
 
 | Item | Path |
 | --- | --- |
@@ -18,7 +20,7 @@ Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing install
 | First screenshot | `screenshots/emery_overview.gif` (multi-page feature tour) |
 | Remaining screenshots | `screenshots/emery_sound.png`, `emery_waveform.png`, `emery_envelope.png`, `emery_eq.png` |
 
-The five upload images are unframed, native 200 × 228 captures of the release PBW. The static overview and preset browser are extra review images. Upload the banner separately through the Developer Dashboard; the installed CLI has no banner option.
+The five upload images are unframed, native 200 × 228 captures of the release PBW. The static overview and preset browser are extra review images. The banner was uploaded separately through the official dashboard API; the installed CLI has no banner option.
 
 The repository is currently private. Omit the source URL in the listing; making the repository public is a separate decision. No change to repository visibility is part of this preparation.
 
@@ -39,9 +41,9 @@ python3 tests/start_emulator.py --fresh
 
 The capture script uses only the private emulator described by `build/emulator.json`. Start it fresh to use the factory demo patterns and default preferences. It changes only emulator state. Capture the release after every binary change, visually review the images, then run `~/.local/share/uv/tools/pebble-tool/bin/python tools/prepare_store.py` to validate sizes/metadata, copy the release bundle, refresh hashes and create the local upload-kit ZIP. If synthesis or phone sources change, regenerate the phone bundle first with `sh tools/build_phone.sh`.
 
-## Submit when ready
+## Future publication commands
 
-Sign in with the same Pebble account/developer identity used for TinyCity. The following command is a **live publication**, not a draft operation. The store has no review queue; the CLI publishes immediately even without `--is-published`.
+Version 0.18.1 has already been published; use a new version for the next release. Sign in with the same Pebble account/developer identity used for TinyCity. The following command is a **live publication**, not a draft operation. The store has no review queue; the CLI publishes immediately even without `--is-published`.
 
 ```sh
 pebble login
@@ -59,7 +61,7 @@ pebble publish --pbw releases/pebble-groove-0.18.1.pbw \
     screenshots/emery_waveform.png screenshots/emery_envelope.png screenshots/emery_eq.png
 ```
 
-Alternatively use the [Developer Dashboard](https://developer.repebble.com/dashboard): create a new watchapp, upload the PBW, copy the prepared description and notes, choose Tools & Utilities, upload both icons and the five screenshots, and upload the banner. Review visibility before submitting. After publication, record the returned app ID, listing URL and downloadable bundle checksum here and in `store/release.json`. Do not claim publication until the returned listing and download have been verified.
+Alternatively use the [Developer Dashboard](https://developer.repebble.com/dashboard): create a new watchapp, upload the PBW, copy the prepared description and notes, choose Tools & Utilities, upload both icons and the five screenshots, and upload the banner. Review visibility before submitting. Publication is recorded in `store/release.json` and `releases/validation-0.18.1.json`, including the public download checksum and verified asset URLs. Keep the same verification process for future releases.
 
 For later releases, keep the UUID, choose an unused version, rebuild and verify, then update the existing listing. Listing copy and banner edits after creation use the Dashboard; the CLI creation flags do not update those fields on existing apps.
 

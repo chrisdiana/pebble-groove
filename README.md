@@ -4,6 +4,8 @@
 
 ![PebbleGroove](screenshots/banner.png)
 
+[Get PebbleGroove on the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173)
+
 ## Features
 
 - **Sequence full songs:** four 16-step patterns, tempo and swing, pattern chaining, note velocity, gates, ties and parameter locks.
@@ -14,6 +16,12 @@
 - **See and touch your sound:** live waveforms, editable envelope graphs, button controls, optional touch editing, and Condensed or Expanded layouts.
 - **Keep your ideas:** four song save slots, working-song autosave, Undo, four user-patch slots and file backup/import through the phone app.
 - **Start making music:** 61 factory presets and three loadable demos.
+
+## Screenshots
+
+| Feature tour | Sound | Waveform | Envelope | EQ |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Feature tour](screenshots/emery_overview.gif) | ![Sound controls](screenshots/emery_sound.png) | ![Live waveform](screenshots/emery_waveform.png) | ![Amp envelope](screenshots/emery_envelope.png) | ![Adjusted graphic EQ](screenshots/emery_eq.png) |
 
 ## Inside the groovebox
 
@@ -27,15 +35,9 @@
 
 **Independent effects and a complete mixer.** Every track has chorus, delay, reverb, compression and drive, with Soft clip, Hard clip, Fuzz and Wavefold types. Five-band graphic EQ adds adjustable frequency boundaries, preamp and bypass. Balance tracks with levels, mute/solo and live meters, then finish the mix with master EQ, compression and level.
 
-## Screenshots
-
-| Feature tour | Sound | Waveform | Envelope | EQ |
-| :---: | :---: | :---: | :---: | :---: |
-| ![Feature tour](screenshots/emery_overview.gif) | ![Sound controls](screenshots/emery_sound.png) | ![Live waveform](screenshots/emery_waveform.png) | ![Amp envelope](screenshots/emery_envelope.png) | ![Adjusted graphic EQ](screenshots/emery_eq.png) |
-
 ## Get started
 
-Download [PebbleGroove 0.18.1](releases/pebble-groove-0.18.1.pbw) and open it with the Pebble mobile app.
+Install [PebbleGroove from the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) for Pebble Time 2, or download the [v0.18.1 PBW](releases/pebble-groove-0.18.1.pbw) and open it with the Pebble mobile app.
 
 Hold **SELECT** to play or stop. **UP/DOWN** selects a track or setting; **SELECT** opens it; **BACK** returns. In Steps, SELECT toggles a hit and holding UP opens note editing. Find the mixer, song slots and demos in **SESSION**.
 
