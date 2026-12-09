@@ -33,10 +33,10 @@ try:
  for effect,name in enumerate(['chorus','delay','reverb','compressor','drive']):
   click('select');shot('effect-'+name)
   click('select');click('up',2);click('select');click('back');click('down')
- click('back',2);click('up',2);click('select');click('select');click('down',4);click('select');shot('graphic-eq-flat');click('select');click('up',6);click('select');touch(100,81,True);touch(100,67,True);touch(100,67,False);shot('graphic-eq-track')
+ click('back',2);click('up');click('select');click('up');click('select');click('select');click('down',4);click('select');shot('graphic-eq-flat');click('select');click('up',6);click('select');touch(100,69,True);touch(100,54,True);touch(100,54,False);shot('graphic-eq-track')
  assert ImageChops.difference(Image.open('artifacts/graphic-eq-flat.png').convert('RGB'),Image.open('artifacts/graphic-eq-track.png').convert('RGB')).getbbox()
  click('down',3);click('select');click('down',3);click('select');click('down');click('select');click('up');click('select');shot('graphic-eq-bypass');click('select');click('down');click('select')
- click('back',2);click('up');click('select');click('down');click('select');touch(180,81,True);touch(180,71,True);touch(180,71,False);click('down');click('select');click('down',3);click('select');shot('graphic-eq-master');click('select',hold=.9);time.sleep(10);shot('graphic-eq-playing');click('select',hold=.9);click('back',4);time.sleep(.3)
+ click('back',2);click('up');click('select');click('down');click('select');touch(180,69,True);touch(180,56,True);touch(180,56,False);click('down');click('select');click('down',3);click('select');shot('graphic-eq-master');click('select',hold=.9);time.sleep(10);shot('graphic-eq-playing');click('select',hold=.9);click('back',5);time.sleep(.3)
  text=Path('artifacts/filter-fx-eq-watch.log').read_text();assert 'Audio start:' in text and 'Audio stop:' in text and 'Still allocated <0B>' in text
  print('PASS: Filter values/envelope/Back, all five effect submenus, track/master graphic EQ buttons/touch/preamp/bypass, playback and clean exit')
 finally:

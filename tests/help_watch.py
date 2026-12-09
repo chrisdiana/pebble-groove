@@ -15,7 +15,7 @@ def click(b,n=1,hold=.04):
  for _ in range(n):ws.send_binary(bytes([11,8,{'back':1,'up':2,'select':4,'down':8}[b]]));time.sleep(hold);ws.send_binary(bytes([11,8,0]));time.sleep(.14)
 def shot(name):run('screenshot','--no-open','artifacts/'+name+'.png')
 try:
- click('up');click('select');click('down',13);click('select');click('up');click('select');click('up',5);click('select')
+ click('up');click('select');click('down',12);click('select');click('down');click('select');click('down');click('select');click('up');click('select');click('up',5);click('select')
  for page in range(11):shot('help-page-'+str(page));click('select')
  shot('help-wrapped');assert ImageChops.difference(Image.open('artifacts/help-page-0.png').convert('RGB'),Image.open('artifacts/help-wrapped.png').convert('RGB')).getbbox() is None
  click('up');shot('help-up');assert ImageChops.difference(Image.open('artifacts/help-page-10.png').convert('RGB'),Image.open('artifacts/help-up.png').convert('RGB')).getbbox() is None

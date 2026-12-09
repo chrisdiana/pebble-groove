@@ -7,7 +7,7 @@ pages=[
 UP/DOWN selects / changes
 SELECT opens / edits
 Hold UP in Steps: note
-Session: output and touch
+Session: mixer and settings
 Tap steps / swipe patterns
 ADSR: buttons or drag handles
 Saved on stop and exit.''',

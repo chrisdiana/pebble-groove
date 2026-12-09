@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.13.1** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.14.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -20,7 +20,7 @@ Version **0.13.1** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audi
 - While editing, UP increases and DOWN decreases; hold to repeat. SELECT or BACK finishes editing.
 - BACK returns one level; from the overview it exits and saves.
 - In the step grid, SELECT toggles a hit and **hold UP** opens note, velocity and cutoff-lock details.
-- Scroll past the eight tracks to **Mixer** and **Session / Patterns**. From the first track, UP twice reaches Mixer quickly.
+- All eight tracks and **Session / Patterns** fit on the overview. The global mixer is under **Session → Mixer** (UP from the first Session row); each track retains its channel Mixer shortcut.
 
 There are four independent, saved 16-step patterns, A1–A4. Session controls tempo (40–240 BPM), swing (0–50%), speaker volume, bar-boundary pattern switching and pattern copying. Hold SELECT to stop and save before copying or explicitly saving.
 
@@ -121,7 +121,7 @@ Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and use
 
 **Session → Audio output** selects **Watch** (default) or **Phone**. For phone playback, open PebbleGroove’s settings in the current Pebble mobile app (2.0 or later), tap **Enable phone audio**, then choose Phone on the watch and hold SELECT. The watch sends a song snapshot; the phone runs the same C DSP compiled to WebAssembly and follows the phone’s media/headphone output. Keep both the watchapp and the phone player open. This is foreground playback, not background or screen-locked audio. Buttons on the watch still start/stop playback, queue patterns and edit sounds; completed edits synchronize through fresh snapshots. Switch back to Watch for standalone playback.
 
-**Session → Touch** is Off by default. When enabled, tap steps to toggle hits and swipe horizontally across the grid to change patterns (queued at a bar boundary while playing). Tap a menu row to select it, then tap again to open/edit. Tap the top-right transport label to play/stop. Buttons always remain available. System touch must also be enabled on the watch. The sensor is unsubscribed when the app preference is off or the window disappears.
+**Session → Touch** is Off by default. When enabled, tap steps to toggle hits and swipe horizontally across the grid to change patterns (queued at a bar boundary while playing). Tap a menu row to select it, then tap again to open/edit. Tap the top-right transport icon to play/stop. Buttons always remain available. System touch must also be enabled on the watch. The sensor is unsubscribed when the app preference is off or the window disappears.
 
 ## Waveforms, envelopes and engine icons
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.13.1.pbw](releases/pebble-groove-0.13.1.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.14.0.pbw](releases/pebble-groove-0.14.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.13.1.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.14.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,7 +372,7 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.13.1 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.14.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
 ### Sound menu cleanup (0.10.3)
 
@@ -405,3 +405,9 @@ Neon Causeway runs at 118 BPM with 6% swing. A1–A4 follow Am9, Fmaj7, Cmaj9 an
 **Session → Help** includes the quick controls guide, descriptions of all nine engine choices, and a song-chaining guide. UP/DOWN or SELECT changes pages; with Touch enabled, swipe horizontally or tap the text. BACK returns to Session. Help text is stored as a raw resource; regenerate it with `python3 tools/build_help.py`.
 
 [Engine guide](docs/previews/help-analog.png) · [Song-chaining guide](docs/previews/help-arrangement.png).
+
+### Compact layout (0.14.0)
+
+The overview shows all eight tracks and Session together. Session contains the global mixer, which shows all eight channels and Master at once. Track → Mixer still opens that track’s channel controls. Pattern number and a transport icon occupy the top right; tempo and swing are edited in Session. Triangle means playing, square means stopped, yellow clock means waiting for phone audio, and a red slash indicates the watch speaker is muted. Footers use one small line. The step grid, envelope/scope plots and parameter lists use the freed space, with matching touch targets.
+
+[Compact overview](docs/previews/compact-overview.png) · [Expanded step grid](docs/previews/compact-grid.png) · [All-channel mixer](docs/previews/compact-mixer.png).

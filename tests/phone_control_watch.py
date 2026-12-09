@@ -29,13 +29,13 @@ try:
    result=json.loads(f.readline())
    if 'error' in result:raise RuntimeError(result)
    if 'return' in result:return
- qmp('qmp_capabilities');axes=[{'type':'abs','data':{'axis':'x','value':math.ceil(100*32767/200)}},{'type':'abs','data':{'axis':'y','value':math.ceil(64*32767/228)}}]
+ qmp('qmp_capabilities');axes=[{'type':'abs','data':{'axis':'x','value':math.ceil(100*32767/200)}},{'type':'abs','data':{'axis':'y','value':math.ceil(46*32767/228)}}]
  qmp('input-send-event',{'events':axes+[{'type':'btn','data':{'button':'left','down':True}}]});time.sleep(.1);qmp('input-send-event',{'events':[{'type':'btn','data':{'button':'left','down':False}}]});time.sleep(.2);shot('wave-shape-touch')
  click('back',3);click('down',3);click('select')
  def tap(x,y):
   axes=[{'type':'abs','data':{'axis':'x','value':math.ceil(x*32767/200)}},{'type':'abs','data':{'axis':'y','value':math.ceil(y*32767/228)}}]
   qmp('input-send-event',{'events':axes+[{'type':'btn','data':{'button':'left','down':True}}]});time.sleep(.1);qmp('input-send-event',{'events':[{'type':'btn','data':{'button':'left','down':False}}]});time.sleep(.2)
- tap(50,120);shot('adsr-touch-mode');click('back',3);click('up');click('select');click('down',13);tap(50,182);shot('touch-disabled-by-touch');tap(175,18);shot('touch-disabled-transport')
+ tap(50,136);shot('adsr-touch-mode');click('back',3);click('up');click('select');click('down',13);tap(50,196);shot('touch-disabled-by-touch');tap(175,18);shot('touch-disabled-transport')
  from PIL import Image,ImageChops
  assert ImageChops.difference(Image.open(root/'artifacts/touch-disabled-by-touch.png').convert('RGB'),Image.open(root/'artifacts/touch-disabled-transport.png').convert('RGB')).getbbox() is None
  f.close();q.close();click('back',2)

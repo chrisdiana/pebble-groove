@@ -21,7 +21,7 @@ try:
   if split<3:click('down')
  shot('eq-frequency-track');click('back');click('up',2);click('select');click('down',4);click('select');click('down',10);shot('eq-frequency-mixer')
  assert ImageChops.difference(Image.open('artifacts/eq-frequency-track.png').convert('RGB'),Image.open('artifacts/eq-frequency-mixer.png').convert('RGB')).getbbox() is None
- click('back',3);click('up',2);click('select');click('up');click('select');click('down');click('select');click('down',10);click('select');click('down');click('select');shot('eq-frequency-master');click('down');click('select');click('up',3);click('select');click('select',hold=.9);time.sleep(8);shot('eq-frequency-playing');click('select',hold=.9);click('back',4);time.sleep(.5)
+ click('back',3);click('up');click('select');click('up');click('select');click('up');click('select');click('down');click('select');click('down',10);click('select');click('down');click('select');shot('eq-frequency-master');click('down');click('select');click('up',3);click('select');click('select',hold=.9);time.sleep(8);shot('eq-frequency-playing');click('select',hold=.9);click('back',5);time.sleep(.5)
  text=Path('artifacts/eq-frequency.log').read_text();assert 'Audio start:' in text and 'Audio stop:' in text and 'Still allocated <0B>' in text
  run('install','build/pebble-groove.pbw');time.sleep(1);click('select');click('down',5);click('select');click('down',10);shot('eq-frequency-restored')
  assert ImageChops.difference(Image.open('artifacts/eq-frequency-track.png').convert('RGB'),Image.open('artifacts/eq-frequency-restored.png').convert('RGB')).getbbox() is None
