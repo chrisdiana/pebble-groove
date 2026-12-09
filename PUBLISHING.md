@@ -51,6 +51,7 @@ pebble publish --pbw releases/pebble-groove-0.18.1.pbw \
   --description "$(cat store/description.txt)" \
   --release-notes "$(cat store/release-notes.txt)" \
   --category tools \
+  --source " " \
   --icon-small resources/store/icon_80x80.png \
   --icon-large resources/store/icon_144x144.png \
   --no-gif-all-platforms \
