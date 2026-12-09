@@ -5,3 +5,5 @@ Create a polished SQUARE 1080x1080 social version of the PebbleGroove banner. Im
 
 Inputs: screenshots/banner.png; user-supplied watch-case reference; screenshots/emery_overview.png.
 Delivered resolution: 1254 × 1254 (square).
+
+Revision (built-in imagegen): Preserve the existing square design, watch case, bands and other text. Replace only the feature line with: Seq, Chords, Arp, Drums, Effects, LFOs, Filters, Mixer. Keep it on one line.

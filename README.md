@@ -35,7 +35,7 @@
 
 ## Get started
 
-Download [PebbleGroove 0.17.0](releases/pebble-groove-0.17.0.pbw) and open it with the Pebble mobile app.
+Download [PebbleGroove 0.17.1](releases/pebble-groove-0.17.1.pbw) and open it with the Pebble mobile app.
 
 Hold **SELECT** to play or stop. **UP/DOWN** selects a track or setting; **SELECT** opens it; **BACK** returns. In Steps, SELECT toggles a hit and holding UP opens note editing. Find the mixer, song slots and demos in **SESSION**.
 

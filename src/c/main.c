@@ -3,6 +3,7 @@
 #include "storage.h"
 #include "backup.h"
 #include "editor.h"
+#include "eq_editor.h"
 
 /* All state is owned by the app task. Audio refills never sleep or wait. */
 static Window *s_window;
@@ -546,10 +547,11 @@ static void scope_draw(GContext *ctx,int w,int h){
 static void eq_draw(GContext *ctx,int w,int h){
  header(ctx,w,s_screen==MASTER_EQ?"MASTER / EQ":"TRACK / EQ",s_screen==MASTER_EQ?GColorCyan:s_accent[s_track]);
  const int8_t *bands=(const int8_t *)current_eq();graphics_context_set_stroke_color(ctx,GColorDarkGray);
- graphics_draw_rect(ctx,GRect(15,36,w-30,66));graphics_draw_line(ctx,GPoint(16,69),GPoint(w-16,69));
- GPoint previous=GPoint(20,69);for(int b=0;b<5;++b){int x=20+b*(w-40)/4;GPoint point=GPoint(x,69-bands[eq_field(b)]*5/2);graphics_context_set_stroke_color(ctx,bands[6]?GColorDarkGray:GColorCyan);if(b)graphics_draw_line(ctx,previous,point);fill(ctx,GRect(x-2,point.y-2,5,5),b==s_row?GColorWhite:GColorCyan,1);previous=point;}
+ graphics_draw_rect(ctx,GRect(15,36,w-30,66));graphics_draw_line(ctx,GPoint(16,64),GPoint(w-16,64));
+ GPoint previous=GPoint(16,64);for(int b=0;b<5;++b){int x=eq_band_x(current_eq(),b,w);GPoint point=GPoint(x,64-bands[eq_field(b)]*2);graphics_context_set_stroke_color(ctx,bands[6]?GColorDarkGray:GColorCyan);if(b)graphics_draw_line(ctx,previous,point);fill(ctx,GRect(x-2,point.y-2,5,5),b==s_row?GColorWhite:GColorCyan,1);previous=point;}
+ for(int split=0;split<4;++split){int x=eq_split_x(current_eq(),split,w);graphics_context_set_stroke_color(ctx,s_row==split+7?GColorWhite:GColorDarkGray);graphics_draw_line(ctx,GPoint(x,38),GPoint(x,98));fill(ctx,GRect(x-3,96,7,5),s_row==split+7?GColorWhite:GColorCyan,1);}
  int first=s_row>=6?s_row-5:0;for(int row=first;row<11&&row<first+6;++row){int y=110+(row-first)*17;bool selected=row==s_row;fill(ctx,GRect(5,y,w-10,17),selected?(s_editing?GColorCyan:s_panel):s_bg,2);GColor color=selected&&s_editing?GColorBlack:GColorWhite;char label[24],value[16];row_text(row,label,sizeof(label),value,sizeof(value));text(ctx,label,10,y-3,100,20,FONT_KEY_GOTHIC_14_BOLD,color);text(ctx,value,115,y-3,w-125,20,FONT_KEY_GOTHIC_14_BOLD,color);}
- footer(ctx,w,h,s_editing?"UP/DOWN value / SELECT done":s_touch_enabled?"Drag curve / SELECT edit":"EQ / SELECT edit","Hold SELECT: play / stop");
+ footer(ctx,w,h,s_editing?"UP/DOWN value / SELECT done":s_touch_enabled?"Drag dots: dB / splits: Hz":"EQ / SELECT edit","Hold SELECT: play / stop");
 }
 static void help_draw(GContext *ctx,int w,int h) {
   static const uint8_t engines[]={INST_SYNTH,INST_ANALOG3,INST_FM,INST_FM4,INST_WAVETABLE,INST_PLUCK,INST_CHORD,INST_PERC,INST_ARP};
@@ -843,7 +845,7 @@ static void phone_received(DictionaryIterator *it){
  if(op==11&&s_phone_active){s_phone_step=control_number(it,3)%STEPS;s_phone_pattern=control_number(it,4)%PATTERNS;Tuple *data=dict_find(it,6);if(data&&data->type==TUPLE_BYTE_ARRAY&&data->length==64)memcpy(s_phone_scope,data->value->data,64);redraw();}
 }
 static void touch_value(int field,int x,int y){
- if(eq_screen()){int8_t *bands=(int8_t *)current_eq();bands[eq_field(field-1)]=clamp((69-y)*2/5,-12,12);s_dirty=true;return;}
+ if(eq_screen()){if(field>=8)eq_drag_frequency(current_eq(),field-8,x,layer_get_bounds(s_layer).size.w);else{int8_t *bands=(int8_t *)current_eq();bands[eq_field(field-1)]=clamp((64-y)/2,-12,12);}s_dirty=true;return;}
  Workflow *wf=&track()->workflow;bool amp=s_screen==AMP_ENV;int attack=amp?track()->patch.attack:wf->filter_attack;int value=envelope_value(field,x,y,attack);
  if(amp){if(field==1)track()->patch.attack=value;if(field==2)track()->patch.decay=value;if(field==3)wf->sustain=value;if(field==4)wf->release=value;}
  else{if(field==1)wf->filter_attack=value;if(field==2)wf->filter_decay=value;if(field==3)wf->filter_sustain=value;if(field==4)wf->filter_release=value;}
@@ -852,7 +854,7 @@ static void touch_value(int field,int x,int y){
 static void touch_received(const TouchEvent *event,void *context){
  (void)context;if(!s_touch_enabled||event->non_navigational||backup_busy())return;
  if(event->type==TouchEvent_Touchdown){s_touch_start=GPoint(event->x,event->y);s_touch_tracking=true;s_touch_drag=false;s_touch_field=0;
-  if(eq_screen()&&event->y>=33&&event->y<=104){s_row=clamp((event->x-20+20)/40,0,4);s_touch_field=s_row+1;begin_edit();touch_value(s_touch_field,event->x,event->y);redraw();}
+  if(eq_screen()&&event->y>=33&&event->y<=104){s_touch_field=eq_touch_target(current_eq(),event->x,event->y,layer_get_bounds(s_layer).size.w);s_row=s_touch_field-1;begin_edit();touch_value(s_touch_field,event->x,event->y);redraw();}
   else if((s_screen==AMP_ENV||s_screen==FILTER_ENV)&&event->y>=32&&event->y<=125){Workflow *wf=&track()->workflow;bool amp=s_screen==AMP_ENV;int a=amp?track()->patch.attack:wf->filter_attack,d=amp?track()->patch.decay:wf->filter_decay,su=amp?wf->sustain:wf->filter_sustain,r=amp?wf->release:wf->filter_release,best=626;
    for(int field=1;field<=4;++field){int x,y;envelope_point(field,a,d,su,r,&x,&y);int distance=(x-event->x)*(x-event->x)+(y-event->y)*(y-event->y);if(distance<best){best=distance;s_touch_field=field;}}
    if(s_touch_field){s_row=s_touch_field;begin_edit();touch_value(s_touch_field,event->x,event->y);redraw();}}

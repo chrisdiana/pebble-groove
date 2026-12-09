@@ -52,7 +52,7 @@ def main():
     tracks=int(re.search(r'#define TRACKS (\d+)',(ROOT/'src/c/groove.h').read_text()).group(1))
     presets=(ROOT/'resources/data/preset-names.bin').stat().st_size//17
     counts=f'8 synth engines, {tracks} tracks, {presets} presets'
-    features='Chords, Arps, Drums, Effects, LFOs, Filters, Mixer'
+    features='Seq, Chords, Arp, Drums, Effects, LFOs, Filters, Mixer'
     d.text((30,207),counts,font=fit(counts,body,25,430),fill='white')
     d.text((30,251),features,font=fit(features,display,23,430),fill='#b9cbd5')
     d.rounded_rectangle((481,37,699,283),radius=12,fill='#102734',outline='#315569',width=2)

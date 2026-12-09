@@ -1,5 +1,5 @@
 {
-  "version": "0.17.0",
+  "version": "0.17.1",
   "saved_format_version": 12,
   "song_slots": 4,
   "factory_presets": 61,
@@ -25,17 +25,19 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.17.0.pbw",
-  "pbw_bytes": 203534,
-  "pbw_sha256": "ee92ae6830c37d1a179800bb79f7fa329df5ad72352d6899385bb0cca0976914",
-  "static_footprint_bytes": 127704,
-  "heap_capacity_bytes": 3368,
+  "pbw": "releases/pebble-groove-0.17.1.pbw",
+  "pbw_bytes": 204014,
+  "pbw_sha256": "a97783ee7e269265544fc4134e54c4c1d6bd2ab04541d210f3c8324551f77fc7",
+  "static_footprint_bytes": 128184,
+  "heap_capacity_bytes": 2888,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS bounded frequency-aware editor geometry and ordered frequency drags",
+    "PASS frequency-aware EQ graph, button edits and real touch gestures",
     "PASS song library native sanitizer suite",
     "PASS slot interruption recovery and migration",
     "PASS three demos and factory resource parity",
@@ -82,7 +84,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "65f09a76e11e1507ab64e8260b451274d4576d663b73216fcebf60dfd897b3a7",
+  "menu_source_sha256": "8d3a2a7e78f4c9753c3339213c4041333129c9b5db35ed9e5d0b47489e1cfb06",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -100,8 +102,8 @@
         200,
         228
       ],
-      "bytes": 31703,
-      "sha256": "c067adc29971ccc4c937e3726659c515876b1d04c57fc3ca565565ab99250a71"
+      "bytes": 31995,
+      "sha256": "2e1af04b4c5efeaa2ec2a5858d7e93a158ad6a79f2322ade12ec3360ba08bc2d"
     },
     "screenshots/emery_sound.png": {
       "size": [
@@ -132,8 +134,8 @@
         200,
         228
       ],
-      "bytes": 2567,
-      "sha256": "f6b3be0bb7f1d6cf304bac046cdad0c18c836f20989cf52fcab395f22e5b0edd"
+      "bytes": 2909,
+      "sha256": "014287e73a91a466241df821ba34239bc7f45d764be3900d63a3816128222e28"
     },
     "screenshots/emery_steps.png": {
       "size": [
@@ -196,8 +198,8 @@
         720,
         320
       ],
-      "bytes": 29513,
-      "sha256": "9b3b6afb4728296961ad67a422b317f2a823b3092ab846564002054cc97a8bed"
+      "bytes": 30034,
+      "sha256": "2812c75fadc9144d0321b82705f9632e5ac22987a241a916d911124e1f39c311"
     },
     "resources/store/icon_80x80.png": {
       "size": [
@@ -228,8 +230,8 @@
         1254,
         1254
       ],
-      "bytes": 1512593,
-      "sha256": "660afc7288eab85d3cb716b94808cb6bc6e1c9e181bb3be8c7c6d70a440f8212"
+      "bytes": 1498974,
+      "sha256": "c8569a2213bc86379a01c4f823cb1e3f01874ef76ddadc7954f2e57ceb684bdd"
     }
   },
   "historical_native_demo_benchmark": [

@@ -50,3 +50,6 @@ build/tests/test_demo_library
 
 cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c tests/test_pwm_width.c -o build/tests/test_pwm_width
 build/tests/test_pwm_width
+
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c tests/test_eq_editor.c -o build/tests/test_eq_editor
+build/tests/test_eq_editor
