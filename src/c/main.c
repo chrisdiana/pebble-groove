@@ -22,9 +22,9 @@ static int s_osc,s_operator,s_lfo,s_slot;
 static bool s_channel_from_track, s_fx_from_track, s_eq_from_track;
 enum { PCM_BLOCK_SAMPLES=256 };
 static int16_t s_pcm[PCM_BLOCK_SAMPLES*2];
-static uint32_t s_pending, s_offset;
+static uint32_t s_pending, s_offset,s_prime_pending;
 static uint64_t s_draw_samples;
-static uint32_t s_audio_queued,s_queue_clock;
+static uint32_t s_audio_queued,s_queue_clock,s_audio_wall_ms;
 static uint32_t s_pump_count, s_zero_writes, s_max_pump_ms;
 static uint32_t s_last_pump_end,s_max_gap_ms,s_max_render_ms,s_max_draw_ms;
 /* time_ms fraction is reliable across the SDK's separately updated seconds
@@ -86,13 +86,14 @@ static void cancel_audio_timer(void) {
 }
 static void stop_audio(void) {
   bool was_playing = s_playing;
-  s_playing = false; cancel_audio_timer(); speaker_stop(); s_pending = s_offset = 0;
+  uint32_t wall=s_audio_wall_ms+audio_elapsed(s_queue_clock);
+  s_playing = false; cancel_audio_timer(); speaker_stop(); s_pending = s_offset = s_prime_pending = 0;
   for(int t=0;t<TRACKS;++t)s_engine.arps[t].held=0;
   s_engine.queued = -1;
   s_song.current = s_pattern;
   if (was_playing) {
-    APP_LOG(APP_LOG_LEVEL_INFO, "Audio stop: %lu samples, %lu pumps, %lu full, max %lu ms",
-      (unsigned long)s_engine.samples, (unsigned long)s_pump_count,
+    APP_LOG(APP_LOG_LEVEL_INFO, "Audio stop: %lu samples / %lu ms, %lu pumps, %lu full, max %lu ms",
+      (unsigned long)s_engine.samples, (unsigned long)wall, (unsigned long)s_pump_count,
       (unsigned long)s_zero_writes, (unsigned long)s_max_pump_ms);
     APP_LOG(APP_LOG_LEVEL_INFO,"Audio timing: render %lu ms, callback gap %lu ms, draw %lu ms",
       (unsigned long)s_max_render_ms,(unsigned long)s_max_gap_ms,(unsigned long)s_max_draw_ms);
@@ -101,7 +102,7 @@ static void stop_audio(void) {
 }
 static void speaker_finished(SpeakerFinishReason reason, void *ctx) {
   if (!s_playing) return;
-  s_playing = false; cancel_audio_timer(); s_pending = s_offset = 0;
+  s_playing = false; cancel_audio_timer(); s_pending = s_offset = s_prime_pending = 0;
   APP_LOG(APP_LOG_LEVEL_WARNING, "Audio ended: %d", (int)reason);
   s_song.current = s_pattern; s_dirty = true;
   bool saved = save_song();
@@ -112,31 +113,39 @@ static void audio_pump(void *unused) {
   if (!s_playing) return;
   uint32_t started=audio_clock_ms();
   if(s_pump_count){uint32_t gap=(started+1000-s_last_pump_end)%1000;if(gap>s_max_gap_ms)s_max_gap_ms=gap;}
-  /* Refill in 8ms blocks while the queue is low, otherwise 16ms. Yield between blocks so the physical
-     speaker's system-task refill can run, even while the app queue fills. */
-  if(!s_pending){
-    uint32_t render_start=audio_clock_ms();
-    int samples=s_audio_queued>=1024?PCM_BLOCK_SAMPLES:PCM_BLOCK_SAMPLES/2;
-    engine_render(&s_engine,s_pcm,samples);
-    uint32_t elapsed=audio_elapsed(render_start);
-    if(elapsed>s_max_render_ms)s_max_render_ms=elapsed;
-    s_pending=samples*sizeof(s_pcm[0]);s_offset=0;
+  uint32_t written;
+  if(s_prime_pending){
+    /* Fill the kernel queue cheaply before asking the CPU for live music.
+       A short silent lead-in provides reserve without another PCM buffer. */
+    int16_t silence[PCM_BLOCK_SAMPLES/2]={0};
+    uint32_t bytes=s_prime_pending<sizeof(silence)?s_prime_pending:sizeof(silence);
+    written=speaker_stream_write((uint8_t *)silence,bytes);s_prime_pending-=written;
+  }else{
+    /* Short cooperative refills at low queue levels, larger blocks with reserve. */
+    if(!s_pending){
+      uint32_t render_start=audio_clock_ms();
+      int samples=s_audio_queued>=1024?PCM_BLOCK_SAMPLES:PCM_BLOCK_SAMPLES/2;
+      engine_render(&s_engine,s_pcm,samples);
+      uint32_t elapsed=audio_elapsed(render_start);
+      if(elapsed>s_max_render_ms)s_max_render_ms=elapsed;
+      s_pending=samples*sizeof(s_pcm[0]);s_offset=0;
+    }
+    written=speaker_stream_write((uint8_t *)s_pcm+s_offset,s_pending);
+    s_offset+=written;s_pending-=written;
   }
-  uint32_t written=speaker_stream_write((uint8_t *)s_pcm+s_offset,s_pending);
   if(!written){++s_zero_writes;}
-  s_offset+=written;s_pending-=written;
   /* Track submitted PCM against elapsed playback time. Generated samples
      alone are not a buffer cushion when rendering falls behind real time. */
   uint32_t now=audio_clock_ms(),consumed=((now+1000-s_queue_clock)%1000)*16;
-  s_queue_clock=now;
+  s_audio_wall_ms+=consumed/16;s_queue_clock=now;
   s_audio_queued=(s_audio_queued>consumed?s_audio_queued-consumed:0)+written/2;
   if(s_engine.finished){stop_audio();notice("Arrangement finished / saved");return;}
   ++s_pump_count;
   uint32_t elapsed=audio_elapsed(started);
-  if(s_pump_count==1)APP_LOG(APP_LOG_LEVEL_INFO,"Started adaptive 128/256-sample refills");
+  if(s_pump_count==1)APP_LOG(APP_LOG_LEVEL_INFO,"Priming 128ms, then adaptive refills");
   else if (elapsed > s_max_pump_ms) s_max_pump_ms = elapsed;
-  if ((!s_draw_samples && s_audio_queued>=512) ||
-      (s_audio_queued>=1024 && s_engine.samples-s_draw_samples>=3200)) { s_draw_samples = s_engine.samples; redraw(); }
+  if (!s_prime_pending && ((!s_draw_samples && s_audio_queued>=512) ||
+      (s_audio_queued>=1024 && s_engine.samples-s_draw_samples>=3200))) { s_draw_samples = s_engine.samples; redraw(); }
   s_last_pump_end=audio_clock_ms();
   if (s_playing) s_audio_timer = app_timer_register(written?1:5, audio_pump, NULL);
 }
@@ -152,10 +161,10 @@ static void toggle_play(void) {
   if (!speaker_stream_open(SpeakerPcmFormat_16kHz_16bit, s_song.volume)) {
     notice("Speaker busy / unavailable"); return;
   }
-  s_playing = true;s_pending=sizeof(s_pcm);s_offset=0;
+  s_playing = true;s_pending=sizeof(s_pcm);s_offset=0;s_prime_pending=4096;
   s_pump_count = s_zero_writes = s_max_pump_ms = 0;
   s_last_pump_end=s_max_gap_ms=s_max_render_ms=s_max_draw_ms=0;
-  s_draw_samples = 0;s_audio_queued=0;s_queue_clock=audio_clock_ms();
+  s_draw_samples = 0;s_audio_queued=0;s_audio_wall_ms=0;s_queue_clock=audio_clock_ms();
   s_notice[0] = 0;
   APP_LOG(APP_LOG_LEVEL_INFO, "Audio start: 16k mono, Eco %u, heap %lu", (unsigned)s_eco, (unsigned long)heap_bytes_free());
   audio_pump(NULL); /* First playback draw waits for a cushion of queued PCM. */

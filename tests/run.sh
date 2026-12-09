@@ -40,3 +40,5 @@ build/tests/test_realtime_fx
 
 cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc/c tests/test_waveform_tables.c -o build/tests/test_waveform_tables
 build/tests/test_waveform_tables
+
+python3 tests/test_audio_queue.py
