@@ -376,7 +376,11 @@
         ]
       }
     ],
-    "watch_installation_confirmed": true
+    "watch_installation_confirmed": true,
+    "listing_updated_at": "2026-12-09T16:34:37.426",
+    "description_sha256": "4a18943366f9c387240f87973a9feed683a8323920ec7a8ed703236b10395e1c",
+    "description_file_sha256": "6afa39ffb7e3602091d13a24244e9d2a48f8cb9d7980bdc57e50dbfaec6b5985",
+    "banner_public_url": "https://assets.repebble.com/banners/f764d05b13db437bad4a0173/emery/307306ca-5190-4aed-b467-cc4412b54f4a.png"
   },
   "historical_native_demo_benchmark": [
     "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",

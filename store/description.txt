@@ -1,6 +1,6 @@
 A full-featured groovebox on your wrist.
 
-Turn your Pebble Time 2 into a tiny music studio. Start with three complete eight-bar demos: Neon Causeway, synthwave Afterglow, or ambient Cloud Station. Or build your own groove. Build beats, write basslines and melodies, explore rich chords, and shape your own sounds across eight tracks. Play directly through the watch's speaker—no phone connection needed for standalone music making.
+Turn your Pebble Time 2 into a tiny music studio. Build beats, write basslines and melodies, explore rich chords, and shape your own sounds across eight tracks. Play directly through the watch's speaker—no phone connection needed for standalone music making.
 
 CREATE YOUR GROOVE
 Eight flexible tracks, four 16-step patterns, adjustable tempo and swing, pattern chaining, note velocity, gates, ties and per-step parameter locks. Add motion with an arpeggiator featuring multiple directions, octave ranges and selectable synth sources.
@@ -19,9 +19,3 @@ Watch audio is the default. Optional phone playback uses the phone's media outpu
 
 QUICK START
 Hold Select to play or stop. Up/Down selects a track or setting; Select opens it. In Steps, Select toggles a hit; hold Up to edit its note and other details. Back returns one level. Session contains audio output and touch settings. Touch starts off.
-
-For Pebble Time 2 only. Playback runs while the app is open. Phone playback and file backups require a current Pebble mobile app (2.0 or later). File access is optional and limited to the files or folders you select. Classic-inspired presets are PebbleGroove interpretations, not exact hardware emulations.
-
-By Chris Diana.
-
-Optional Eco mode lightens effect processing for demanding grooves while keeping all eight tracks available.
