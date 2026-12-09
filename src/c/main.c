@@ -24,6 +24,7 @@ enum { PCM_BLOCK_SAMPLES=256 };
 static int16_t s_pcm[PCM_BLOCK_SAMPLES*2];
 static uint32_t s_pending, s_offset;
 static uint64_t s_draw_samples;
+static uint32_t s_audio_queued,s_queue_clock;
 static uint32_t s_pump_count, s_zero_writes, s_max_pump_ms;
 static uint32_t s_last_pump_end,s_max_gap_ms,s_max_render_ms,s_max_draw_ms;
 /* time_ms fraction is reliable across the SDK's separately updated seconds
@@ -123,12 +124,18 @@ static void audio_pump(void *unused) {
   uint32_t written=speaker_stream_write((uint8_t *)s_pcm+s_offset,s_pending);
   if(!written){++s_zero_writes;}
   s_offset+=written;s_pending-=written;
+  /* Track submitted PCM against elapsed playback time. Generated samples
+     alone are not a buffer cushion when rendering falls behind real time. */
+  uint32_t now=audio_clock_ms(),consumed=((now+1000-s_queue_clock)%1000)*16;
+  s_queue_clock=now;
+  s_audio_queued=(s_audio_queued>consumed?s_audio_queued-consumed:0)+written/2;
   if(s_engine.finished){stop_audio();notice("Arrangement finished / saved");return;}
   ++s_pump_count;
   uint32_t elapsed=audio_elapsed(started);
   if(s_pump_count==1)APP_LOG(APP_LOG_LEVEL_INFO,"Started cooperative 256-sample refills");
   else if (elapsed > s_max_pump_ms) s_max_pump_ms = elapsed;
-  if (s_engine.samples - s_draw_samples >= 3200) { s_draw_samples = s_engine.samples; redraw(); }
+  if ((!s_draw_samples && s_audio_queued>=512) ||
+      (s_audio_queued>=1024 && s_engine.samples-s_draw_samples>=3200)) { s_draw_samples = s_engine.samples; redraw(); }
   s_last_pump_end=audio_clock_ms();
   if (s_playing) s_audio_timer = app_timer_register(written?1:5, audio_pump, NULL);
 }
@@ -147,7 +154,7 @@ static void toggle_play(void) {
   s_playing = true;s_pending=sizeof(s_pcm);s_offset=0;
   s_pump_count = s_zero_writes = s_max_pump_ms = 0;
   s_last_pump_end=s_max_gap_ms=s_max_render_ms=s_max_draw_ms=0;
-  s_draw_samples = 0;
+  s_draw_samples = 0;s_audio_queued=0;s_queue_clock=audio_clock_ms();
   s_notice[0] = 0;
   APP_LOG(APP_LOG_LEVEL_INFO, "Audio start: 16k mono, eight tracks + FX, heap %lu", (unsigned long)heap_bytes_free());
   audio_pump(NULL); /* First playback draw waits for a cushion of queued PCM. */

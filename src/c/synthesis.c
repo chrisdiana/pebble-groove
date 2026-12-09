@@ -126,15 +126,18 @@ int32_t analog_sample(Engine *e,Voice *v,int t){
   if(noise)sum+=(int16_t)(e->noise>>16)*noise/100;
   return clamp(sum/3,-32767,32767);
 }
+/* Exact signed percentage scaling. Audio products below fit int32_t;
+   split before multiplying to avoid a software 64-bit divide per operator. */
+static int32_t scale_percent(int32_t value,int amount){return (value/100)*amount+(value%100)*amount/100;}
 static int32_t op_sample(Voice *v,int o,int32_t modulation,int32_t index,int32_t envelope){
   const FmOperator *p=&v->synth.operators[o];int32_t own=32767;
   if(v->op_decay[o]){uint32_t age=v->age-1;if(age>=v->op_decay[o])own=0;else{own=(v->op_decay[o]-age)*32767/v->op_decay[o];own=own*own/32767;}}
-  uint32_t offset=(uint32_t)((int64_t)modulation*index*envelope/100);
+  uint32_t offset=(uint32_t)scale_percent(modulation*envelope,index);
   return (SINE[(v->op_phase[o]+offset)>>24]*p->level/100)*own/32767;
 }
 int32_t fm4_sample(Engine *e,Voice *v,int t,int32_t envelope){
   int32_t index=clamp(v->patch.fm+e->modulation[t].value[LFO_FM-1]*100/32767,0,100);
-  uint32_t feedback=(uint32_t)((int64_t)v->feedback_sample*v->synth.feedback*32768/100);
+  uint32_t feedback=(uint32_t)scale_percent(v->feedback_sample*32768,v->synth.feedback);
   uint32_t phase=v->op_phase[3];v->op_phase[3]+=feedback;
   int32_t d=op_sample(v,3,0,index,envelope);v->op_phase[3]=phase;v->feedback_sample=d;
   int32_t a,b,c;
