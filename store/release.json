@@ -1,5 +1,5 @@
 {
-  "version": "0.13.0",
+  "version": "0.13.1",
   "saved_format_version": 11,
   "packed_song_bytes": 8634,
   "default_eq_splits_hz": [
@@ -17,17 +17,18 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.13.0.pbw",
-  "pbw_bytes": 169189,
-  "pbw_sha256": "4ee0e69bd644e79ee72440a0ac690736d27690d5bb02f80d647925d11f79d31e",
-  "static_footprint_bytes": 129336,
-  "heap_capacity_bytes": 1736,
+  "pbw": "releases/pebble-groove-0.13.1.pbw",
+  "pbw_bytes": 171998,
+  "pbw_sha256": "3d701f894d8a26c57c7a911efb350c7fa37da09f5e08b9dbaaa1f4d6f761f2a9",
+  "static_footprint_bytes": 129544,
+  "heap_capacity_bytes": 1528,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS all engine/chaining Help pages, button/touch navigation and playback",
     "PASS demo load preserves speaker volume",
     "PASS new factory defaults and full native sanitizer suite",
     "PASS eight-bar arrangement, eight audible tracks, no clipping and exact DDS table",
@@ -46,7 +47,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "e85534f8356e8b52d3b87dad87f1d7d0b3d44e32abb8fabf7ff999a67b3d9a6a",
+  "menu_source_sha256": "1975d5e74c829509650d94ab5fcf194d1ab0059213ea9931061e1f2b7f58ef84",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"

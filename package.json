@@ -1,7 +1,7 @@
 {
   "name": "pebble-groove",
   "author": "Chris Diana",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "keywords": [
     "pebble-app"
   ],
@@ -25,6 +25,11 @@
           "name": "LAUNCHER_ICON",
           "file": "images/launcher_icon.png",
           "menuIcon": true
+        },
+        {
+          "type": "raw",
+          "name": "HELP_TEXT",
+          "file": "data/help.bin"
         }
       ]
     },
