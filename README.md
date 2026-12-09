@@ -4,24 +4,22 @@
 
 ![PebbleGroove](screenshots/banner.png)
 
-**8 synth engines · 8 tracks · 61 presets**
-
 ## Features
 
 - **Sequence full songs:** four 16-step patterns, tempo and swing, pattern chaining, note velocity, gates, ties and parameter locks.
-- **Explore eight engines:** Synth, Analog, FM2, FM4, Chords, Wavetable, Pluck and Perc, plus a dedicated arpeggiator with selectable synth sources.
+- **Explore 8 engines:** Synth, Analog, FM2, FM4, Chords, Wavetable, Pluck and Perc, plus a dedicated arpeggiator with selectable synth sources.
 - **Design your sounds:** three Analog oscillators, four-operator FM, two LFOs per track, filters, amp/filter envelopes and glide.
 - **Play richer harmony:** 30 chord types, custom intervals, inversions and voicings.
 - **Mix on your wrist:** track levels, mute/solo, chorus, delay, reverb, drive, compression and five-band EQ; master level, compression and EQ.
 - **See and touch your sound:** live waveforms, editable envelope graphs, button controls and optional touch editing.
 - **Keep your ideas:** four song save slots, working-song autosave, Undo, four user-patch slots and file backup/import through the phone app.
-- **Start making music:** 61 factory presets and three loadable demos—Neon Causeway, synthwave Afterglow and ambient Cloud Station.
+- **Start making music:** 61 factory presets and three loadable demos.
 
 ## Inside the groovebox
 
-**Eight flexible tracks.** Start with Lead, Bass, Chords, Arp, Kick, Snare, Hat and Perc. These are musical roles: each track can use any instrument. Sequence melodies, drums and chords across four patterns, then chain patterns into a song. Each track has its own sound, modulation, effects and mix controls.
+**8 flexible tracks.** Start with Lead, Bass, Chords, Arp, Kick, Snare, Hat and Perc. These are musical roles: each track can use any instrument. Sequence melodies, drums and chords across four patterns, then chain patterns into a song. Each track has its own sound, modulation, effects and mix controls.
 
-**Eight synth engines, plus an arpeggiator.** Synth covers direct oscillator tones; Analog layers oscillators for basses, leads and pads; FM2 and FM4 create electric pianos, bells and evolving digital timbres. Wavetable morphs between harmonic frames, Pluck models ringing strings, Chords generates rich harmony, and Perc supplies synthesized drums. The arpeggiator turns chord shapes into moving phrases using a selectable synth source.
+**8 synth engines, plus an arpeggiator.** Synth covers direct oscillator tones; Analog layers oscillators for basses, leads and pads; FM2 and FM4 create electric pianos, bells and evolving digital timbres. Wavetable morphs between harmonic frames, Pluck models ringing strings, Chords generates rich harmony, and Perc supplies synthesized drums. The arpeggiator turns chord shapes into moving phrases using a selectable synth source.
 
 **Oscillators and FM operators.** Analog combines three independently tuned oscillators with sine, triangle, saw and pulse waves, detune, levels and pulse width, plus sub and noise layers. FM4 offers four operators with individual ratios, levels and decays, five routing algorithms and feedback. Shape the result with resonant low-pass, high-pass or band-pass filters, amp/filter envelopes, glide and voice modes.
 
@@ -37,7 +35,7 @@
 
 ## Get started
 
-Download [PebbleGroove 0.17.0](releases/pebble-groove-0.17.0.pbw) and open it with the Pebble mobile app. Requires **Pebble Time 2** with Speaker API support.
+Download [PebbleGroove 0.17.0](releases/pebble-groove-0.17.0.pbw) and open it with the Pebble mobile app.
 
 Hold **SELECT** to play or stop. **UP/DOWN** selects a track or setting; **SELECT** opens it; **BACK** returns. In Steps, SELECT toggles a hit and holding UP opens note editing. Find the mixer, song slots and demos in **SESSION**.
 
