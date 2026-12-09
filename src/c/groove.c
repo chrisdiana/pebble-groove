@@ -99,7 +99,7 @@ uint32_t engine_step_duration(const Song *s, uint8_t step, uint32_t *fraction) {
 void engine_start(Engine *e, Song *song) {
   memset(e, 0, sizeof(*e)); e->song = song; e->pattern = song->current;
   e->queued = -1; e->solo = -1;e->scope_track=-1; e->noise = 0x31415926;
-  for(int t=0;t<TRACKS;++t)e->fx[t].compressor.gain=32768;
+  for(int t=0;t<TRACKS;++t){e->fx[t].compressor.gain=32768;e->fx[t].chorus_fade=32;}
   memset(e->delay,255,sizeof(e->delay));
   for(int t=0;t<TRACKS;++t){e->step_level[t]=e->step_delay[t]=-1;e->last_pitch[t]=-1;}
   if(song->arrangement.mode)e->pattern=song->arrangement.slots[0].pattern;
@@ -187,7 +187,7 @@ static int32_t osc(uint32_t phase, uint8_t wave) {
     case WAVE_TRIANGLE: return (ramp < 0 ? -ramp : ramp) * 2 - 32768;
     case WAVE_SAW: return ramp;
     case WAVE_SQUARE: return phase & 0x80000000u ? 23000 : -23000;
-    default: return SINE[phase >> 24];
+    default: return sine_sample(phase >> 24);
   }
 }
 static int32_t voice_sample(Engine *e, Voice *v, int t) {
@@ -219,30 +219,30 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
     case INST_KICK: {
       uint32_t sweep = age < 1200 ? 1200 - age : 0;
       inc += (uint32_t)((uint64_t)inc * sweep * sweep / 720000);
-      value = SINE[v->phase >> 24]; break;
+      value = sine_sample(v->phase >> 24); break;
     }
     case INST_TOM: {
       uint32_t sweep=age<640?640-age:0;
       inc+=(uint32_t)((uint64_t)inc*sweep/1280);
-      value=(SINE[v->phase>>24]*3+osc(v->phase,WAVE_TRIANGLE))/4;
+      value=(sine_sample(v->phase>>24)*3+osc(v->phase,WAVE_TRIANGLE))/4;
       if(age<80)value+=noise/8;
       break;
     }
     case INST_PERC:
       v->mod_phase+=inc*7;
-      value=(SINE[v->phase>>24]+SINE[v->mod_phase>>24]+noise/3)/3;break;
+      value=(sine_sample(v->phase>>24)+sine_sample(v->mod_phase>>24)+noise/3)/3;break;
     case INST_CHORD:
       value=osc(v->phase,p->wave);
       for(int i=0;i<v->chord_count-1;++i){value+=osc(v->chord_phase[i],p->wave);v->chord_phase[i]+=synthesis_pitch(e,t,v->chord_inc[i]);}
       value/=v->chord_count?v->chord_count:1;break;
-    case INST_SNARE: value = (noise * 3 + SINE[v->phase >> 24]) / 4; break;
+    case INST_SNARE: value = (noise * 3 + sine_sample(v->phase >> 24)) / 4; break;
     case INST_HAT:
       v->noise_low += (noise - v->noise_low) / 4; value = (noise - v->noise_low) / 2; break;
     case INST_FM: {
       v->mod_phase += inc * p->ratio;
       int32_t index=clamp(p->fm+e->modulation[t].value[LFO_FM-1]*100/32767,0,100);
-      int32_t mod = SINE[v->mod_phase >> 24] * index / 100; mod = mod * env >> 15;
-      value = SINE[(v->phase + (uint32_t)(mod * 32768)) >> 24]; break;
+      int32_t mod = sine_sample(v->mod_phase >> 24) * index / 100; mod = mod * env >> 15;
+      value = sine_sample((v->phase + (uint32_t)(mod * 32768)) >> 24); break;
     }
     default: value = osc(v->phase, p->wave); break;
   }
@@ -334,58 +334,72 @@ int32_t compressor_process(CompressorState *state,const Compressor *p,int32_t in
 /* Chorus runs at 16 kHz. The delay and reverberator run at 4 kHz, using
    averaged input and smoothed reconstruction to keep eight independent FX
    chains inside watch RAM. All rings are per track, never shared audio. */
-static int32_t effects_sample(Engine *e,int t,int32_t dry,const Effects *p) {
-  EffectState *f=&e->fx[t];
-  uint32_t pos=(uint32_t)e->samples&(CHORUS_SAMPLES-1);
-  e->chorus[t][pos]=clamp(dry,-32767,32767);
-  f->lfo+=(10u+p->chorus_rate)*2684u;
+typedef struct {uint32_t chorus_step;uint16_t delay_length,feedback,room_feedback;} EffectConfig;
+static void effect_config(Engine *e,EffectConfig *config){
+ for(int t=0;t<TRACKS;++t){const Effects *p=&e->song->patterns[e->pattern].tracks[t].fx;config[t]=(EffectConfig){(10u+p->chorus_rate)*2684u,p->delay_time*(e->eco?20:40),p->feedback*327,18000+p->room*100};}
+}
+static int32_t effects_sample(Engine *e,int t,int32_t dry,const Effects *p,const EffectConfig *config,const uint16_t *positions) {
+  EffectState *f=&e->fx[t];uint32_t pos=(uint32_t)e->samples&(CHORUS_SAMPLES-1);
+  f->lfo+=config->chorus_step;
   int32_t signal=dry;
   if(p->chorus){
-    int32_t delay_q8=200*256+SINE[f->lfo>>24]*p->chorus_depth/128;
+    e->chorus[t][pos]=clamp(dry,-32767,32767);
+    if(!e->eco || !(e->samples&1)){
+    int32_t delay_q8=200*256+sine_sample(f->lfo>>24)*p->chorus_depth/128;
     uint32_t offset=delay_q8/256;int32_t frac=delay_q8%256;
-    int32_t a=e->chorus[t][(pos-offset)&(CHORUS_SAMPLES-1)];
-    int32_t b=e->chorus[t][(pos-offset-1)&(CHORUS_SAMPLES-1)];
-    int32_t shifted=(a*(256-frac)+b*frac)/256;
-    signal=(dry*(200-p->chorus)+shifted*p->chorus)/200;
-  }
-  f->sum+=signal;
-  if((e->samples&3)==3) {
-    int32_t input=f->sum/4;f->sum=0;
-    uint32_t tick=(uint32_t)(e->samples>>2);
-    uint32_t dpos=tick&(DELAY_SAMPLES-1);
-    uint32_t length=p->delay_time*40;
-    f->echo=delay_decode(e->delay[t][(dpos-length)&(DELAY_SAMPLES-1)]);
-    /* Feedback is bounded below unity even when the control reads 100%. */
-    int32_t feedback=p->feedback*327;
-    e->delay[t][dpos]=delay_encode(clamp(input+f->echo*feedback/32768,-32767,32767));
-    static const uint16_t lengths[]={149,211,263,293};
-    int32_t sum=0;int base=0;
-    int32_t room_feedback=18000+p->room*100;
-    for(int c=0;c<4;++c) {
-      int index=base+tick%lengths[c];
-      int32_t old=e->reverb[t][index];
-      f->damp[c]+=(old-f->damp[c])/2;
-      e->reverb[t][index]=clamp(input/2+f->damp[c]*room_feedback/32768,-32767,32767);
-      sum+=old;base+=lengths[c];
+    int32_t a=f->chorus_age>=offset?e->chorus[t][(pos-offset)&(CHORUS_SAMPLES-1)]:0;
+    int32_t b=f->chorus_age>offset?e->chorus[t][(pos-offset-1)&(CHORUS_SAMPLES-1)]:0;
+    f->chorus_hold=(a*(256-frac)+b*frac)/256;
     }
-    int allpass=base+tick%71;
-    int32_t previous=e->reverb[t][allpass];
-    int32_t diffuse=sum/4;
-    f->verb=previous-diffuse/2;
-    e->reverb[t][allpass]=clamp(diffuse+f->verb/2,-32767,32767);
+    int amount=p->chorus*f->chorus_fade/32;
+    signal=(dry*(200-amount)+f->chorus_hold*amount)/200;
+    if(f->chorus_fade<32)++f->chorus_fade;
+    if(f->chorus_age<CHORUS_SAMPLES)++f->chorus_age;
+  }else{f->chorus_age=0;f->chorus_fade=0;f->chorus_hold=0;}
+  int delay=e->step_delay[t]>=0?e->step_delay[t]:p->delay;
+  f->sum+=signal;
+  unsigned mask=e->eco?7:3;
+  if((e->samples&mask)==mask){
+    int32_t input=f->sum/(int32_t)(mask+1);f->sum=0;
+    uint32_t tick=(uint32_t)(e->samples>>(e->eco?3:2));
+    if(delay){
+      uint32_t dpos=tick&(DELAY_SAMPLES-1),length=config->delay_length;
+      f->echo=f->delay_age>=length?delay_decode(e->delay[t][(dpos-length)&(DELAY_SAMPLES-1)]):0;
+      e->delay[t][dpos]=delay_encode(clamp(input+f->echo*config->feedback/32768,-32767,32767));
+      if(f->delay_age<DELAY_SAMPLES)++f->delay_age;
+    }
+    if(p->reverb){
+      static const uint16_t lengths[]={149,211,263,293};int32_t sum=0;int base=0;
+      for(int c=0;c<4;++c){int length=e->eco?(lengths[c]+1)/2:lengths[c];int index=base+positions[c];
+        int32_t old=f->reverb_age>=length?e->reverb[t][index]:0;
+        f->damp[c]+=(old-f->damp[c])/2;
+        e->reverb[t][index]=clamp(input/2+f->damp[c]*config->room_feedback/32768,-32767,32767);
+        sum+=old;base+=lengths[c];
+      }
+      int32_t previous=f->reverb_age>=(e->eco?36:71)?e->reverb[t][base+positions[4]]:0;
+      int32_t diffuse=sum/4;f->verb=previous-diffuse/2;
+      e->reverb[t][base+positions[4]]=clamp(diffuse+f->verb/2,-32767,32767);
+      if(f->reverb_age<293)++f->reverb_age;
+    }
   }
-  f->echo_smooth+=(f->echo-f->echo_smooth)/2;
-  f->verb_smooth+=(f->verb-f->verb_smooth)/2;
-  int32_t mixed=clamp(signal+f->echo_smooth*(e->step_delay[t]>=0?e->step_delay[t]:p->delay)/100+f->verb_smooth*p->reverb/100,-32767,32767);
+  if(delay)f->echo_smooth+=(f->echo-f->echo_smooth)/2;
+  else{f->delay_age=0;f->echo=f->echo_smooth=0;}
+  if(p->reverb)f->verb_smooth+=(f->verb-f->verb_smooth)/2;
+  else if(f->reverb_age){f->reverb_age=0;f->verb=f->verb_smooth=0;memset(f->damp,0,sizeof(f->damp));}
+  int32_t mixed=clamp(signal+f->echo_smooth*delay/100+f->verb_smooth*p->reverb/100,-32767,32767);
   Compressor settings={p->compressor,p->threshold,p->makeup};
   return compress(&f->compressor,&settings,mixed,true);
 }
 void engine_render(Engine *e, int16_t *out, size_t count) {
+  EffectConfig config[TRACKS];effect_config(e,config);int configured_pattern=e->pattern;
   for(int t=0;t<TRACKS;++t)e->meters[t]-=e->meters[t]/8;
   e->master_meter-=e->master_meter/8;
   for (size_t n = 0; n < count; ++n) {
     if(e->finished){out[n]=0;continue;}
     if (!e->remaining){if(e->song_done){e->finished=1;out[n]=0;continue;}advance(e);}
+    if(configured_pattern!=e->pattern){effect_config(e,config);configured_pattern=e->pattern;}
+    uint16_t positions[5]={0};unsigned fx_mask=e->eco?7:3;
+    if((e->samples&fx_mask)==fx_mask){static const uint16_t lengths[]={149,211,263,293,71};uint32_t tick=(uint32_t)(e->samples>>(e->eco?3:2));for(int c=0;c<5;++c)positions[c]=tick%(e->eco?(lengths[c]+1)/2:lengths[c]);}
     if(!e->song_done)arp_process(e);
     synthesis_tick(e);
     /* Index the shared pool once, retaining ascending voice order so noise
@@ -409,13 +423,10 @@ void engine_render(Engine *e, int16_t *out, size_t count) {
         memset(&e->fx[t],0,sizeof(e->fx[t]));e->fx[t].compressor.gain=32768;
         memset(&e->drive[t],0,sizeof(e->drive[t]));
         memset(&e->eq[t],0,sizeof(e->eq[t]));
-        memset(e->chorus[t],0,sizeof(e->chorus[t]));
-        memset(e->delay[t],255,sizeof(e->delay[t]));
-        memset(e->reverb[t],0,sizeof(e->reverb[t]));
         e->suspended_fx&=~(1u<<t);
       }
       dry=drive_process(&e->drive[t],&tr->drive,dry);
-      int32_t value=effects_sample(e,t,dry,&tr->fx);
+      int32_t value=effects_sample(e,t,dry,&tr->fx,&config[t],positions);
       value=equalizer_process(&e->eq[t],&tr->eq,value);
       value=value*(e->step_level[t]>=0?e->step_level[t]:tr->patch.level)/100;
       int32_t peak=value<0?-value:value;

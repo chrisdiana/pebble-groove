@@ -1,5 +1,5 @@
 {
-  "version": "0.15.3",
+  "version": "0.16.0",
   "saved_format_version": 12,
   "packed_song_bytes": 8634,
   "default_eq_splits_hz": [
@@ -17,17 +17,22 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.15.3.pbw",
-  "pbw_bytes": 172847,
-  "pbw_sha256": "34ba4c539ff0a044901e973e680eb73e021a3052fc41b622fcd6fb2537395d1e",
-  "static_footprint_bytes": 129008,
-  "heap_capacity_bytes": 2064,
+  "pbw": "releases/pebble-groove-0.16.0.pbw",
+  "pbw_bytes": 171670,
+  "pbw_sha256": "b72df3089416463a1a4f91b04599f31d370407cb8b3faa025c2a00d1036c7e2d",
+  "static_footprint_bytes": 129016,
+  "heap_capacity_bytes": 2056,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS adaptive-refill sustained playback without internal zero gaps >=2ms",
+    "PASS cached/unused FX, Eco timing, block invariance, unclipped full arrangement and exact waveform tables",
+    "PASS cached DSP native/phone parity",
+    "PASS 2880000 Normal-mode PCM samples identical to v0.15.3",
+    "PASS gear, Eco placement/default/persistence, button/touch toggles and both playback modes",
     "PASS FM arithmetic, unclipped demo and redraw-headroom regression",
     "PASS exact FM native/phone DSP parity",
     "PASS deadline-aware sustained playback and navigation",
@@ -60,7 +65,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "919541f1028ce20e204707e04c16f3a6d2e0f51279a8a6c6cb95bcb429538f7a",
+  "menu_source_sha256": "306512a0142ff81c44ca0c461a97c310b1221c46c1c656b9ac960a500358db85",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -78,16 +83,16 @@
         200,
         228
       ],
-      "bytes": 3609,
-      "sha256": "1b1f8b07f7bf90b9994eef531d2eee5dc68d5220eca7c0a5417569be0384806f"
+      "bytes": 3666,
+      "sha256": "b6bc51ad1079fbc932856dc206744b54ba2a56af3bd56d0a662f64500ffdcd3b"
     },
     "screenshots/emery_steps.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 2845,
-      "sha256": "10a96595e3bb1b0ee202ccf9bf74f3ce833a7247d8a570815a027e7b2f7777c6"
+      "bytes": 2820,
+      "sha256": "c30f22c60761340511bcf6fe14ce2df8f8825d0ef08070adc408d5238cb82179"
     },
     "screenshots/emery_envelope.png": {
       "size": [
@@ -110,16 +115,16 @@
         200,
         228
       ],
-      "bytes": 2309,
-      "sha256": "ae24a0fc1477ba18385cefdcf8e24dfb5a98e37b95d19e1ab46db52b74f18b6d"
+      "bytes": 2353,
+      "sha256": "e676507e2183d46d5b76703ff03e1518e1af1570700882b9e5fda2daea804661"
     },
     "screenshots/banner.png": {
       "size": [
         720,
         320
       ],
-      "bytes": 27887,
-      "sha256": "55e5e7088fceddd31e64ace97cd2d45fed07d8def4aab248e39365037381babd"
+      "bytes": 28085,
+      "sha256": "dca38066079ea8f73f7ab4f9f87ba1a1bf9feb1f3c1939eee6d872fb936a2e4f"
     },
     "resources/store/icon_80x80.png": {
       "size": [
@@ -147,14 +152,11 @@
     }
   },
   "native_demo_benchmark": [
-    "before 240 seconds full demo: 1.140 s CPU wall, PCM hash 8a98cedd",
-    "before 240 seconds full demo: 1.135 s CPU wall, PCM hash 8a98cedd",
-    "before 240 seconds full demo: 1.136 s CPU wall, PCM hash 8a98cedd",
-    "after 240 seconds full demo: 1.007 s CPU wall, PCM hash 8a98cedd",
-    "after 240 seconds full demo: 1.012 s CPU wall, PCM hash 8a98cedd",
-    "after 240 seconds full demo: 1.017 s CPU wall, PCM hash 8a98cedd",
-    "final 240 seconds full demo: 0.960 s CPU wall, PCM hash 8a98cedd",
-    "final 240 seconds full demo: 0.953 s CPU wall, PCM hash 8a98cedd",
-    "final 240 seconds full demo: 0.955 s CPU wall, PCM hash 8a98cedd"
+    "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",
+    "Normal 240 seconds full demo: 0.958 s CPU wall, PCM hash 8a98cedd",
+    "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",
+    "Eco 240 seconds full demo: 0.962 s CPU wall, PCM hash 38eabea5",
+    "Eco 240 seconds full demo: 0.948 s CPU wall, PCM hash 38eabea5",
+    "Eco 240 seconds full demo: 0.997 s CPU wall, PCM hash 38eabea5"
   ]
 }

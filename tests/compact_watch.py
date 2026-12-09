@@ -16,7 +16,7 @@ def click(b,n=1,hold=.04):
 def shot(name):run('screenshot','--no-open','artifacts/'+name+'.png')
 try:
  shot('compact-overview');click('up');click('select');shot('compact-session');click('select');shot('compact-mixer');click('back');shot('compact-mixer-return');click('back');click('down');click('select');shot('compact-track');click('down');click('select');shot('compact-sound');click('down',5);click('select');shot('compact-envelope');click('back',2);click('down',6);click('select');click('select',hold=.9);time.sleep(8);shot('compact-waveform-playing');click('select',hold=.9);click('back',2)
- click('up');click('select');click('down',14);click('select');click('up');click('select');click('back');click('down');click('select',2);shot('compact-grid')
+ click('up');click('select');click('down',15);click('select');click('up');click('select');click('back');click('down');click('select',2);shot('compact-grid')
  import socket,math
  q=socket.create_connection(('127.0.0.1',s['qmp']),timeout=5);f=q.makefile('rwb');f.readline()
  def qmp(command,arguments=None):

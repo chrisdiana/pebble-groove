@@ -10,7 +10,7 @@
 - **Make it hands-on:** button controls, optional touch editing, live waveform displays and adjustable envelope graphs.
 - **Keep your ideas:** save songs on the watch and export or import backup files through the phone app.
 
-Version **0.15.3** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
+Version **0.16.0** · Pebble Time 2 (`emery`, 200 × 228). Standalone watch audio is the default. Optional phone playback requires the player page to stay open.
 
 ## Play and navigate
 
@@ -263,7 +263,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.15.3.pbw](releases/pebble-groove-0.15.3.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest committed installable bundle is [releases/pebble-groove-0.16.0.pbw](releases/pebble-groove-0.16.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -275,7 +275,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.15.3.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](releases/validation-0.16.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -372,7 +372,7 @@ Mini patches use three-oscillator subtractive bass/lead voicings. Juno-inspired 
 
 ## App Store preparation
 
-The 0.15.3 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
+The 0.16.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
 ### Sound menu cleanup (0.10.3)
 
@@ -433,3 +433,15 @@ Physical-watch logs after the previous optimization still show timing spikes (62
 FM operator modulation and feedback now use exact 32-bit percentage scaling, removing software 64-bit division from the operator sample loop on ARM. Audio output remains byte-identical. The watch pump estimates queued playback time from accepted PCM bytes and elapsed time. Its initial transport update waits for 32 ms of audio; subsequent automatic redraws require a 64 ms reserve. Under load the play cursor and meters may update less often so audio has priority. User input still redraws immediately.
 
 The real-pump regression reproduces slow rendering with a 26 ms redraw: the old scheduler performs nine unsafe refreshes and the new one only the initial transport update. Native sanitizer, phone parity and emulator playback checks pass; physical-watch confirmation of the remaining stutter is still required.
+
+### Cached effects, Eco mode and Session icon (0.16.0)
+
+Session has a gear icon on the main screen. Session → Eco mode sits directly below Audio output and defaults Off. It is a device preference, retained across restarts and demo loads, and does not travel in song backups. Changing it stops watch playback; restart to use the selected quality. Phone playback retains full quality.
+
+Normal mode caches effect coefficients once per render block, refreshing them at pattern boundaries. Reverb ring positions are shared across channels. Zero-amount chorus, delay and reverb skip their buffer processing; re-enabling starts fresh wet history, with a short chorus fade. Mute/solo rejoin invalidates old buffers without large synchronous clears. A comparison across the complete demo and all eight solo tracks matched 2,880,000 Normal-mode PCM samples exactly to v0.15.3. Enabling an effect after bypass intentionally does not restore an old hidden tail.
+
+Eco retains every track and the 16 kHz synth engine. Chorus interpolation runs at 8 kHz, and delay/reverb at 2 kHz instead of 4 kHz, with time parameters adjusted to retain musical timing. Wet effects have lower bandwidth; Eco is not bit-identical to Normal. Both modes render a 100 ms delay at the expected time, and the full Eco demo passes the no-clipping and block-invariance checks.
+
+Speaker refills use 128-sample blocks while the estimated queue is low and 256-sample blocks with headroom, keeping the existing 512-sample startup buffer. Sine and wavetable data use lossless symmetry packing; every reconstructed sample is tested against original binary fixtures. Physical-watch stutter confirmation is still required; desktop/emulator timing is not a watch performance guarantee.
+
+[Eco settings](docs/previews/eco-settings.png) · [Session gear](docs/previews/compact-overview.png).

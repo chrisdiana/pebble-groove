@@ -58,9 +58,9 @@ static void solo_skips_inaudible_effects(void) {
   EffectState before=engine.fx[1];render(4096);
   /* Silent channels must not consume chorus/delay/reverb/compressor work. */
   assert(!memcmp(&before,&engine.fx[1],sizeof(before)));
-  /* Rejoining clears old delay history rather than replaying a frozen tail. */
+  /* Rejoining invalidates old delay history rather than replaying a frozen tail. */
   engine.delay[1][100]=123;engine.solo=-1;render(1);
-  assert(engine.delay[1][100]==255); /* mu-law silence, not byte zero. */
+  assert(engine.fx[1].delay_age==0); /* Invalidated without a blocking ring clear. */
 }
 static void silence_mute_solo(void) {
   int16_t pcm[4096];empty_song();engine_start(&engine,&song);engine_render(&engine,pcm,4096);

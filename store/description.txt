@@ -23,3 +23,5 @@ Hold Select to play or stop. Up/Down selects a track or setting; Select opens it
 For Pebble Time 2 only. Playback runs while the app is open. Phone playback and file backups require a current Pebble mobile app (2.0 or later). File access is optional and limited to the files or folders you select. Classic-inspired presets are PebbleGroove interpretations, not exact hardware emulations.
 
 By Chris Diana.
+
+Optional Eco mode lightens effect processing for demanding grooves while keeping all eight tracks available.

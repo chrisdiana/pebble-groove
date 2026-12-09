@@ -26,7 +26,7 @@ void new_engine_prepare(Voice *v,uint32_t seed){
   int length=clamp((int)((8589934592ull/inc-1)/2),2,64);v->plucked.length=length;
   int noise_mix=engine_parameter_get(&v->synth,INST_PLUCK,4),bright=engine_parameter_get(&v->synth,INST_PLUCK,2);
   int16_t excitation[64];int32_t smooth=0,sum=0;seed=seed?seed:1;
-  for(int i=0;i<length;++i){int32_t noise=(int16_t)(random_next(&seed)>>16);smooth+=(noise-smooth)*(8+bright*2)/256;int32_t tone=SINE[i*256/length];excitation[i]=(smooth*noise_mix+tone*(100-noise_mix))/100;}
+  for(int i=0;i<length;++i){int32_t noise=(int16_t)(random_next(&seed)>>16);smooth+=(noise-smooth)*(8+bright*2)/256;int32_t tone=sine_sample(i*256/length);excitation[i]=(smooth*noise_mix+tone*(100-noise_mix))/100;}
   int pick=engine_parameter_get(&v->synth,INST_PLUCK,3)*length/100;pick=clamp(pick,1,length-1);
   for(int i=0;i<length;++i){v->plucked.ring[i]=(excitation[i]-excitation[(i+pick)%length])/2;sum+=v->plucked.ring[i];}
   int mean=sum/length;for(int i=0;i<length;++i)v->plucked.ring[i]-=mean;
@@ -37,12 +37,12 @@ void new_engine_legato(Voice *v,const Voice *old){
   for(int i=0;i<length;++i){int q=i*old_length*256/length,index=q/256,frac=q%256;int a=old->plucked.ring[(old->plucked.position+index)%old_length],b=old->plucked.ring[(old->plucked.position+index+1)%old_length];v->plucked.ring[i]=(a*(256-frac)+b*frac)/256;}
   v->plucked.position=0;v->plucked.clock=old->plucked.clock;v->plucked.previous=old->plucked.previous;v->plucked.output=old->plucked.output;v->plucked.last=old->plucked.last;v->noise_low=old->noise_low;
 }
-static int32_t table_sample(int level,int bank,int frame,uint32_t phase){uint32_t index=phase>>27,frac=(phase>>11)&65535;const int8_t *a=WAVETABLES[level][bank][frame];return (a[index]*(int32_t)(65536-frac)+a[(index+1)&31]*(int32_t)frac)/256;}
+static int32_t table_sample(int level,int bank,int frame,uint32_t phase){uint32_t index=phase>>27,frac=(phase>>11)&65535;return (wavetable_point(level,bank,frame,index)*(int32_t)(65536-frac)+wavetable_point(level,bank,frame,(index+1)&31)*(int32_t)frac)/256;}
 static int32_t morph(int level,int bank,int position,uint32_t phase){int scaled=position*4,frame=scaled/256,frac=scaled%256;if(frame>=4)return table_sample(level,bank,4,phase);return (table_sample(level,bank,frame,phase)*(256-frac)+table_sample(level,bank,frame+1,phase)*frac)/256;}
 int32_t wavetable_sample(Engine *e,Voice *v,int t){
   int bank=engine_parameter_get(&v->synth,INST_WAVETABLE,0),position=engine_parameter_get(&v->synth,INST_WAVETABLE,1)*256/100;
   int depth=engine_parameter_get(&v->synth,INST_WAVETABLE,2),rate=engine_parameter_get(&v->synth,INST_WAVETABLE,3);
-  if(rate){v->mod_phase+=(uint64_t)4294967296ull*rate/(SAMPLE_RATE*10);position+=SINE[v->mod_phase>>24]*depth*256/(32767*100);}
+  if(rate){v->mod_phase+=(uint64_t)4294967296ull*rate/(SAMPLE_RATE*10);position+=sine_sample(v->mod_phase>>24)*depth*256/(32767*100);}
   position=clamp(position+e->modulation[t].value[LFO_PULSE-1]*128/32767,0,256);
   uint32_t inc=synthesis_pitch(e,t,v->increment);if(inc>1932735283u)inc=1932735283u;int32_t bright=engine_parameter_get(&v->synth,INST_WAVETABLE,4);
   int32_t sine=analog_wave(v->phase,inc,WAVE_SINE,0),value;

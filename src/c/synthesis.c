@@ -48,7 +48,7 @@ void synthesis_retrigger(Engine *e,int t){Track *tr=&e->song->patterns[e->patter
 void synthesis_trigger(Engine *e,int t,int note){synthesis_prepare_voice(&e->voices[t],&e->song->patterns[e->pattern].tracks[t],note*100);synthesis_retrigger(e,t);}
 static int32_t lfo_value(const LfoState *s,uint8_t shape){
   int32_t ramp=(int32_t)(s->phase>>16)-32768;
-  switch(shape){case LFO_TRIANGLE:return (ramp<0?-ramp:ramp)*2-32768;case LFO_SAW:return ramp;case LFO_SQUARE:return s->phase&0x80000000u?-32767:32767;case LFO_HOLD:return s->held;default:return SINE[s->phase>>24];}
+  switch(shape){case LFO_TRIANGLE:return (ramp<0?-ramp:ramp)*2-32768;case LFO_SAW:return ramp;case LFO_SQUARE:return s->phase&0x80000000u?-32767:32767;case LFO_HOLD:return s->held;default:return sine_sample(s->phase>>24);}
 }
 void synthesis_tick(Engine *e){
   if((e->samples&15)==0){
@@ -95,7 +95,7 @@ int32_t analog_wave(uint32_t phase,uint32_t increment,uint8_t wave,uint32_t puls
   if(wave==WAVE_SAW)value=(int32_t)(phase>>16)-32768-blep(phase,increment);
   else if(wave==WAVE_SQUARE){if(pulse<increment)pulse=increment;if(pulse>UINT32_MAX-increment)pulse=UINT32_MAX-increment;value=(phase<pulse?32767:-32767)+blep(phase,increment)-blep(phase-pulse,increment);}
   else if(wave==WAVE_TRIANGLE){int32_t ramp=(int32_t)(phase>>16)-32768;value=(ramp<0?-ramp:ramp)*2-32768;}
-  else {uint32_t i=phase>>24,frac=(phase>>16)&255;value=(SINE[i]*(int32_t)(256-frac)+SINE[(i+1)&255]*(int32_t)frac)/256;}
+  else {uint32_t i=phase>>24,frac=(phase>>16)&255;value=(sine_sample(i)*(int32_t)(256-frac)+sine_sample((i+1)&255)*(int32_t)frac)/256;}
   return clamp(value,-32767,32767);
 }
 int32_t analog_sample(Engine *e,Voice *v,int t){
@@ -121,7 +121,7 @@ int32_t analog_sample(Engine *e,Voice *v,int t){
   }
   int sub=clamp(v->timbre.sub+e->modulation[t].value[LFO_SUB-1]*100/32767,0,100);
   int noise=clamp(v->timbre.noise+e->modulation[t].value[LFO_NOISE-1]*100/32767,0,100);
-  if(sub)sum+=SINE[v->op_phase[0]>>24]*sub/100;
+  if(sub)sum+=sine_sample(v->op_phase[0]>>24)*sub/100;
   v->op_phase[0]+=sub_increment;
   if(noise)sum+=(int16_t)(e->noise>>16)*noise/100;
   return clamp(sum/3,-32767,32767);
@@ -133,7 +133,7 @@ static int32_t op_sample(Voice *v,int o,int32_t modulation,int32_t index,int32_t
   const FmOperator *p=&v->synth.operators[o];int32_t own=32767;
   if(v->op_decay[o]){uint32_t age=v->age-1;if(age>=v->op_decay[o])own=0;else{own=(v->op_decay[o]-age)*32767/v->op_decay[o];own=own*own/32767;}}
   uint32_t offset=(uint32_t)scale_percent(modulation*envelope,index);
-  return (SINE[(v->op_phase[o]+offset)>>24]*p->level/100)*own/32767;
+  return (sine_sample((v->op_phase[o]+offset)>>24)*p->level/100)*own/32767;
 }
 int32_t fm4_sample(Engine *e,Voice *v,int t,int32_t envelope){
   int32_t index=clamp(v->patch.fm+e->modulation[t].value[LFO_FM-1]*100/32767,0,100);

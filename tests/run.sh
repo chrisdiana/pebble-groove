@@ -34,3 +34,9 @@ cc -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanit
 build/tests/test_demo
 
 python3 tests/test_transport_redraw.py
+
+cc -std=c11 -O2 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c tests/test_realtime_fx.c -o build/tests/test_realtime_fx
+build/tests/test_realtime_fx
+
+cc -std=c11 -O2 -Wall -Wextra -Werror -Isrc/c tests/test_waveform_tables.c -o build/tests/test_waveform_tables
+build/tests/test_waveform_tables

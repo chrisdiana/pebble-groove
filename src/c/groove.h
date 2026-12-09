@@ -101,9 +101,10 @@ typedef struct {
 } Voice;
 typedef struct {
   uint32_t lfo;
-  int32_t sum, echo, verb, echo_smooth, verb_smooth;
+  int32_t sum, echo, verb, echo_smooth, verb_smooth,chorus_hold;
   int32_t damp[4];
   CompressorState compressor;
+  uint16_t chorus_age,delay_age,reverb_age;uint8_t chorus_fade;
 } EffectState;
 typedef struct { uint32_t phase,seed;int32_t held; } LfoState;
 typedef struct { int32_t value[LFO_ROUTES],target[LFO_ROUTES];uint32_t pitch_scale;uint16_t moving; } Modulation;
@@ -119,6 +120,7 @@ typedef struct {
   EqualizerState eq[TRACKS], master_eq;
   CompressorState master_compressor;
   uint16_t master_meter;
+  uint8_t eco; /* Runtime quality preference; never serialized into songs. */
   uint8_t suspended_fx; /* One bit per muted/excluded channel. */
   uint8_t delay[TRACKS][DELAY_SAMPLES];
   int16_t chorus[TRACKS][CHORUS_SAMPLES];
