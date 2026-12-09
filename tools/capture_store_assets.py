@@ -76,6 +76,7 @@ def main():
         click('back');click('up',9);click('select');click('select');click('select');click('back');frame('emery_slots.png')
         click('back',2);shot('emery_session_home.png')
         click('select');click('down',16);click('select');click('up');click('select');click('back');click('down');frame('emery_expanded_home.png')
+        click('select',hold=.9);time.sleep(.5);frame('emery_expanded_playing.png');click('select',hold=.9)
         click('select');frame('emery_expanded_menu.png');click('back');click('up');click('select');click('down',16);click('select');click('down');click('select');click('back',2);time.sleep(.5)
         frames[0].save(out/'emery_overview.gif',save_all=True,append_images=frames[1:],duration=durations,loop=0,disposal=2)
         for name in ['overview-live.png','steps-live.png','eq-before-touch.png']:(out/name).unlink()

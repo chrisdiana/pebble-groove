@@ -14,7 +14,7 @@ def main():
         assert any(i.get('menuIcon') for i in info['resources']['media'])
         assert 'phone/config.html' in z.namelist() and 'phone/plugin.js' in z.namelist()
     screenshots=['screenshots/emery_overview.gif','screenshots/emery_sound.png','screenshots/emery_waveform.png','screenshots/emery_envelope.png','screenshots/emery_eq.png']
-    extras=['screenshots/emery_eq_dot_drag.png','screenshots/emery_eq_frequency.png','screenshots/emery_expanded_home.png','screenshots/emery_expanded_menu.png','screenshots/emery_steps.png','screenshots/emery_effects.png','screenshots/emery_mixer.png','screenshots/emery_presets.png','screenshots/emery_demos.png','screenshots/emery_slots.png','screenshots/emery_overview.png']
+    extras=['screenshots/emery_expanded_playing.png','screenshots/emery_eq_dot_drag.png','screenshots/emery_eq_frequency.png','screenshots/emery_expanded_home.png','screenshots/emery_expanded_menu.png','screenshots/emery_steps.png','screenshots/emery_effects.png','screenshots/emery_mixer.png','screenshots/emery_presets.png','screenshots/emery_demos.png','screenshots/emery_slots.png','screenshots/emery_overview.png']
     specs={**{f:(200,228) for f in screenshots+extras},'screenshots/banner.png':(720,320),'resources/store/icon_80x80.png':(80,80),'resources/store/icon_144x144.png':(144,144),'resources/images/launcher_icon.png':(25,25)}
     social=p/'screenshots/banner-social-square.png'
     if social.exists():

@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0",
+  "version": "0.18.1",
   "saved_format_version": 12,
   "song_slots": 4,
   "factory_presets": 61,
@@ -25,11 +25,11 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.18.0.pbw",
-  "pbw_bytes": 206336,
-  "pbw_sha256": "d19ca2c5b1c264f7c0776bcd9fc40327ce6f887fac5be6faba23c289f83981af",
-  "static_footprint_bytes": 128608,
-  "heap_capacity_bytes": 2464,
+  "pbw": "releases/pebble-groove-0.18.1.pbw",
+  "pbw_bytes": 206552,
+  "pbw_sha256": "1c0c40fc9d7d0a811e5489847b20789b7ecd2f2e079599ae0b9feffab0625270",
+  "static_footprint_bytes": 128824,
+  "heap_capacity_bytes": 2248,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
@@ -86,7 +86,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "4524bac1a1fd3f025a622c3e1b9036964cd5dd1142bd4e070dde90d750301070",
+  "menu_source_sha256": "b76d49c4edba538c1642a446c249852807e42c6764420328338ba2c97e897ce1",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -104,8 +104,8 @@
         200,
         228
       ],
-      "bytes": 44668,
-      "sha256": "26bf7967c3dbf96c26c4ed0eb5906209fae6243d0c2fdaaa29a6c7b55c4848d2"
+      "bytes": 48384,
+      "sha256": "f8d665b77e8a5a1dc213ea20df5dae868e0d20d82b7fea05d68f111a0b339d0c"
     },
     "screenshots/emery_sound.png": {
       "size": [
@@ -139,6 +139,14 @@
       "bytes": 2900,
       "sha256": "a7b88a4e8a728794e3e04a43487fe76d72305582296aacfc5fbc87df8edb5ab6"
     },
+    "screenshots/emery_expanded_playing.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2336,
+      "sha256": "ff4d7e2d3a277ea2cd4f608cce534600493c43dd2207d9bc78c5ae090fec0396"
+    },
     "screenshots/emery_eq_dot_drag.png": {
       "size": [
         200,
@@ -160,16 +168,16 @@
         200,
         228
       ],
-      "bytes": 2261,
-      "sha256": "6075ca247eb1949ba08f9ab7af7caea46049c98bb28d9c161fe1a5c3a7886527"
+      "bytes": 2203,
+      "sha256": "e9f5c732f05b0166c985b621d6ccb915a85d62819b85466b1d4cbce7c118a90c"
     },
     "screenshots/emery_expanded_menu.png": {
       "size": [
         200,
         228
       ],
-      "bytes": 1846,
-      "sha256": "9c05c776d7bb381e4ad5858660870109bad85465eb7d5466a4bbd26bf6c999ab"
+      "bytes": 1771,
+      "sha256": "39bfce5cc4ce40fa0e81aa3fa67ce8b319fe2830fb55acc1c85ef3043267bda9"
     },
     "screenshots/emery_steps.png": {
       "size": [

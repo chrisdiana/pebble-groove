@@ -36,13 +36,13 @@ try:
  click('down');click('select');click('up');click('select');click('back');shot('view-expanded-home-tail')
  click('down');shot('view-expanded-home')
  # Tall third row selects Chords, then opens the Chords Track menu.
- tap(40,120);tap(40,120);shot('view-expanded-track')
+ tap(40,145);tap(40,145);shot('view-expanded-track')
  click('down',6);shot('view-expanded-track-bottom');click('back')
  touch(40,185,True);touch(40,65);touch(40,65,False);shot('view-expanded-home-swiped')
  click('up',2);click('select');click('down');click('select');shot('view-expanded-sound')
  click('down',5);click('select');click('down',4);shot('view-expanded-envelope')
  click('back',2);click('down',3);click('select');click('down',10);shot('view-expanded-eq')
- click('back',2);click('down',3);click('select');click('select');click('up');shot('view-expanded-mixer-master')
+ click('back',2);click('down',5);click('select');click('select');click('up');shot('view-expanded-mixer-master')
  click('select');click('back',3);click('back');time.sleep(.5)
  evidence=Path('artifacts/expanded-watch.log').read_text();assert 'Still allocated <0B>' in evidence
  run('install','build/pebble-groove.pbw');time.sleep(.5);shot('view-expanded-restored')

@@ -88,7 +88,7 @@ The five store captures are the [feature tour](../screenshots/emery_overview.gif
 
 ## Condensed and Expanded views
 
-**Session → View**, directly below Eco mode, selects Condensed (default) or Expanded. Condensed keeps all eight tracks and Session visible together. Expanded uses taller track, mixer and menu rows, with scrolling to reach the remaining items. EQ and envelope parameter rows also become taller while keeping their graphs visible.
+**Session → View**, directly below Eco mode, selects Condensed (default) or Expanded. Condensed keeps all eight tracks and Session visible together. Expanded uses 45-pixel track, mixer and menu rows, with four visible at a time in standard lists and scrolling to reach the remaining items. On Home, each track has a full-width row of larger step blocks below its name. EQ and envelope parameter rows also become taller while keeping their graphs visible.
 
 Use UP/DOWN to navigate. With Session → Touch enabled, tap a row to select it, tap it again to open/edit it, and swipe vertically through expanded lists. Graph drags and step-grid gestures keep their existing functions. View is a device preference saved immediately, retained across song loads and restarts, and excluded from song backups; changing it does not replace Undo.
 

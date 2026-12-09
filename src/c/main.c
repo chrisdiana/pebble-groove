@@ -218,10 +218,10 @@ static void engine_icon(GContext *ctx,int engine,int x,int y,GColor color){
  else if(engine==INST_PLUCK){graphics_draw_line(ctx,GPoint(x,y+6),GPoint(x+4,y+2));graphics_draw_line(ctx,GPoint(x+4,y+2),GPoint(x+8,y+10));graphics_draw_line(ctx,GPoint(x+8,y+10),GPoint(x+12,y+6));}
  else{int rows=engine==INST_CHORD?2:1;for(int r=0;r<rows;++r){graphics_draw_line(ctx,GPoint(x,y+6+r*4),GPoint(x+3,y+1+r*4));graphics_draw_line(ctx,GPoint(x+3,y+1+r*4),GPoint(x+8,y+10+r*2));graphics_draw_line(ctx,GPoint(x+8,y+10+r*2),GPoint(x+12,y+6+r*4));}}
 }
-static EditorList track_layout(int selected){return editor_list(selected,32,s_expanded?36:20,212);}
-static EditorList menu_layout(void){bool wave=s_screen==OSC_EDIT;return editor_list(s_row,wave?68:32,s_expanded?36:wave?28:22,212);}
-static EditorList eq_layout(void){return editor_list(s_row,110,s_expanded?32:17,212);}
-static EditorList env_layout(void){return editor_list(s_row,128,s_expanded?28:17,213);}
+static EditorList track_layout(int selected){return editor_list(selected,32,s_expanded?45:20,212);}
+static EditorList menu_layout(void){bool wave=s_screen==OSC_EDIT;return editor_list(s_row,wave?68:32,s_expanded?45:wave?28:22,212);}
+static EditorList eq_layout(void){return editor_list(s_row,110,s_expanded?34:17,212);}
+static EditorList env_layout(void){return editor_list(s_row,128,s_expanded?40:17,213);}
 static void scroll_bar(GContext *ctx,int w,EditorList list,int total){if(total<=list.visible)return;int height=list.height*list.visible;fill(ctx,GRect(w-4,list.start,2,height),GColorDarkGray,0);fill(ctx,GRect(w-4,list.start+list.first*height/total,2,list.visible*height/total),GColorCyan,0);}
 static void home_draw(GContext *ctx, int w, int h) {
   header(ctx,w,"PebbleGroove",GColorWhite);
@@ -233,12 +233,12 @@ static void home_draw(GContext *ctx, int w, int h) {
       GPoint center=GPoint(16,y+9);graphics_draw_circle(ctx,center,4);graphics_draw_circle(ctx,center,1);
       for(int k=0;k<8;++k){int dx=k==0||k==4?0:k<4?1:-1,dy=k==2||k==6?0:k<2||k==7?-1:1;graphics_draw_line(ctx,GPoint(center.x+dx*5,center.y+dy*5),GPoint(center.x+dx*6,center.y+dy*6));}
       text(ctx,"SESSION",28,y-3,w-40,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?GColorCyan:GColorWhite);continue;}
-    Track *tr=&s_song.patterns[s_pattern].tracks[row];fill(ctx,GRect(5,y+3,2,14),s_accent[row],0);
-    engine_icon(ctx,tr->patch.instrument,10,y+3,s_accent[row]);char name[16];snprintf(name,sizeof(name),"%d %s",row+1,track_name(row));
-    text(ctx,name,26,y-3,61,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?s_accent[row]:GColorWhite);
-    text(ctx,tr->muted?"M":s_solo==row?"S":"",87,y+2,11,14,FONT_KEY_GOTHIC_09,GColorYellow);
-    for(int n=0;n<STEPS;++n){int x=100+n*6;fill(ctx,GRect(x,y+8,4,5),tr->steps[n].velocity?s_accent[row]:GColorDarkGray,0);
-      if((s_playing&&s_engine.pattern==s_pattern&&s_engine.step==n)||(s_phone_active&&s_phone_pattern==s_pattern&&s_phone_step==n)){graphics_context_set_stroke_color(ctx,GColorWhite);graphics_draw_rect(ctx,GRect(x-1,y+6,6,9));}}
+    Track *tr=&s_song.patterns[s_pattern].tracks[row];fill(ctx,GRect(5,s_expanded?top+5:y+3,2,s_expanded?34:14),s_accent[row],0);
+    engine_icon(ctx,tr->patch.instrument,10,s_expanded?top+5:y+3,s_accent[row]);char name[16];snprintf(name,sizeof(name),"%d %s",row+1,track_name(row));
+    text(ctx,name,26,s_expanded?top+1:y-3,s_expanded?w-60:61,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?s_accent[row]:GColorWhite);
+    text(ctx,tr->muted?"M":s_solo==row?"S":"",s_expanded?w-24:87,s_expanded?top+7:y+2,11,14,FONT_KEY_GOTHIC_09,GColorYellow);
+    for(int n=0;n<STEPS;++n){int x=s_expanded?10+n*11+n/4:100+n*6,step_y=s_expanded?top+27:y+8;fill(ctx,GRect(x,step_y,s_expanded?9:4,s_expanded?11:5),tr->steps[n].velocity?s_accent[row]:GColorDarkGray,0);
+      if((s_playing&&s_engine.pattern==s_pattern&&s_engine.step==n)||(s_phone_active&&s_phone_pattern==s_pattern&&s_phone_step==n)){graphics_context_set_stroke_color(ctx,GColorWhite);graphics_draw_rect(ctx,GRect(x-1,step_y-2,s_expanded?11:6,s_expanded?15:9));}}
   }
   scroll_bar(ctx,w,list,TRACKS+1);
   footer(ctx,w,h,"SELECT open / UP-DOWN track","Hold SELECT: play / stop");
