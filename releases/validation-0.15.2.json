@@ -1,0 +1,157 @@
+{
+  "version": "0.15.2",
+  "saved_format_version": 12,
+  "packed_song_bytes": 8634,
+  "default_eq_splits_hz": [
+    250,
+    800,
+    2500,
+    5000
+  ],
+  "status": "prepared; not uploaded or published",
+  "name": "PebbleGroove",
+  "developer": "Chris Diana",
+  "category": "tools",
+  "platforms": [
+    "emery"
+  ],
+  "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
+  "repository_visibility": "private; public source link omitted",
+  "pbw": "releases/pebble-groove-0.15.2.pbw",
+  "pbw_bytes": 172727,
+  "pbw_sha256": "b1ae3327c36b1780e1e206d24f62effee14b91e67ce0b3a5cf9a917c119d2ae0",
+  "static_footprint_bytes": 128936,
+  "heap_capacity_bytes": 2136,
+  "checks": [
+    "PASS PBW metadata, launcher resource and bundled phone files",
+    "PASS store artwork sizes, formats, animation and hashes",
+    "PASS release emulator playback and navigation",
+    "PASS visual review of store captures, icons and banner",
+    "PASS clean exit; zero remaining app allocations",
+    "PASS Session label, Mixer/Arrangement/Undo order, return selection and playback",
+    "PASS optimized DSP native sanitizer suite",
+    "PASS optimized DSP phone/native parity",
+    "PASS sustained demo playback without internal zero gaps >=2ms, mixer-first navigation and clean exit",
+    "PASS v12 browser playback and backup files",
+    "PASS normal/queued transport alignment within half a pixel",
+    "PASS v12 full-track migration, native sanitizer suite and positive-write transport refresh",
+    "PASS v12 phone/native DSP parity",
+    "PASS compact views, Session mixer, touch geometry, icons and playback",
+    "PASS resized step/envelope hit boundaries",
+    "PASS all engine/chaining Help pages, button/touch navigation and playback",
+    "PASS demo load preserves speaker volume",
+    "PASS new factory defaults and full native sanitizer suite",
+    "PASS eight-bar arrangement, eight audible tracks, no clipping and exact DDS table",
+    "PASS phone/native DSP parity",
+    "PASS browser playback and backup files",
+    "PASS demo confirmation, Cancel, Undo, preset/preferences preservation and playback",
+    "PASS ordered frequencies, legacy compatibility, v10/v11 migration and all 801 pitch scales",
+    "PASS adjusted-frequency native/WASM parity",
+    "PASS v11 browser playback and backup files",
+    "PASS track/master frequency edits, restore and playback",
+    "PASS direct/mixer EQ identity, Back routing and playback",
+    "PASS five-band DSP, legacy-audio parity, v9/v10 migration, native sanitizer suite",
+    "PASS v9 persisted-bank migration and custom Track 8 preservation",
+    "PASS active EQ phone/native PCM parity and file bridge",
+    "PASS browser player and v10 backup files",
+    "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
+  ],
+  "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
+  "menu_source_sha256": "ebeb5bdff738c59d65bdc6c221179a942f78de625b135a71ea29e1e33b597f89",
+  "physical_device_checks_remaining": [
+    "Install this candidate on Pebble Time 2",
+    "Validate foreground phone audio/headphone routing and native backup file pickers"
+  ],
+  "selected_screenshots": [
+    "screenshots/emery_overview.gif",
+    "screenshots/emery_steps.png",
+    "screenshots/emery_envelope.png",
+    "screenshots/emery_mixer.png",
+    "screenshots/emery_eq.png"
+  ],
+  "assets": {
+    "screenshots/emery_overview.gif": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 3609,
+      "sha256": "1b1f8b07f7bf90b9994eef531d2eee5dc68d5220eca7c0a5417569be0384806f"
+    },
+    "screenshots/emery_steps.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2845,
+      "sha256": "10a96595e3bb1b0ee202ccf9bf74f3ce833a7247d8a570815a027e7b2f7777c6"
+    },
+    "screenshots/emery_envelope.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2705,
+      "sha256": "ef71c5e2ba95cd91a84021726dc5f8fa71a6238b1c4e9454db9df2f10c057578"
+    },
+    "screenshots/emery_mixer.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2679,
+      "sha256": "25a334cd7238670977e181bfdba5a66a0c14bb700aedc5b091af27d44f10d7f6"
+    },
+    "screenshots/emery_eq.png": {
+      "size": [
+        200,
+        228
+      ],
+      "bytes": 2309,
+      "sha256": "ae24a0fc1477ba18385cefdcf8e24dfb5a98e37b95d19e1ab46db52b74f18b6d"
+    },
+    "screenshots/banner.png": {
+      "size": [
+        720,
+        320
+      ],
+      "bytes": 27887,
+      "sha256": "55e5e7088fceddd31e64ace97cd2d45fed07d8def4aab248e39365037381babd"
+    },
+    "resources/store/icon_80x80.png": {
+      "size": [
+        80,
+        80
+      ],
+      "bytes": 3383,
+      "sha256": "0088b5691a8f225604f36ef8e824adef765e2a3adf5deff297ecd2f974bff7ee"
+    },
+    "resources/store/icon_144x144.png": {
+      "size": [
+        144,
+        144
+      ],
+      "bytes": 884,
+      "sha256": "ede2f83bab792b557bd08ceb51bb18bb7da89b6f80a4349083203c6b3d47e2ee"
+    },
+    "resources/images/launcher_icon.png": {
+      "size": [
+        25,
+        25
+      ],
+      "bytes": 122,
+      "sha256": "a8769211191e0dfc36610fa8e028aec5ac4e484534c1bc470bb3c54dc6979b4d"
+    }
+  },
+  "native_demo_benchmark": [
+    "before 240 seconds full demo: 1.140 s CPU wall, PCM hash 8a98cedd",
+    "before 240 seconds full demo: 1.135 s CPU wall, PCM hash 8a98cedd",
+    "before 240 seconds full demo: 1.136 s CPU wall, PCM hash 8a98cedd",
+    "after 240 seconds full demo: 1.007 s CPU wall, PCM hash 8a98cedd",
+    "after 240 seconds full demo: 1.012 s CPU wall, PCM hash 8a98cedd",
+    "after 240 seconds full demo: 1.017 s CPU wall, PCM hash 8a98cedd",
+    "final 240 seconds full demo: 0.960 s CPU wall, PCM hash 8a98cedd",
+    "final 240 seconds full demo: 0.953 s CPU wall, PCM hash 8a98cedd",
+    "final 240 seconds full demo: 0.955 s CPU wall, PCM hash 8a98cedd"
+  ]
+}

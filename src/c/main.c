@@ -200,7 +200,7 @@ static void home_draw(GContext *ctx, int w, int h) {
   header(ctx,w,"PebbleGroove",GColorWhite);
   for(int row=0;row<=TRACKS;++row){
     int y=32+row*20;fill(ctx,GRect(5,y,w-10,19),s_home==row?s_panel:s_bg,2);
-    if(row==TRACKS){text(ctx,"SESSION / PATTERNS >",12,y-3,w-24,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?GColorCyan:GColorWhite);continue;}
+    if(row==TRACKS){text(ctx,"SESSION",12,y-3,w-24,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?GColorCyan:GColorWhite);continue;}
     Track *tr=&s_song.patterns[s_pattern].tracks[row];fill(ctx,GRect(5,y+3,2,14),s_accent[row],0);
     engine_icon(ctx,tr->patch.instrument,10,y+3,s_accent[row]);char name[16];snprintf(name,sizeof(name),"%d %s",row+1,track_name(row));
     text(ctx,name,26,y-3,61,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?s_accent[row]:GColorWhite);
@@ -272,7 +272,7 @@ static int engine_field(int row){
 static uint8_t perc_model(void){uint8_t i=track()->patch.instrument;return i==INST_KICK?2:i==INST_SNARE?3:i==INST_HAT?4:i==INST_TOM?1:track()->timbre.perc;}
 static int engine_rows(void){uint8_t i=engine_instrument();int n=engine_parameter_count(i);return (track()->patch.instrument==INST_ARP?6:0)+(n?n:i==INST_FM4||i==INST_FM?2:1);}
 static int field_row(Screen screen,int row){
-  if(screen==SESSION)return row?row-1:15;
+  if(screen==SESSION){static const uint8_t fields[]={15,9,10,0,1,2,3,4,5,6,7,8,11,12,13,14};return fields[row];}
   if(screen==SOUND)return sound_fields[row];
   if(screen==EFFECT)return effect_field(row);
   if(screen==FILTER){static const uint8_t fields[]={5,6,18,14};return fields[row];}
@@ -756,8 +756,9 @@ static void back_click(ClickRecognizerRef recognizer,void *ctx) {
     case CHORD_EDIT:enter(VOICING);s_row=7;break;
     case LOCKS:enter(DETAIL);s_row=6;break;
     case CHAIN_EDIT:enter(ARRANGE);s_row=s_slot+3;break;
-    case ARRANGE:case BACKUP:enter(SESSION);break;
-    case HELP:enter(SESSION);s_row=9;break;
+    case ARRANGE:enter(SESSION);s_row=1;break;
+    case BACKUP:enter(SESSION);s_row=12;break;
+    case HELP:enter(SESSION);s_row=11;break;
     case DEMO:enter(SESSION);s_row=15;break;
   }
   if(track()->patch.instrument==INST_CHORD){

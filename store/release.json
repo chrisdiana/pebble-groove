@@ -1,5 +1,5 @@
 {
-  "version": "0.15.1",
+  "version": "0.15.2",
   "saved_format_version": 12,
   "packed_song_bytes": 8634,
   "default_eq_splits_hz": [
@@ -17,17 +17,18 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.15.1.pbw",
-  "pbw_bytes": 172692,
-  "pbw_sha256": "4fc3d7130acccec187bc07491d77bd3164ae32699ee9af72c72be4337b96544b",
-  "static_footprint_bytes": 128904,
-  "heap_capacity_bytes": 2168,
+  "pbw": "releases/pebble-groove-0.15.2.pbw",
+  "pbw_bytes": 172727,
+  "pbw_sha256": "b1ae3327c36b1780e1e206d24f62effee14b91e67ce0b3a5cf9a917c119d2ae0",
+  "static_footprint_bytes": 128936,
+  "heap_capacity_bytes": 2136,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS Session label, Mixer/Arrangement/Undo order, return selection and playback",
     "PASS optimized DSP native sanitizer suite",
     "PASS optimized DSP phone/native parity",
     "PASS sustained demo playback without internal zero gaps >=2ms, mixer-first navigation and clean exit",
@@ -56,7 +57,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "fba87ed71e73baeee195b7a477c9419e614676daec78ddbe88caf1304e28c8dd",
+  "menu_source_sha256": "ebeb5bdff738c59d65bdc6c221179a942f78de625b135a71ea29e1e33b597f89",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
@@ -74,8 +75,8 @@
         200,
         228
       ],
-      "bytes": 3757,
-      "sha256": "a708e8b122886c20acea60526d7a3b86daddab44b6051039974310eebd60d5e2"
+      "bytes": 3609,
+      "sha256": "1b1f8b07f7bf90b9994eef531d2eee5dc68d5220eca7c0a5417569be0384806f"
     },
     "screenshots/emery_steps.png": {
       "size": [
@@ -114,8 +115,8 @@
         720,
         320
       ],
-      "bytes": 28075,
-      "sha256": "0bf33778b2678f8b54216517b2f097121e553131d600861e834f1551a808f4cf"
+      "bytes": 27887,
+      "sha256": "55e5e7088fceddd31e64ace97cd2d45fed07d8def4aab248e39365037381babd"
     },
     "resources/store/icon_80x80.png": {
       "size": [
