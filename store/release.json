@@ -1,5 +1,5 @@
 {
-  "version": "0.17.1",
+  "version": "0.17.2",
   "saved_format_version": 12,
   "song_slots": 4,
   "factory_presets": 61,
@@ -25,11 +25,11 @@
   ],
   "uuid": "dd7755bc-53ae-4d79-a856-c54498de027b",
   "repository_visibility": "private; public source link omitted",
-  "pbw": "releases/pebble-groove-0.17.1.pbw",
-  "pbw_bytes": 204014,
-  "pbw_sha256": "a97783ee7e269265544fc4134e54c4c1d6bd2ab04541d210f3c8324551f77fc7",
-  "static_footprint_bytes": 128184,
-  "heap_capacity_bytes": 2888,
+  "pbw": "releases/pebble-groove-0.17.2.pbw",
+  "pbw_bytes": 204526,
+  "pbw_sha256": "aa57335d5c6b4a81a0e0d828f052e6c7149311acc107dec9f5aa891332574a2a",
+  "static_footprint_bytes": 128704,
+  "heap_capacity_bytes": 2368,
   "checks": [
     "PASS PBW metadata, launcher resource and bundled phone files",
     "PASS store artwork sizes, formats, animation and hashes",
@@ -84,7 +84,7 @@
     "PASS Filter/effect submenus and graphic EQ buttons/touch/playback"
   ],
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
-  "menu_source_sha256": "8d3a2a7e78f4c9753c3339213c4041333129c9b5db35ed9e5d0b47489e1cfb06",
+  "menu_source_sha256": "6854465d821cee8294b64adb10496e2ee41a98c4e371e8055c1437ee6d2124e1",
   "physical_device_checks_remaining": [
     "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"

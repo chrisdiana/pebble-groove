@@ -25,3 +25,24 @@ static inline void eq_drag_frequency(Equalizer *eq,int split,int x,int width){
  do{int dx=eq_split_x(&candidate,split,width)-x;if(dx<0)dx=-dx;if(dx<distance){distance=dx;best=candidate;}}while(equalizer_frequency_step(&candidate,split,1));
  *eq=best;
 }
+
+/* Move a band's range by choosing the nearest valid pair of split frequencies.
+   Prefer its original width when several choices have the same center. */
+static inline void eq_drag_band(Equalizer *eq,const Equalizer *origin,int band,int x,int width){
+ int first=band?band-1:0,last=band<4?band:3;
+ int original_width=(band<4?eq_split_x(origin,band,width):width-16)-(band?eq_split_x(origin,band-1,width):16);
+ Equalizer best=*origin;int best_score=1000000;
+ unsigned original=origin->frequencies[0]|(unsigned)origin->frequencies[1]<<8;
+ for(int a=0;a<8;++a)for(int b=0;b<(first==last?1:8);++b){
+  Equalizer candidate=*origin;unsigned bits=(original&~(7u<<(first*3)))|((unsigned)a<<(first*3));
+  if(first!=last)bits=(bits&~(7u<<(last*3)))|((unsigned)b<<(last*3));
+  candidate.frequencies[0]=bits;candidate.frequencies[1]=bits>>8;
+  if(!equalizer_frequency_valid(&candidate))continue;
+  int dx=eq_band_x(&candidate,band,width)-x;if(dx<0)dx=-dx;
+  int span=(band<4?eq_split_x(&candidate,band,width):width-16)-(band?eq_split_x(&candidate,band-1,width):16);
+  int dw=span-original_width;if(dw<0)dw=-dw;
+  int score=dx*512+dw;
+  if(score<best_score){best=candidate;best_score=score;}
+ }
+ eq->frequencies[0]=best.frequencies[0];eq->frequencies[1]=best.frequencies[1];
+}

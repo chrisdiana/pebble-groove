@@ -45,8 +45,15 @@ try:
  before_gain=Image.open('artifacts/eq-touch-before.png').convert('RGB').crop((15,36,185,106))
  gain=Image.open('artifacts/eq-touch-gain.png').convert('RGB').crop((15,36,185,106))
  assert ImageChops.difference(before_gain,gain).getbbox(), 'Touch gain did not change graph'
+ # A horizontal gain-dot gesture moves frequency without changing its gain.
+ touch(32,44,True);touch(58,44);touch(58,44,False);shot('eq-dot-horizontal')
+ horizontal=Image.open('artifacts/eq-dot-horizontal.png').convert('RGB')
+ assert ImageChops.difference(Image.open('artifacts/eq-touch-gain.png').convert('RGB').crop((15,36,185,90)),horizontal.crop((15,36,185,90))).getbbox(), 'Horizontal gain-dot drag did not move curve'
+ assert ImageChops.difference(Image.open('artifacts/eq-touch-gain.png').convert('RGB').crop((6,110,194,127)),horizontal.crop((6,110,194,127))).getbbox() is None, 'Horizontal drag changed gain'
+ def dot_left(im):return min(x for x in range(16,184) for y in range(38,90) if all(c>200 for c in im.getpixel((x,y))))
+ assert dot_left(horizontal)>dot_left(Image.open('artifacts/eq-touch-gain.png').convert('RGB')), 'Selected gain dot did not move right'
  # Locate actual first split marker; the starting frequency depends on saved state.
- im=Image.open('artifacts/eq-touch-gain.png').convert('RGB')
+ im=Image.open('artifacts/eq-dot-horizontal.png').convert('RGB')
  marker=min(x for x in range(17,183) if im.getpixel((x,98))[1]>100 and im.getpixel((x,98))[2]>100)
  touch(marker+3,98,True);touch(20,98);touch(20,98,False);shot('eq-touch-frequency')
  im_after=Image.open('artifacts/eq-touch-frequency.png').convert('RGB')
@@ -60,6 +67,6 @@ try:
  click('select',hold=.9);time.sleep(5);click('select',hold=.9);click('back',5);time.sleep(.5)
  evidence=Path('artifacts/eq-graph.log').read_text()
  assert 'Audio start:' in evidence and 'Audio stop:' in evidence and 'Still allocated <0B>' in evidence
- print('PASS: frequency edits move graph, disabled touch is inert, real QMP track gain/frequency and master gain touch, playback and clean exit')
+ print('PASS: frequency edits move graph, disabled touch is inert, real QMP track two-axis gain-dot/frequency and master gain touch, playback and clean exit')
 finally:
  ws.close();f.close();q.close();logger.terminate();logger.wait(timeout=5);log.close()
