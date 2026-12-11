@@ -7,7 +7,7 @@ pages=[
 UP/DOWN selects / changes
 SELECT opens / edits
 Hold UP in Steps: note
-Session: mixer and settings
+Pattern sounds Off: edit all
 Tap steps / swipe patterns
 ADSR: buttons or drag handles
 Saved on stop and exit.''',

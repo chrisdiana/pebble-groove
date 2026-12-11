@@ -1,7 +1,3 @@
-First Pebble Store release of PebbleGroove: a full-featured groovebox on your wrist.
+Home now follows the active pattern during Song playback. Stopping holds the current section; playing again restarts the arrangement. The same progress/stop behavior works with phone playback.
 
-Create songs with eight tracks, eight synth engines, an arpeggiator, four chainable patterns, 61 factory presets and 30 chord types. Shape sounds with oscillators, FM operators, LFOs, filters and envelopes; mix with per-track effects, graphic EQ and master processing.
-
-Includes three demo songs, four song save slots, Undo, file backups, live waveforms, editable envelopes and two-axis EQ touch controls. Choose Condensed or Expanded layouts, with taller touch-friendly rows and full-width step visuals. Standalone watch audio is primary; optional foreground phone playback supports the phone's headphone output.
-
-For Pebble Time 2. Phone audio requires the watchapp and player page to remain open.
+Sound, engine, oscillator/FM, LFO, envelope, effects/EQ, preset, level and mute edits now apply across all patterns of the selected track by default. Enable Session → Pattern sounds for independent per-pattern editing. Notes and step locks remain pattern-specific. Existing songs retain their sounds until edited, and scope changes preserve Undo.

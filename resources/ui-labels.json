@@ -18,7 +18,8 @@
     "Mixer",
     "Eco mode",
     "Song slots",
-    "View"
+    "View",
+    "Pattern sounds"
   ],
   [
     "Rate",
@@ -108,5 +109,66 @@
     "Presets",
     "Engine settings",
     "Filter type"
+  ],
+  [
+    "Low",
+    "Low mid",
+    "Mid",
+    "High mid",
+    "High",
+    "Preamp",
+    "Bypass",
+    "Low split",
+    "Low-mid split",
+    "High-mid split",
+    "High split"
+  ],
+  [
+    "Type",
+    "Drive",
+    "Tone",
+    "Mix"
+  ],
+  [
+    "Chorus",
+    "Delay",
+    "Reverb",
+    "Compressor",
+    "Drive"
+  ],
+  [
+    "Voice mode",
+    "Polyphony",
+    "Glide",
+    "Glide mode",
+    "Chord enabled",
+    "Quality",
+    "Inversion",
+    "Voicing"
+  ],
+  [
+    "Source",
+    "Rate",
+    "Direction",
+    "Octaves",
+    "Gate",
+    "Latch"
+  ],
+  [
+    "CHORUS",
+    "DELAY",
+    "REVERB",
+    "COMPRESSOR"
+  ],
+  [
+    "AMP ENVELOPE",
+    "FILTER ENVELOPE",
+    "VOICE / CHORD",
+    "CHORD VOICING",
+    "STEP LOCKS",
+    "PRESETS",
+    "ARRANGEMENT",
+    "CHAIN SLOT",
+    "PHONE BACKUP"
   ]
 ]

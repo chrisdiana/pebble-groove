@@ -6,11 +6,13 @@ Live listing: [PebbleGroove on the Pebble Store](https://apps.repebble.com/f764d
 
 Keep UUID `dd7755bc-53ae-4d79-a856-c54498de027b` for updates so existing installs and saved songs belong to the same app. This candidate uses the v12 song format with v1–v11 save migration and all 61 factory patches. It includes launcher/store artwork and submission materials, plus Filter and effect submenus, five-band graphic track/master EQ, adjustable crossover frequencies, preamp and bypass. Current native sanitizer tests also validate the eight-bar demo, zero clipped samples and all 128 losslessly reconstructed DDS increments. Current native sanitizer tests cover the five-band responses, v9 persisted-bank migration, legacy audio parity and v11 song/preset round trips; active EQ also matches the phone renderer byte-for-byte. Attack/Decay shortcuts have moved to the full Amp envelope editor. The new Neon Causeway demo is available through Session → Load demo, with confirmation, user-preset preservation and Undo. Existing saved songs remain intact during upgrade.
 
-## Release files
+Prepared update: **0.19.0** adds playback-following Home and default linked track edits, with opt-in independent Pattern sounds. Verification for this candidate is in `releases/validation-0.19.0.json`; the existing store release remains 0.18.1 until this update is published.
+
+## Prepared update files
 
 | Item | Path |
 | --- | --- |
-| Release bundle | `releases/pebble-groove-0.18.1.pbw` |
+| Release bundle | `releases/pebble-groove-0.19.0.pbw` |
 | Verification and hashes | `store/release.json` |
 | Listing description | `store/description.txt` |
 | Release notes | `store/release-notes.txt` |
@@ -47,7 +49,7 @@ Version 0.18.1 has already been published; use a new version for the next releas
 
 ```sh
 pebble login
-pebble publish --pbw releases/pebble-groove-0.18.1.pbw \
+pebble publish --pbw releases/pebble-groove-0.19.0.pbw \
   --non-interactive \
   --name PebbleGroove \
   --description "$(cat store/description.txt)" \

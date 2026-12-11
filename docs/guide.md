@@ -93,3 +93,13 @@ The five store captures are the [feature tour](../screenshots/emery_overview.gif
 Use UP/DOWN to navigate. With Session → Touch enabled, tap a row to select it, tap it again to open/edit it, and swipe vertically through expanded lists. Graph drags and step-grid gestures keep their existing functions. View is a device preference saved immediately, retained across song loads and restarts, and excluded from song backups; changing it does not replace Undo.
 
 [Expanded tracks](previews/expanded-home.png) · [View setting](previews/expanded-session.png) · [Expanded mixer](previews/expanded-mixer.png).
+
+## Song playback and pattern sound scope
+
+In Song mode, Home follows the pattern currently playing, including its step strip and cursor. Stop leaves the overview on that active section; Play starts the arrangement again from its first chain slot. Opening a track from Home selects the currently playing pattern for editing. Pattern choices queued for the next bar still show the current pattern until they take effect. An editor stays on its selected pattern while playback advances. Phone playback uses the phone’s progress reports for the same overview/stop behavior.
+
+**Session → Pattern sounds**, below View, defaults **Off**. Sound edits then apply to that track across A1–A4: instruments, engine controls, oscillators/FM operators, LFOs, envelopes, chord/arp controls, effects, EQ, presets and track level. Mute edits are shared too; Solo already applies to the whole track. Notes, hits, velocity, gates, ties and step locks remain independent in each pattern.
+
+Turn **Pattern sounds On** to edit sounds and levels independently in each pattern, as in earlier releases. This is a saved device editing preference and is excluded from song backups. Changing it alone does not alter any song data or replace Undo. Existing songs, demos, imports and slot loads retain their stored pattern sounds; with the option Off, editing a track or applying a preset copies that track’s complete sound settings to the other patterns. Saving a user-preset slot does not change other patterns. One Undo restores the whole linked edit.
+
+[Pattern sounds setting](../screenshots/emery_pattern_sounds.png) · [Home following a song](../screenshots/emery_song_follow.png).

@@ -39,7 +39,7 @@ try:
  # Graph is unchanged by a gesture while app touch is disabled.
  touch(50,98,True);touch(130,98);touch(130,98,False);shot('eq-touch-disabled')
  assert ImageChops.difference(after,Image.open('artifacts/eq-touch-disabled.png').convert('RGB').crop((15,36,185,106))).getbbox() is None
- click('back',2);click('up');click('select');click('down',17);click('select');click('up');click('select');click('back');click('down');click('select');click('down',4);click('select')
+ click('back',2);click('up');click('select');click('down',18);click('select');click('up');click('select');click('back');click('down');click('select');click('down',4);click('select')
  shot('eq-touch-before')
  touch(45,56,True);touch(45,44);touch(45,44,False);shot('eq-touch-gain')
  before_gain=Image.open('artifacts/eq-touch-before.png').convert('RGB').crop((15,36,185,106))

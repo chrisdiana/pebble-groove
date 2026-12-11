@@ -54,3 +54,6 @@ build/tests/test_pwm_width
 
 cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c tests/test_eq_editor.c -o build/tests/test_eq_editor
 build/tests/test_eq_editor
+
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c tests/test_track_edit.c -o build/tests/test_track_edit
+build/tests/test_track_edit

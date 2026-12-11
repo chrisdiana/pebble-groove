@@ -25,7 +25,7 @@
 
 ## Inside the groovebox
 
-**8 flexible tracks.** Start with Lead, Bass, Chords, Arp, Kick, Snare, Hat and Perc. These are musical roles: each track can use any instrument. Sequence melodies, drums and chords across four patterns, then chain patterns into a song. Each track has its own sound, modulation, effects and mix controls.
+**8 flexible tracks.** Start with Lead, Bass, Chords, Arp, Kick, Snare, Hat and Perc. These are musical roles: each track can use any instrument. Sequence melodies, drums and chords across four patterns, then chain patterns into a song. Each track has its own sound, modulation, effects and mix controls. Sound edits apply across its patterns by default; enable Pattern sounds in Session for independent sounds per pattern.
 
 **8 synth engines, plus an arpeggiator.** Synth covers direct oscillator tones; Analog layers oscillators for basses, leads and pads; FM2 and FM4 create electric pianos, bells and evolving digital timbres. Wavetable morphs between harmonic frames, Pluck models ringing strings, Chords generates rich harmony, and Perc supplies synthesized drums. The arpeggiator turns chord shapes into moving phrases using a selectable synth source.
 
@@ -37,7 +37,7 @@
 
 ## Get started
 
-Install [PebbleGroove from the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) for Pebble Time 2, or download the [v0.18.1 PBW](releases/pebble-groove-0.18.1.pbw) and open it with the Pebble mobile app.
+Install [PebbleGroove from the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) for Pebble Time 2, or download the [v0.19.0 PBW](releases/pebble-groove-0.19.0.pbw) and open it with the Pebble mobile app.
 
 Hold **SELECT** to play or stop. **UP/DOWN** selects a track or setting; **SELECT** opens it; **BACK** returns. In Steps, SELECT toggles a hit and holding UP opens note editing. Find the mixer, song slots and demos in **SESSION**.
 

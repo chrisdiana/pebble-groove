@@ -4,6 +4,8 @@
 #include "backup.h"
 #include "editor.h"
 #include "eq_editor.h"
+#include "track_edit.h"
+#include "ui_labels.h"
 
 /* All state is owned by the app task. Audio refills never sleep or wait. */
 static Window *s_window;
@@ -36,10 +38,11 @@ static uint32_t audio_elapsed(uint32_t started){return (audio_clock_ms()+1000-st
 static char s_notice[48];
 typedef enum { HOME, TRACK, GRID, DETAIL, SOUND, SESSION, HELP, MIXER, CHANNEL, FX, MASTER, TRACK_EQ, MASTER_EQ, MASTER_COMP, OSC_LIST, OSC_EDIT, FM_MENU, FM_OP, LFO_LIST, LFO_EDIT, AMP_ENV, FILTER_ENV, VOICING, CHORD_EDIT, LOCKS, PRESETS, ARRANGE, CHAIN_EDIT, BACKUP, ENGINE_SETTINGS, DRIVE_SETTINGS, SCOPE, FILTER, EFFECT, DEMO, DEMO_LIST, SONG_SLOT_LIST, SONG_SLOT, SLOT_CONFIRM } Screen;
 static Screen s_screen;
-static uint8_t s_output,s_touch_enabled,s_eco,s_expanded,s_phone_step,s_phone_pattern;
+static uint8_t s_output,s_touch_enabled,s_eco,s_expanded,s_pattern_sounds,s_phone_step,s_phone_pattern;
 static bool s_phone_active,s_phone_pending,s_touch_tracking,s_touch_drag;
 static uint32_t s_phone_session;static AppTimer *s_phone_timer;
 static int8_t s_phone_scope[64];
+static int8_t s_phone_queued=-1;
 static GPoint s_touch_start;static int s_touch_field;
 static Equalizer s_eq_touch_start;
 static void touch_apply(void);
@@ -50,14 +53,18 @@ static void phone_sync(void);
 static bool playing(void){return s_playing||s_phone_active||s_phone_pending;}
 static void phone_send(int op,int value){DictionaryIterator *it;if(app_message_outbox_begin(&it)!=APP_MSG_OK)return;dict_write_uint32(it,1,op);dict_write_uint32(it,2,s_phone_session);dict_write_uint32(it,3,value);dict_write_uint32(it,4,s_track);dict_write_uint32(it,7,s_solo+1);app_message_outbox_send();}
 static void phone_heartbeat(void *ctx){(void)ctx;s_phone_timer=NULL;if(s_phone_active||s_phone_pending){phone_send(14,0);s_phone_timer=app_timer_register(2000,phone_heartbeat,NULL);}}
-static void phone_stop(void){if(s_phone_active||s_phone_pending)phone_send(8,0);s_phone_active=s_phone_pending=false;if(s_phone_timer){app_timer_cancel(s_phone_timer);s_phone_timer=NULL;}}
-static void preferences_save(void){persist_write_int(900,0x50470000|s_touch_enabled|(s_output<<1)|(s_eco<<2)|(s_expanded<<3));}
+static void phone_stop(void){if(s_phone_active||s_phone_pending)phone_send(8,0);s_phone_active=s_phone_pending=false;s_phone_queued=-1;if(s_phone_timer){app_timer_cancel(s_phone_timer);s_phone_timer=NULL;}}
+static void preferences_save(void){persist_write_int(900,0x50470000|s_touch_enabled|(s_output<<1)|(s_eco<<2)|(s_expanded<<3)|(s_pattern_sounds<<4));}
 
 static void clicks(void *ctx);
 static GColor s_bg, s_panel, s_accent[TRACKS];
 static void redraw(void) { if (s_layer) layer_mark_dirty(s_layer); }
 static void notice(const char *text) { snprintf(s_notice, sizeof(s_notice), "%s", text); redraw(); }
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+static int active_pattern(void){return s_playing?s_engine.pattern:s_phone_active?s_phone_pattern:s_pattern;}
+static int view_pattern(void){return s_screen==HOME?active_pattern():s_pattern;}
+static void hold_section(void){int pattern=active_pattern();s_dirty|=s_song.current!=pattern;s_pattern=s_song.current=pattern;}
+static void sound_edited(void){track_sound_edit(&s_song,s_pattern,s_track,s_pattern_sounds,NULL);}
 static Track *track(void) { return &s_song.patterns[s_pattern].tracks[s_track]; }
 static Step *step(void) { return &track()->steps[s_step]; }
 static void note_name(uint8_t note, char *out, size_t size) {
@@ -91,6 +98,7 @@ static void cancel_audio_timer(void) {
 }
 static void stop_audio(void) {
   bool was_playing = s_playing;
+  if(was_playing)hold_section();
   uint32_t wall=s_audio_wall_ms+audio_elapsed(s_queue_clock);
   s_playing = false; cancel_audio_timer(); speaker_stop(); s_pending = s_offset = s_prime_pending = 0;
   for(int t=0;t<TRACKS;++t)s_engine.arps[t].held=0;
@@ -107,7 +115,7 @@ static void stop_audio(void) {
 }
 static void speaker_finished(SpeakerFinishReason reason, void *ctx) {
   if (!s_playing) return;
-  s_playing = false; cancel_audio_timer(); s_pending = s_offset = s_prime_pending = 0;
+  hold_section();s_playing = false; cancel_audio_timer(); s_pending = s_offset = s_prime_pending = 0;
   APP_LOG(APP_LOG_LEVEL_WARNING, "Audio ended: %d", (int)reason);
   s_song.current = s_pattern; s_dirty = true;
   bool saved = save_song();
@@ -155,10 +163,10 @@ static void audio_pump(void *unused) {
   if (s_playing) s_audio_timer = app_timer_register(written?1:5, audio_pump, NULL);
 }
 static void toggle_play(void) {
-  if(s_phone_active||s_phone_pending){phone_stop();notice(save_song()?"Phone stopped / saved":"Save failed");return;}
+  if(s_phone_active||s_phone_pending){if(s_phone_active)hold_section();phone_stop();notice(save_song()?"Phone stopped / saved":"Save failed");return;}
   if(backup_busy()){notice("Wait for backup transfer");return;}
   if (s_playing) { stop_audio(); return; }
-  if(s_output){s_phone_session++;APP_LOG(APP_LOG_LEVEL_INFO,"Phone session: %lu",(unsigned long)s_phone_session);s_phone_pending=true;phone_send(7,s_pattern);phone_heartbeat(NULL);notice("Open phone player / enable audio");return;}
+  if(s_output){s_phone_session++;APP_LOG(APP_LOG_LEVEL_INFO,"Phone session: %lu",(unsigned long)s_phone_session);s_phone_pending=true;s_phone_queued=-1;s_phone_pattern=s_song.arrangement.mode?s_song.arrangement.slots[0].pattern:s_pattern;phone_send(7,s_pattern);phone_heartbeat(NULL);notice("Open phone player / enable audio");return;}
   /* Prepare one complete 32ms speaker refill before starting its clock.
      Cold engine setup must not consume the first hardware audio deadline. */
   s_song.current=s_pattern;engine_start(&s_engine,&s_song);s_engine.eco=s_eco;s_engine.solo=s_solo;s_engine.scope_track=s_screen==SCOPE?s_track:-1;
@@ -177,7 +185,7 @@ static void toggle_play(void) {
 static void choose_pattern(int pattern) {
   s_pattern = clamp(pattern, 0, PATTERNS - 1); s_dirty = true;
   if (s_playing) engine_queue(&s_engine, s_pattern);
-  else if(s_phone_active){phone_send(9,s_pattern);s_song.current=s_pattern;}
+  else if(s_phone_active){s_phone_queued=s_pattern==s_phone_pattern?-1:s_pattern;phone_send(9,s_pattern);s_song.current=s_pattern;}
   else s_song.current = s_pattern;
 }
 
@@ -197,9 +205,9 @@ static void header(GContext *ctx,int w,const char *title,GColor color){
   text(ctx,title,6,1,w-76,27,FONT_KEY_GOTHIC_18_BOLD,color);
   char pattern[8];int queued=s_playing?s_engine.queued:-1;
   if(queued>=0)snprintf(pattern,sizeof(pattern),"A%d>%d",s_engine.pattern+1,queued+1);
-  else if(s_phone_active&&s_phone_pattern!=s_pattern)snprintf(pattern,sizeof(pattern),"A%d>%d",s_phone_pattern+1,s_pattern+1);
-  else snprintf(pattern,sizeof(pattern),"A%d",s_pattern+1);
-  bool compact_pattern=queued>=0||(s_phone_active&&s_phone_pattern!=s_pattern);
+  else if(s_phone_active&&s_phone_queued>=0)snprintf(pattern,sizeof(pattern),"A%d>%d",s_phone_pattern+1,s_phone_queued+1);
+  else snprintf(pattern,sizeof(pattern),"A%d",view_pattern()+1);
+  bool compact_pattern=queued>=0||(s_phone_active&&s_phone_queued>=0);
   text(ctx,pattern,w-61,compact_pattern?5:2,34,24,compact_pattern?FONT_KEY_GOTHIC_14_BOLD:FONT_KEY_GOTHIC_18_BOLD,GColorLightGray);
   GColor status=s_phone_pending?GColorYellow:playing()?GColorMintGreen:GColorLightGray;
   graphics_context_set_stroke_color(ctx,status);graphics_context_set_stroke_width(ctx,1);
@@ -233,12 +241,12 @@ static void home_draw(GContext *ctx, int w, int h) {
       GPoint center=GPoint(16,y+9);graphics_draw_circle(ctx,center,4);graphics_draw_circle(ctx,center,1);
       for(int k=0;k<8;++k){int dx=k==0||k==4?0:k<4?1:-1,dy=k==2||k==6?0:k<2||k==7?-1:1;graphics_draw_line(ctx,GPoint(center.x+dx*5,center.y+dy*5),GPoint(center.x+dx*6,center.y+dy*6));}
       text(ctx,"SESSION",28,y-3,w-40,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?GColorCyan:GColorWhite);continue;}
-    Track *tr=&s_song.patterns[s_pattern].tracks[row];fill(ctx,GRect(5,s_expanded?top+5:y+3,2,s_expanded?34:14),s_accent[row],0);
+    int pattern=view_pattern();Track *tr=&s_song.patterns[pattern].tracks[row];fill(ctx,GRect(5,s_expanded?top+5:y+3,2,s_expanded?34:14),s_accent[row],0);
     engine_icon(ctx,tr->patch.instrument,10,s_expanded?top+5:y+3,s_accent[row]);char name[16];snprintf(name,sizeof(name),"%d %s",row+1,track_name(row));
     text(ctx,name,26,s_expanded?top+1:y-3,s_expanded?w-60:61,22,FONT_KEY_GOTHIC_18_BOLD,s_home==row?s_accent[row]:GColorWhite);
     text(ctx,tr->muted?"M":s_solo==row?"S":"",s_expanded?w-24:87,s_expanded?top+7:y+2,11,14,FONT_KEY_GOTHIC_09,GColorYellow);
     for(int n=0;n<STEPS;++n){int x=s_expanded?10+n*11+n/4:100+n*6,step_y=s_expanded?top+27:y+8;fill(ctx,GRect(x,step_y,s_expanded?9:4,s_expanded?11:5),tr->steps[n].velocity?s_accent[row]:GColorDarkGray,0);
-      if((s_playing&&s_engine.pattern==s_pattern&&s_engine.step==n)||(s_phone_active&&s_phone_pattern==s_pattern&&s_phone_step==n)){graphics_context_set_stroke_color(ctx,GColorWhite);graphics_draw_rect(ctx,GRect(x-1,step_y-2,s_expanded?11:6,s_expanded?15:9));}}
+      if((s_playing&&s_engine.pattern==pattern&&s_engine.step==n)||(s_phone_active&&s_phone_pattern==pattern&&s_phone_step==n)){graphics_context_set_stroke_color(ctx,GColorWhite);graphics_draw_rect(ctx,GRect(x-1,step_y-2,s_expanded?11:6,s_expanded?15:9));}}
   }
   scroll_bar(ctx,w,list,TRACKS+1);
   footer(ctx,w,h,"SELECT open / UP-DOWN track","Hold SELECT: play / stop");
@@ -291,7 +299,6 @@ static void grid_draw(GContext *ctx,int w,int h) {
 static bool eq_screen(void){return s_screen==TRACK_EQ||s_screen==MASTER_EQ;}
 static Equalizer *current_eq(void){return s_screen==MASTER_EQ?&s_song.master.eq:&track()->eq;}
 static int eq_field(int row){static const uint8_t fields[]={0,3,1,4,2,5,6};return fields[row];}
-static const char *eq_name(int row){static const char *names[]={"Low","Low mid","Mid","High mid","High","Preamp","Bypass","Low split","Low-mid split","High-mid split","High split"};return names[row];}
 static uint8_t s_effect;
 static int effect_field(int row){static const uint8_t start[]={0,3,6,8};return start[s_effect]+row;}
 static const uint8_t sound_fields[]={0,2,17,23,12,13,16,15,9};
@@ -307,7 +314,7 @@ static int engine_field(int row){
 static uint8_t perc_model(void){uint8_t i=track()->patch.instrument;return i==INST_KICK?2:i==INST_SNARE?3:i==INST_HAT?4:i==INST_TOM?1:track()->timbre.perc;}
 static int engine_rows(void){uint8_t i=engine_instrument();int n=engine_parameter_count(i);return (track()->patch.instrument==INST_ARP?6:0)+(n?n:i==INST_FM4||i==INST_FM?2:1);}
 static int field_row(Screen screen,int row){
-  if(screen==SESSION){static const uint8_t fields[]={15,9,10,0,1,2,3,4,5,17,6,7,8,11,12,16,18,13,14};return fields[row];}
+  if(screen==SESSION){static const uint8_t fields[]={15,9,10,0,1,2,3,4,5,17,6,7,8,11,12,16,18,19,13,14};return fields[row];}
   if(screen==TRACK){static const uint8_t fields[]={0,1,3,4,5,6,2};return fields[row];}
   if(screen==SOUND)return sound_fields[row];
   if(screen==EFFECT)return effect_field(row);
@@ -320,16 +327,15 @@ static int field_row(Screen screen,int row){
 static int sound_row(int field){for(unsigned i=0;i<sizeof(sound_fields);++i)if(sound_fields[i]==field)return i;return 0;}
 static int row_count(void) {
   switch(s_screen) { case TRACK:return 7; case DETAIL:return track()->patch.instrument==INST_CHORD?8:7; case SOUND:return track()->patch.instrument==INST_CHORD?8:9;case FILTER:return 4;
-    case HELP:return 11;case SESSION:return 19;case DEMO_LIST:return 3;case SONG_SLOT_LIST:return SONG_SLOTS;case SONG_SLOT:case SLOT_CONFIRM:case DEMO:return 2;case AMP_ENV:case FILTER_ENV:return 5;case VOICING:return track()->patch.instrument==INST_CHORD?7:8;case CHORD_EDIT:return 9;case LOCKS:return LOCK_COUNT*2;case PRESETS:return factory_preset_count()+USER_PRESETS;case ENGINE_SETTINGS:return engine_rows();case ARRANGE:return 3+CHAIN_SLOTS;case CHAIN_EDIT:return 2;case BACKUP:return 2; case MIXER:return TRACKS+1;case CHANNEL:return 5;case FX:return 5;case EFFECT:return s_effect==2?2:3;case DRIVE_SETTINGS:return 4;
+    case HELP:return 11;case SESSION:return 20;case DEMO_LIST:return 3;case SONG_SLOT_LIST:return SONG_SLOTS;case SONG_SLOT:case SLOT_CONFIRM:case DEMO:return 2;case AMP_ENV:case FILTER_ENV:return 5;case VOICING:return track()->patch.instrument==INST_CHORD?7:8;case CHORD_EDIT:return 9;case LOCKS:return LOCK_COUNT*2;case PRESETS:return factory_preset_count()+USER_PRESETS;case ENGINE_SETTINGS:return engine_rows();case ARRANGE:return 3+CHAIN_SLOTS;case CHAIN_EDIT:return 2;case BACKUP:return 2; case MIXER:return TRACKS+1;case CHANNEL:return 5;case FX:return 5;case EFFECT:return s_effect==2?2:3;case DRIVE_SETTINGS:return 4;
     case TRACK_EQ:case MASTER_EQ:return 11;case MASTER:case MASTER_COMP:case FM_OP:return 3;
     case OSC_LIST:return 5;
     case OSC_EDIT:return 5;case FM_MENU:case LFO_EDIT:return 6;case LFO_LIST:return 2;default:return 0; }
 }
 static void ui_label(int group,int row,char *label,size_t size){
- static const uint16_t offsets[]={0,19,25,28,33,40,51,54,57,62,69};
  if(!size)return;
  size_t count=size<24?size-1:23;
- resource_load_byte_range(resource_get_handle(RESOURCE_ID_UI_LABELS),(offsets[group]+row)*24,(uint8_t *)label,count);label[count]=0;
+ resource_load_byte_range(resource_get_handle(RESOURCE_ID_UI_LABELS),(UI_LABEL_OFFSETS[group]+row)*24,(uint8_t *)label,count);label[count]=0;
 }
 static void sound_row_text(int row,char *label,size_t lsize,char *value,size_t vsize){
     Patch *v=&track()->patch; if(row<19)ui_label(10,row,label,lsize);else label[0]=0;
@@ -368,15 +374,15 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
     ui_label(7,row,label,lsize);
     if(row==0)snprintf(value,vsize,"%d%%",s_song.master.level);else snprintf(value,vsize,">");
   } else if(s_screen==TRACK_EQ || s_screen==MASTER_EQ) {
-    snprintf(label,lsize,"%s",eq_name(row));const int8_t *bands=(const int8_t *)current_eq();
+    ui_label(11,row,label,lsize);const int8_t *bands=(const int8_t *)current_eq();
     if(row>=7)snprintf(value,vsize,"%u Hz",equalizer_frequency(current_eq(),row-7));else if(row==6)snprintf(value,vsize,"%s",bands[6]?"On":"Off");else snprintf(value,vsize,"%+d dB",bands[eq_field(row)]);
   } else if(s_screen==MASTER_COMP) {
     ui_label(6,row,label,lsize);
     const uint8_t *fields=(const uint8_t *)&s_song.master.compressor;
     if(row==2)snprintf(value,vsize,"%d.%02dx",(100+fields[row]*3)/100,(100+fields[row]*3)%100);
     else snprintf(value,vsize,"%d%%",fields[row]);
-  } else if(s_screen==DRIVE_SETTINGS){static const char *n[]={"Type","Drive","Tone","Mix"};snprintf(label,lsize,"%s",n[row]);const uint8_t *v=(const uint8_t *)&track()->drive;if(row==0)snprintf(value,vsize,"%s",drive_type_name(v[0]));else snprintf(value,vsize,"%d%%",v[row]);
-  } else if(s_screen==FX){static const char *n[]={"Chorus","Delay","Reverb","Compressor","Drive"};snprintf(label,lsize,"%s",n[row]);snprintf(value,vsize,">");
+  } else if(s_screen==DRIVE_SETTINGS){ui_label(12,row,label,lsize);const uint8_t *v=(const uint8_t *)&track()->drive;if(row==0)snprintf(value,vsize,"%s",drive_type_name(v[0]));else snprintf(value,vsize,"%d%%",v[row]);
+  } else if(s_screen==FX){ui_label(13,row,label,lsize);snprintf(value,vsize,">");
   } else if(s_screen==EFFECT) {
     Effects *fx=&track()->fx;const uint8_t *fields=(const uint8_t *)fx;
     ui_label(5,row,label,lsize);
@@ -399,7 +405,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
     if(s_screen==AMP_ENV){if(row==0)snprintf(value,vsize,"%s",f->amp_mode?"ADSR":"One shot");else if(row==1)snprintf(value,vsize,"%d ms",1+track()->patch.attack*4);else if(row==2)snprintf(value,vsize,"%d ms",10+track()->patch.decay*10);else snprintf(value,vsize,row==3?"%d%%":"%d ms",row==3?f->sustain:f->release*20);}
     else {int v[]={f->filter_amount,1+f->filter_attack*4,10+f->filter_decay*10,f->filter_sustain,f->filter_release*20};snprintf(value,vsize,row==0?"%+d%%":row==3?"%d%%":"%d ms",v[row]);}
   } else if(s_screen==VOICING){
-    Workflow *f=&track()->workflow;static const char *n[]={"Voice mode","Polyphony","Glide","Glide mode","Chord enabled","Quality","Inversion","Voicing"};snprintf(label,lsize,"%s",n[row]);
+    Workflow *f=&track()->workflow;ui_label(14,row,label,lsize);
     static const char *m[]={"Mono","Legato","Poly"};
     if(row==0)snprintf(value,vsize,"%s",m[f->voice_mode]);
     if(row==1)snprintf(value,vsize,"%d",f->polyphony);
@@ -418,7 +424,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
     static const char *n[]={"Resonance","Level","Pitch shift","FM amount","Pulse width","Delay wet"};int l=row/2;snprintf(label,lsize,"%s%s",n[l],row%2?"":" on");if(row%2)snprintf(value,vsize,l==LOCK_PITCH?"%+d st":"%d",step()->locks[l]);else snprintf(value,vsize,"%s",step()->lock_mask&(1<<l)?"On":"Off");
   } else if(s_screen==ENGINE_SETTINGS){
     uint8_t instrument=engine_instrument();
-    if(track()->patch.instrument==INST_ARP && row<6){static const char *names[]={"Source","Rate","Direction","Octaves","Gate","Latch"};snprintf(label,lsize,"%s",names[row]);Arpeggiator *a=&track()->arp;
+    if(track()->patch.instrument==INST_ARP && row<6){ui_label(15,row,label,lsize);Arpeggiator *a=&track()->arp;
       if(row==0)snprintf(value,vsize,"%s",arp_source_name(a->source));else if(row==1)snprintf(value,vsize,"%s",arp_rate_name(a->rate));else if(row==2)snprintf(value,vsize,"%s",arp_direction_name(a->direction));else if(row==3)snprintf(value,vsize,"%d",a->octaves);else if(row==4)snprintf(value,vsize,"%d%%",a->gate);else snprintf(value,vsize,"%s",a->latch?"On":"Off");}
     else{
       if(track()->patch.instrument==INST_ARP)row-=6;
@@ -485,6 +491,7 @@ static void row_text(int row,char *label,size_t lsize,char *value,size_t vsize) 
       case 5:snprintf(value,vsize,"%s",s_dirty?"Unsaved":"Saved");break;
       case 6:snprintf(value,vsize,"A%d",s_copy_to+1);break;
       case 12:snprintf(value,vsize,"%s",s_output?"Phone":"Watch");break;
+      case 19:snprintf(value,vsize,"%s",s_pattern_sounds?"On":"Off");break;
       case 18:snprintf(value,vsize,"%s",s_expanded?"Expanded":"Condensed");break;
       case 16:snprintf(value,vsize,"%s",s_eco?"On":"Off");break;
       case 13:snprintf(value,vsize,"%s",s_touch_enabled?"On":"Off");break;
@@ -501,10 +508,10 @@ static void list_draw(GContext *ctx,int w,int h) {
   else if(s_screen==SONG_SLOT_LIST)snprintf(title,sizeof(title),"SONG SLOTS");
   else if(s_screen==SONG_SLOT)snprintf(title,sizeof(title),"SONG SLOT %d",s_song_slot+1);
   else if(s_screen==SLOT_CONFIRM)snprintf(title,sizeof(title),"%s SLOT %d?",s_slot_action?"LOAD":"OVERWRITE",s_song_slot+1);
-  else if(s_screen==EFFECT){static const char *n[]={"CHORUS","DELAY","REVERB","COMPRESSOR"};snprintf(title,sizeof(title),"%s",n[s_effect]);}
+  else if(s_screen==EFFECT){ui_label(16,s_effect,title,sizeof(title));}
   else if(s_screen==FILTER)snprintf(title,sizeof(title),"%d %s / FILTER",s_track+1,track_name(s_track));
   else if(s_screen==ENGINE_SETTINGS)snprintf(title,sizeof(title),"%s",track()->patch.instrument==INST_ARP?"ARPEGGIATOR":track()->patch.instrument==INST_WAVETABLE?"WAVETABLE":track()->patch.instrument==INST_PLUCK?"PLUCK":"ENGINE SETTINGS");
-  else if(s_screen>=AMP_ENV){static const char *n[]={"AMP ENVELOPE","FILTER ENVELOPE","VOICE / CHORD","CHORD VOICING","STEP LOCKS","PRESETS","ARRANGEMENT","CHAIN SLOT","PHONE BACKUP"};snprintf(title,sizeof(title),"%s",n[s_screen-AMP_ENV]);}
+  else if(s_screen>=AMP_ENV){ui_label(17,s_screen-AMP_ENV,title,sizeof(title));}
   else if(s_screen==SESSION) snprintf(title,sizeof(title),"SESSION");
   else if(s_screen==MASTER)snprintf(title,sizeof(title),"MASTER");
   else if(s_screen==MASTER_EQ)snprintf(title,sizeof(title),"MASTER / EQ");
@@ -533,7 +540,7 @@ static void list_draw(GContext *ctx,int w,int h) {
     text(ctx,value,109,y-1,w-121,22,FONT_KEY_GOTHIC_18_BOLD,selected&&!s_editing?GColorCyan:color);
   }
   scroll_bar(ctx,w,list,total);
-  footer(ctx,w,h,s_editing?"UP/DOWN value / SELECT done":s_screen==DEMO?"Replaces song; Undo available":s_screen==PRESETS?"Hold UP: overwrite user slot":(s_screen==TRACK_EQ||s_screen==MASTER_EQ)?"Crossovers: 250 Hz / 2.5 kHz":s_screen==OSC_LIST?"Analog / SELECT edit or open":s_screen==OSC_EDIT?"Tap wave / SELECT edit":s_screen==FM_MENU?"FM4 / SELECT edit or open":(s_screen==LFO_LIST)?"SELECT LFO / BACK returns":"UP/DOWN field / SELECT edit","Hold SELECT: play / stop");
+  footer(ctx,w,h,s_editing?"UP/DOWN value / SELECT done":s_screen==SESSION&&field_row(SESSION,s_row)==19?"Off: edit all / On: this pattern":s_screen==DEMO?"Replaces song; Undo available":s_screen==PRESETS?"Hold UP: overwrite user slot":(s_screen==TRACK_EQ||s_screen==MASTER_EQ)?"Crossovers: 250 Hz / 2.5 kHz":s_screen==OSC_LIST?"Analog / SELECT edit or open":s_screen==OSC_EDIT?"Tap wave / SELECT edit":s_screen==FM_MENU?"FM4 / SELECT edit or open":(s_screen==LFO_LIST)?"SELECT LFO / BACK returns":"UP/DOWN field / SELECT edit","Hold SELECT: play / stop");
 }
 static void envelope_draw(GContext *ctx,int w,int h){
  bool amp=s_screen==AMP_ENV;Workflow *wf=&track()->workflow;
@@ -601,11 +608,22 @@ static void change_sound_field(int row,int delta){
       case 18:track()->timbre.filter=clamp(track()->timbre.filter+delta,0,FILTER_COUNT-1);break;
     }
 }
+static bool sound_edit_screen(void){
+ switch(s_screen){
+ case SOUND:case FILTER:case AMP_ENV:case FILTER_ENV:case VOICING:case CHORD_EDIT:case ENGINE_SETTINGS:case OSC_LIST:case OSC_EDIT:case FM_MENU:case FM_OP:case LFO_EDIT:case DRIVE_SETTINGS:case EFFECT:case TRACK_EQ:return true;
+ case CHANNEL:return s_row==0;
+ case DETAIL:return field_row(DETAIL,s_row)==7;
+ default:return false;
+ }
+}
 static void change_value(int delta) {
   int row=field_row(s_screen,s_row);
+  if(s_screen==SESSION && row==19){s_pattern_sounds=delta>0;preferences_save();return;}
   if(s_screen==SESSION && row==18){s_expanded=delta>0;preferences_save();return;}
   if(s_screen==SESSION && row==16){if(s_playing)stop_audio();s_eco=delta>0;preferences_save();return;}
-  if(s_screen==SESSION && row>=12 && row<=13){if(row==12){if(s_playing)stop_audio();phone_stop();s_output=delta>0;}else{s_touch_enabled=delta>0;touch_apply();}preferences_save();return;}
+  if(s_screen==SESSION && row>=12 && row<=13){if(row==12){if(s_playing)stop_audio();if(s_phone_active)hold_section();phone_stop();s_output=delta>0;}else{s_touch_enabled=delta>0;touch_apply();}preferences_save();return;}
+  bool shared=sound_edit_screen()&&!s_pattern_sounds;PatchData previous;
+  if(shared)patch_get(&previous,track());
   s_dirty=true;
   if(s_screen==DETAIL) {
     Step *st=step();
@@ -669,6 +687,7 @@ static void change_value(int delta) {
       case 6:s_copy_to=clamp(s_copy_to+delta,0,PATTERNS-1);break;
     }
   }
+  if(shared)track_sound_edit(&s_song,s_pattern,s_track,false,&previous);
 }
 static void direction(ClickRecognizerRef recognizer,void *ctx) {
   if(backup_busy())return;
@@ -697,6 +716,7 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
   int row=field_row(s_screen,s_row);
   switch(s_screen) {
     case HOME:
+      s_pattern=view_pattern();
       if(s_home==TRACKS)enter(SESSION);
       else {s_track=s_home;enter(TRACK);}break;
     case TRACK:
@@ -718,7 +738,7 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
     case VOICING:if(row==7)enter(CHORD_EDIT);else begin_edit();break;
     case DETAIL:if(row==6)enter(LOCKS);else begin_edit();break;
     case BACKUP:if(s_playing){notice("Stop before backup");break;}if(row)notice("Open phone app settings");else backup_export();break;
-    case PRESETS:storage_checkpoint(&s_song,&s_io);if(row<factory_preset_count())factory_preset_apply(track(),row);else {int i=row-factory_preset_count();if(s_song.preset_mask&(1<<i))patch_set(track(),&s_song.presets[i]);else{patch_get(&s_song.presets[i],track());s_song.preset_mask|=1<<i;}}s_dirty=true;phone_sync();notice("Preset applied / user slot saved");break;
+    case PRESETS:storage_checkpoint(&s_song,&s_io);if(row<factory_preset_count()){factory_preset_apply(track(),row);sound_edited();}else {int i=row-factory_preset_count();if(s_song.preset_mask&(1<<i)){patch_set(track(),&s_song.presets[i]);sound_edited();}else{patch_get(&s_song.presets[i],track());s_song.preset_mask|=1<<i;}}s_dirty=true;phone_sync();notice("Preset applied / user slot saved");break;
     case ARRANGE:if(row>=3){s_slot=row-3;enter(CHAIN_EDIT);}else begin_edit();break;
     case ENGINE_SETTINGS:{int engine_row=row-(track()->patch.instrument==INST_ARP?6:0);int field=engine_field(engine_row);
       if(engine_row>=0 && !engine_parameter_count(engine_instrument()) && field==20)enter(OSC_LIST);
@@ -735,7 +755,7 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
       if(row==0)begin_edit();else enter(row==1?MASTER_EQ:MASTER_COMP);break;
     case CHANNEL:
       if(row==0)begin_edit();
-      else if(row==1){storage_checkpoint(&s_song,&s_io);track()->muted=!track()->muted;s_dirty=true;phone_sync();}
+      else if(row==1){storage_checkpoint(&s_song,&s_io);track()->muted=!track()->muted;track_mute_edit(&s_song,s_pattern,s_track,s_pattern_sounds);s_dirty=true;phone_sync();}
       else if(row==2){s_solo=s_solo==s_track?-1:s_track;s_engine.solo=s_solo;phone_sync();}
       else if(row==3){s_fx_from_track=false;enter(FX);}
       else {s_eq_from_track=false;enter(TRACK_EQ);}
@@ -777,7 +797,7 @@ static void select_click(ClickRecognizerRef recognizer,void *ctx) {
       else if(row==14)enter(DEMO_LIST);
       else if(row==17){if(s_playing)stop_audio();phone_stop();enter(SONG_SLOT_LIST);}
       else if(row==15)enter(MIXER);
-      else if(row==12||row==13||row==16||row==18)s_editing=true;
+      else if(row==12||row==13||row==16||row==18||row==19)s_editing=true;
       else begin_edit();
       break;
     default:break;
@@ -828,7 +848,7 @@ static void back_click(ClickRecognizerRef recognizer,void *ctx) {
     case BACKUP:enter(SESSION);s_row=13;break;
     case HELP:enter(SESSION);s_row=12;break;
     case DEMO:enter(DEMO_LIST);s_row=s_demo;break;
-    case DEMO_LIST:enter(SESSION);s_row=18;break;
+    case DEMO_LIST:enter(SESSION);s_row=19;break;
     case SONG_SLOT_LIST:enter(SESSION);s_row=9;break;
     case SONG_SLOT:enter(SONG_SLOT_LIST);s_row=s_song_slot;break;
     case SLOT_CONFIRM:enter(SONG_SLOT);s_row=s_slot_action;break;
@@ -852,14 +872,17 @@ static uint32_t control_number(DictionaryIterator *it,int key){Tuple *t=dict_fin
 static void phone_received(DictionaryIterator *it){
  if(control_number(it,2)!=s_phone_session||!s_output)return;
  int op=control_number(it,1),status=control_number(it,7);
- if(op==10){if(status==1&&s_phone_pending){s_phone_pending=false;s_phone_active=true;notice("Phone playing");}else if(status==0){phone_stop();notice(save_song()?"Phone stopped / saved":"Save failed");}}
- if(op==11&&s_phone_active){s_phone_step=control_number(it,3)%STEPS;s_phone_pattern=control_number(it,4)%PATTERNS;Tuple *data=dict_find(it,6);if(data&&data->type==TUPLE_BYTE_ARRAY&&data->length==64)memcpy(s_phone_scope,data->value->data,64);redraw();}
+ if(op==10){if(status==1&&s_phone_pending){s_phone_pending=false;s_phone_active=true;notice("Phone playing");}else if(status==0){if(s_phone_active)hold_section();phone_stop();notice(save_song()?"Phone stopped / saved":"Save failed");}}
+ if(op==11&&s_phone_active){s_phone_step=control_number(it,3)%STEPS;s_phone_pattern=control_number(it,4)%PATTERNS;if(s_phone_queued==s_phone_pattern)s_phone_queued=-1;Tuple *data=dict_find(it,6);if(data&&data->type==TUPLE_BYTE_ARRAY&&data->length==64)memcpy(s_phone_scope,data->value->data,64);redraw();}
 }
 static void touch_value(int field,int x,int y){
- if(eq_screen()){if(field>=8)eq_drag_frequency(current_eq(),field-8,x,layer_get_bounds(s_layer).size.w);else{int band=field-1,w=layer_get_bounds(s_layer).size.w;eq_drag_band(current_eq(),&s_eq_touch_start,band,eq_band_x(&s_eq_touch_start,band,w)+x-s_touch_start.x,w);int8_t *bands=(int8_t *)current_eq();const int8_t *start=(const int8_t *)&s_eq_touch_start;bands[eq_field(band)]=clamp(start[eq_field(band)]+(s_touch_start.y-y)/2,-12,12);}s_dirty=true;return;}
+ bool shared=s_screen!=MASTER_EQ&&!s_pattern_sounds;PatchData previous;
+ if(shared)patch_get(&previous,track());
+ if(eq_screen()){if(field>=8)eq_drag_frequency(current_eq(),field-8,x,layer_get_bounds(s_layer).size.w);else{int band=field-1,w=layer_get_bounds(s_layer).size.w;eq_drag_band(current_eq(),&s_eq_touch_start,band,eq_band_x(&s_eq_touch_start,band,w)+x-s_touch_start.x,w);int8_t *bands=(int8_t *)current_eq();const int8_t *start=(const int8_t *)&s_eq_touch_start;bands[eq_field(band)]=clamp(start[eq_field(band)]+(s_touch_start.y-y)/2,-12,12);}if(shared)track_sound_edit(&s_song,s_pattern,s_track,false,&previous);s_dirty=true;return;}
  Workflow *wf=&track()->workflow;bool amp=s_screen==AMP_ENV;int attack=amp?track()->patch.attack:wf->filter_attack;int value=envelope_value(field,x,y,attack);
  if(amp){if(field==1)track()->patch.attack=value;if(field==2)track()->patch.decay=value;if(field==3)wf->sustain=value;if(field==4)wf->release=value;}
  else{if(field==1)wf->filter_attack=value;if(field==2)wf->filter_decay=value;if(field==3)wf->filter_sustain=value;if(field==4)wf->filter_release=value;}
+ if(shared)track_sound_edit(&s_song,s_pattern,s_track,false,&previous);
  s_dirty=true;
 }
 static void touch_received(const TouchEvent *event,void *context){
@@ -886,7 +909,7 @@ static void touch_received(const TouchEvent *event,void *context){
  }
  if(s_touch_drag)return;
  if(event->y<30&&event->x>=174){toggle_play();return;}
- if(s_screen==OSC_EDIT&&event->y>=31&&event->y<63){storage_checkpoint(&s_song,&s_io);AnalogOsc *osc=&track()->synth.oscillators[s_osc];osc->wave=(osc->wave+1)%WAVE_COUNT;s_dirty=true;phone_sync();redraw();return;}
+ if(s_screen==OSC_EDIT&&event->y>=31&&event->y<63){storage_checkpoint(&s_song,&s_io);AnalogOsc *osc=&track()->synth.oscillators[s_osc];osc->wave=(osc->wave+1)%WAVE_COUNT;sound_edited();s_dirty=true;phone_sync();redraw();return;}
  if(s_screen==SCOPE){select_click(NULL,NULL);return;}
  if(s_screen==HELP){if(event->y>=32){s_row=(s_row+1)%11;redraw();}return;}
  if(s_screen==GRID){int cell=grid_cell(event->x,event->y);if(cell>=0&&cell==grid_cell(s_touch_start.x,s_touch_start.y)){s_step=cell;storage_checkpoint(&s_song,&s_io);step()->velocity=step()->velocity?0:100;s_dirty=true;phone_sync();redraw();}return;}
@@ -897,8 +920,8 @@ static void touch_received(const TouchEvent *event,void *context){
  else if(s_screen==AMP_ENV||s_screen==FILTER_ENV){row=editor_list_hit(env_layout(),event->y,5);}
  else if(s_screen!=HELP&&s_screen!=SCOPE){row=editor_list_hit(menu_layout(),event->y,row_count());}
  if(row>=0&&row<row_count()){
-  if(row==s_row&&s_screen==SESSION){int field=field_row(SESSION,row);if(field==12||field==13||field==16||field==18){change_value((field==12?s_output:field==16?s_eco:field==18?s_expanded:s_touch_enabled)?-1:1);s_editing=false;redraw();return;}}
-  if(row==s_row&&s_screen==AMP_ENV&&row==0){storage_checkpoint(&s_song,&s_io);track()->workflow.amp_mode=!track()->workflow.amp_mode;s_dirty=true;s_editing=false;phone_sync();redraw();return;}
+  if(row==s_row&&s_screen==SESSION){int field=field_row(SESSION,row);if(field==12||field==13||field==16||field==18||field==19){change_value((field==12?s_output:field==16?s_eco:field==18?s_expanded:field==19?s_pattern_sounds:s_touch_enabled)?-1:1);s_editing=false;redraw();return;}}
+  if(row==s_row&&s_screen==AMP_ENV&&row==0){storage_checkpoint(&s_song,&s_io);track()->workflow.amp_mode=!track()->workflow.amp_mode;sound_edited();s_dirty=true;s_editing=false;phone_sync();redraw();return;}
   if(row==s_row)select_click(NULL,NULL);else{s_row=row;s_editing=false;redraw();}
  }
 }
@@ -909,7 +932,7 @@ static void touch_apply(void){
 }
 static void touch_appear(Window *window){(void)window;touch_apply();}
 static void disappear(Window *window) {
-  touch_service_unsubscribe();phone_stop();
+  touch_service_unsubscribe();if(s_phone_active)hold_section();phone_stop();
   if(s_playing) stop_audio();
   else if(!save_song()) APP_LOG(APP_LOG_LEVEL_ERROR,"Save on exit failed");
 }
@@ -931,7 +954,7 @@ static void init(void) {
   window_set_click_config_provider(s_window,clicks);
   window_set_window_handlers(s_window,(WindowHandlers){.load=load,.unload=unload,.disappear=disappear,.appear=touch_appear});
   window_set_touch_bridge_disabled(s_window,true);
-  int prefs=persist_read_int(900);if((prefs&0xffff0000)==0x50470000){s_output=(prefs>>1)&1;s_touch_enabled=prefs&1;s_eco=(prefs>>2)&1;s_expanded=(prefs>>3)&1;}
+  int prefs=persist_read_int(900);if((prefs&0xffff0000)==0x50470000){s_output=(prefs>>1)&1;s_touch_enabled=prefs&1;s_eco=(prefs>>2)&1;s_expanded=(prefs>>3)&1;s_pattern_sounds=(prefs>>4)&1;}
   speaker_set_finish_callback(speaker_finished,NULL);
   window_stack_push(s_window,true);
 }

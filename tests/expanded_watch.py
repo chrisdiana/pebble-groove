@@ -33,7 +33,7 @@ try:
  shot('view-condensed-home')
  click('up');click('select');click('down',16);shot('view-setting-condensed')
  click('select');click('up');click('select');shot('view-setting-expanded')
- click('down');click('select');click('up');click('select');click('back');shot('view-expanded-home-tail')
+ click('down',2);click('select');click('up');click('select');click('back');shot('view-expanded-home-tail')
  click('down');shot('view-expanded-home')
  # Tall third row selects Chords, then opens the Chords Track menu.
  tap(40,145);tap(40,145);shot('view-expanded-track')
