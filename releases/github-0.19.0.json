@@ -1,0 +1,27 @@
+{
+  "version": "0.19.0",
+  "tag": "v0.19.0",
+  "release_url": "https://github.com/chrisdiana/pebble-groove/releases/tag/v0.19.0",
+  "published_at": "2026-12-12T03:25:14Z",
+  "source_commit": "f8a7b95e6f1a913c5e8996b5a21139c450c1c347",
+  "verified_downloads": [
+    {
+      "name": "pebble-groove-0.19.0.pbw",
+      "url": "https://github.com/chrisdiana/pebble-groove/releases/download/v0.19.0/pebble-groove-0.19.0.pbw",
+      "bytes": 207652,
+      "sha256": "02aeddd671dd99a053bfd1b4164462b1b8caa61b1c752596bf17b915f099273a"
+    },
+    {
+      "name": "PebbleGroove-0.19.0-SHA256SUMS.txt",
+      "url": "https://github.com/chrisdiana/pebble-groove/releases/download/v0.19.0/PebbleGroove-0.19.0-SHA256SUMS.txt",
+      "bytes": 180,
+      "sha256": "65d5556ada27eea9d53774381c7e8e66c8280bf57f3e35c50858a8e01fec8da3"
+    },
+    {
+      "name": "validation-0.19.0.json",
+      "url": "https://github.com/chrisdiana/pebble-groove/releases/download/v0.19.0/validation-0.19.0.json",
+      "bytes": 15612,
+      "sha256": "1dd4ec26de48ef8d0964f06a1ba98f8596e03cf7d086891f240c1cec73d70172"
+    }
+  ]
+}

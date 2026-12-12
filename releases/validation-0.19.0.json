@@ -16,7 +16,7 @@
     2500,
     5000
   ],
-  "status": "prepared; not uploaded or published",
+  "status": "published; public listing, download and artwork verified",
   "name": "PebbleGroove",
   "developer": "Chris Diana",
   "category": "tools",
@@ -36,6 +36,7 @@
     "PASS release emulator playback and navigation",
     "PASS visual review of store captures, icons and banner",
     "PASS clean exit; zero remaining app allocations",
+    "PASS physical watch installation confirmed",
     "PASS Home follows active song pattern and holds section on stop/restarts arrangement",
     "PASS watch follows phone progress and manual/natural stops",
     "PASS linked sound scope preserves sequences/locks and other tracks",
@@ -92,7 +93,6 @@
   "prior_functional_evidence": "ASan/UBSan native DSP/storage/EQ tests, active-EQ WASM/native parity, browser audio/files and QEMU Filter/FX/EQ walkthrough",
   "menu_source_sha256": "73ea1b9bd3c087aae87d95865c8c6c0e050d75663e0a0f96ae74e862fa0da968",
   "physical_device_checks_remaining": [
-    "Install this candidate on Pebble Time 2",
     "Validate foreground phone audio/headphone routing and native backup file pickers"
   ],
   "selected_screenshots": [
@@ -295,6 +295,110 @@
       "bytes": 1498974,
       "sha256": "c8569a2213bc86379a01c4f823cb1e3f01874ef76ddadc7954f2e57ceb684bdd"
     }
+  },
+  "publication": {
+    "app_id": "f764d05b13db437bad4a0173",
+    "listing_url": "https://apps.repebble.com/f764d05b13db437bad4a0173",
+    "version": "0.19.0",
+    "published_at": "2026-12-12T03:22:29.044",
+    "visibility": "listed",
+    "download_url": "https://appstore-api.repebble.com/api/assets/pbw/f764d05b13db437bad4a0173/0.19.0/e3c743e2-b460-45bf-89f0-370392005df9.pbw",
+    "download_sha256": "02aeddd671dd99a053bfd1b4164462b1b8caa61b1c752596bf17b915f099273a",
+    "download_matches_release": true,
+    "watch_installation_confirmed": true,
+    "description_preserved": true,
+    "description_sha256": "4a18943366f9c387240f87973a9feed683a8323920ec7a8ed703236b10395e1c",
+    "artwork_note": "Store optimizes PNG palettes; dimensions and visual similarity verified. Tour GIF is byte-identical.",
+    "verified_assets": [
+      {
+        "path": "screenshots/emery_overview.gif",
+        "url": "https://appstore-api.repebble.com/api/assets/screenshots/f764d05b13db437bad4a0173/emery/58cab83a-2d9d-488f-9fa5-843265e30dfb.gif",
+        "source_sha256": "2d5b428e012eaf49bfc3da919ba8bf50ee9d22b44db6d7ae4346eb88e6a71962",
+        "published_sha256": "2d5b428e012eaf49bfc3da919ba8bf50ee9d22b44db6d7ae4346eb88e6a71962",
+        "mean_absolute_rgb_error": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "screenshots/emery_sound.png",
+        "url": "https://appstore-api.repebble.com/api/assets/screenshots/f764d05b13db437bad4a0173/emery/f1ed5051-e032-4ff8-a38a-d96c4d1d518e.png",
+        "source_sha256": "52db4a1249e9eaca7584a4fa29988ecf31684722c61ade56c3d3d1289775b80b",
+        "published_sha256": "59d79f9285e68976667780cdc6dcbb5f769e8e5ea2611f65e1d7e3c37c3e8fff",
+        "mean_absolute_rgb_error": [
+          0.0019298245614035089,
+          0.007456140350877193,
+          0.024385964912280702
+        ]
+      },
+      {
+        "path": "screenshots/emery_waveform.png",
+        "url": "https://appstore-api.repebble.com/api/assets/screenshots/f764d05b13db437bad4a0173/emery/ff51744f-4db7-4282-aff5-81495b5c6cf9.png",
+        "source_sha256": "be57d6ea2304d5c54a44c690eecdea4b2515a419d3c0ba65756ea3499d235fca",
+        "published_sha256": "28b9244c00f50d5da93ffc47e6ef28751ca9027c43f9c6b720caf37a656c282b",
+        "mean_absolute_rgb_error": [
+          0.013464912280701754,
+          0.0002631578947368421,
+          0.0005263157894736842
+        ]
+      },
+      {
+        "path": "screenshots/emery_envelope.png",
+        "url": "https://appstore-api.repebble.com/api/assets/screenshots/f764d05b13db437bad4a0173/emery/3d6a66be-c610-4cfe-89fb-29ae655c72b7.png",
+        "source_sha256": "88d1805af311e5c691b527a04a1054b7309d2dabce3d1ef7cd1e43f02836147d",
+        "published_sha256": "2ba9f7d304541a434fd3725f7870aa817189f680ff0980467577c962b7c46f92",
+        "mean_absolute_rgb_error": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "path": "screenshots/emery_eq.png",
+        "url": "https://appstore-api.repebble.com/api/assets/screenshots/f764d05b13db437bad4a0173/emery/b75cef82-2045-4792-ba33-3c0244c89a7a.png",
+        "source_sha256": "a7b88a4e8a728794e3e04a43487fe76d72305582296aacfc5fbc87df8edb5ab6",
+        "published_sha256": "99ab3221da740ee2bbb99e0753faa4ed71217cb023713b61b6cddf661fd684d2",
+        "mean_absolute_rgb_error": [
+          0.0017543859649122807,
+          0.00010964912280701755,
+          0.00015350877192982457
+        ]
+      },
+      {
+        "path": "screenshots/banner.png",
+        "url": "https://appstore-api.repebble.com/api/assets/banners/f764d05b13db437bad4a0173/emery/983c291c-204e-40c4-a7bc-15c5cb013ab2.png",
+        "source_sha256": "0d45f75eb922bd1719e13c902456a124e111aa7a80e972ebb349f475e5234076",
+        "published_sha256": "580c0548b7f69f72dbe46cb193f69a62c6729fc7259b63dfe54fe96459b096a6",
+        "mean_absolute_rgb_error": [
+          0.11513888888888889,
+          0.11213541666666667,
+          0.1211501736111111
+        ]
+      },
+      {
+        "path": "resources/store/icon_80x80.png",
+        "url": "https://appstore-api.repebble.com/api/assets/icons/f764d05b13db437bad4a0173/small/a5be9395-ee5d-47ba-a189-468d14a15b1f.png",
+        "source_sha256": "0088b5691a8f225604f36ef8e824adef765e2a3adf5deff297ecd2f974bff7ee",
+        "published_sha256": "1ef252c2f0fb9032300d76e3c39061e2e186f02bb60c34cfca2749ab23ab0dd6",
+        "mean_absolute_rgb_error": [
+          0.28046875,
+          0.3990625,
+          0.4840625
+        ]
+      },
+      {
+        "path": "resources/store/icon_144x144.png",
+        "url": "https://appstore-api.repebble.com/api/assets/icons/f764d05b13db437bad4a0173/large/54264a31-8f8c-47a5-912f-edc531d98874.png",
+        "source_sha256": "ede2f83bab792b557bd08ceb51bb18bb7da89b6f80a4349083203c6b3d47e2ee",
+        "published_sha256": "a01c81dc9453a1147969f7b7deb0f5c0d6b4b62f50718304ca62a659103baae0",
+        "mean_absolute_rgb_error": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
   },
   "historical_native_demo_benchmark": [
     "Normal 240 seconds full demo: 0.962 s CPU wall, PCM hash 8a98cedd",

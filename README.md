@@ -4,7 +4,7 @@
 
 ![PebbleGroove](screenshots/banner.png)
 
-[Get PebbleGroove on the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173)
+[Get PebbleGroove on the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) · [GitHub release v0.19.0](https://github.com/chrisdiana/pebble-groove/releases/tag/v0.19.0)
 
 ## Features
 
