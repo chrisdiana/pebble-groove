@@ -12,6 +12,7 @@ stubs=r'''
 #include <stdio.h>
 #include <stdlib.h>
 #define APP_LOG(...) ((void)0)
+#define ARRAY_LENGTH(a) (sizeof(a)/sizeof(*(a)))
 enum {PCM_BLOCK_SAMPLES=256};
 static struct {uint64_t samples;bool finished;} s_engine;
 static int16_t s_pcm[512],fifo[4096];static int head,tail,used;

@@ -141,10 +141,11 @@ static void audio_pump(void *unused) {
     uint32_t bytes=s_prime_pending<sizeof(silence)?s_prime_pending:sizeof(silence);
     written=speaker_stream_write((uint8_t *)silence,bytes);s_prime_pending-=written;
   }else{
-    /* Short cooperative refills at low queue levels, larger blocks with reserve. */
+    /* Reuse the complete prefill buffer. Tiny refills spend more time yielding
+       and recover too slowly after a screen draw or scheduler stall. */
     if(!s_pending){
       uint32_t render_start=audio_clock_ms();
-      int samples=s_audio_queued>=1024?PCM_BLOCK_SAMPLES:PCM_BLOCK_SAMPLES/2;
+      int samples=ARRAY_LENGTH(s_pcm);
       engine_render(&s_engine,s_pcm,samples);
       uint32_t elapsed=audio_elapsed(render_start);
       if(elapsed>s_max_render_ms)s_max_render_ms=elapsed;
@@ -162,10 +163,11 @@ static void audio_pump(void *unused) {
   if(s_engine.finished){bool preview=s_audition;stop_audio();if(!preview)notice("Arrangement finished / saved");return;}
   ++s_pump_count;
   uint32_t elapsed=audio_elapsed(started);
-  if(s_pump_count==1)APP_LOG(APP_LOG_LEVEL_INFO,"Priming 128ms, then adaptive refills");
+  if(s_pump_count==1)APP_LOG(APP_LOG_LEVEL_INFO,"Priming 128ms, then 32ms refills");
   else if (elapsed > s_max_pump_ms) s_max_pump_ms = elapsed;
-  if (!s_prime_pending && ((!s_draw_samples && s_audio_queued>=512) ||
-      (s_audio_queued>=1024 && s_engine.samples-s_draw_samples>=3200))) { s_draw_samples = s_engine.samples; redraw(); }
+  /* Budget a slow frame plus the next refill and a scheduler delay. */
+  if (!s_prime_pending && s_audio_queued>=1536 &&
+      (!s_draw_samples || s_engine.samples-s_draw_samples>=3200)) { s_draw_samples = s_engine.samples; redraw(); }
   s_last_pump_end=audio_clock_ms();
   if (s_playing) s_audio_timer = app_timer_register(written?1:5, audio_pump, NULL);
 }

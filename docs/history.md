@@ -107,3 +107,9 @@ Watch playback now submits a 128 ms silent lead-in before its prepared first mus
 ### Chord banks and clean-slate songs (0.20.0)
 
 Added 100 chord banks / 1,200 supplied voicings across 34 styles, a 12-pad chord picker, chord names in the existing step grid, button/touch progression entry and finite watch-speaker auditions. Track bank choices follow linked/independent pattern sound settings and persist in slots, patches and v13 backups. Existing songs migrate with free chord mode intact. Session → Reset song has a Cancel-first confirmation, silent starter patterns, preserved slots/user presets/preferences and Undo recovery.
+
+### Playback recovery after slow frames (0.20.1)
+
+The previous pump switched to 128-sample refills when its queue estimate fell below 64 ms. A replay of 38 ms drawing work, 39 ms scheduling delays and periodic render spikes reproduced both speaker gaps and playhead refresh starvation: after the reserve fell, small refills recovered too slowly, and automatic redraws kept waiting for headroom. The 60-second regression produced 1,257 ms of unintended silence and a 58.8-second playhead hold.
+
+Playback now reuses all 512 samples of the existing PCM buffer for each render, reducing refill/timer overhead. Automatic frames require 96 ms of estimated queued audio to budget a slow draw, the next render and scheduling delay. Priming, sample rate, synth voices and effects are unchanged; there is no new PCM allocation. With a conservative 2,048-sample modeled speaker FIFO, all 16 render-spike phases pass a 60-second replay with exact PCM order, no silent gaps and playhead holds under 350 ms. Emulator validation exercises all 16 steps and Song pattern transitions. Physical listening is still needed to assess any remaining DSP overload in a particular song.

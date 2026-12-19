@@ -1,3 +1,1 @@
-Added 100 chord banks with 1,200 supplied voicings across 34 styles. Pick chords with large touch pads or buttons, write progressions in the existing step grid, and audition on the watch. Bank choices follow the track sound scope setting and persist in patches, slots and backups. Existing songs migrate with free chord mode preserved.
-
-Session now includes Reset song with a Cancel-first confirmation and Undo. Reset creates four empty starter patterns while preserving named song slots, user patches, speaker volume and device preferences.
+Improved audio refill scheduling after slow screen draws and system delays. Playback now reuses the complete existing PCM buffer to rebuild its audio reserve faster, addressing reproduced audio gaps and frozen Song-mode playhead updates without changing the sample rate, synth engines, voices or effects.

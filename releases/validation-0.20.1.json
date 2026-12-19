@@ -1,0 +1,50 @@
+{
+  "version": "0.20.1",
+  "status": "development candidate; not published",
+  "pbw": "releases/pebble-groove-0.20.1.pbw",
+  "pbw_bytes": 260811,
+  "pbw_sha256": "264dbd31f833a6d903e91f1764a24ef4928fda27701f7ebbb7a0f69de03a7949",
+  "saved_format_version": 13,
+  "packed_song_bytes": 8670,
+  "heap_capacity_bytes": 2384,
+  "change": "512-sample refills reuse the existing buffer; automatic redraws require 96ms estimated reserve",
+  "red_before_fix": [
+    "playhead: 5 redraws, longest freeze 58846 ms",
+    "replayed queue: 937936 music samples, 20112 unintended silent samples (1257.00 ms)",
+    "FAIL: playhead freezes for over 350 ms during playback"
+  ],
+  "checks": {
+    "stutter-green.txt": [
+      "playhead: 268 redraws, longest freeze 291 ms",
+      "replayed queue: 958240 music samples, 0 unintended silent samples (0.00 ms)",
+      "PASS: real pump maintains PCM order and no post-start gaps under render/draw/scheduler stalls",
+      "PASS: all 16 render-spike phases have uninterrupted PCM and playhead refresh gaps <=350 ms"
+    ],
+    "stutter-queue.txt": [
+      "replayed queue: 94320 music samples, 0 unintended silent samples (0.00 ms)",
+      "PASS: real pump maintains PCM order and no post-start gaps under render/draw/scheduler stalls",
+      "PASS: all 16 render-spike phases remain gap-free"
+    ],
+    "stutter-refresh.txt": [
+      "PASS: real audio pump refreshes playback state for full, partial and zero-return speakers; defers repeated redraws under load"
+    ],
+    "stutter-dsp-tests.txt": [
+      "PASS: validation, tempo/swing, bar queue, block invariance, mute/solo, pitch/locks, synth extremes, chorus/delay/reverb/compressor, FX isolation, chords, master level/compressor/EQ, track EQ response, eight-track stress"
+    ],
+    "stutter-watch-tests.txt": [
+      "Playhead: 80 changes, 16 step positions, 4 pattern labels, longest hold 0.286s",
+      "PASS: all 16 playhead positions across Song patterns, bounded refresh, stop holds section and clean exit"
+    ],
+    "stutter-large-queue.txt": [
+      "playhead: 270 redraws, longest freeze 272 ms",
+      "replayed queue: 958192 music samples, 0 unintended silent samples (0.00 ms)",
+      "PASS: real pump maintains PCM order and no post-start gaps under render/draw/scheduler stalls",
+      "PASS: all 16 render-spike phases have uninterrupted PCM and playhead refresh gaps <=350 ms"
+    ]
+  },
+  "emulator_exit": "zero remaining app allocations",
+  "physical_device_checks_remaining": [
+    "Listen to the affected song on Pebble Time 2"
+  ],
+  "publication": null
+}
