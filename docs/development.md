@@ -11,7 +11,7 @@ PebbleGroove keeps the same app UUID, so installing this PBW updates the existin
 - Migrated effects start bypassed to preserve the old arrangement.
 - Old saves are removed only after the new snapshot commits successfully.
 
-Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,634-byte** v12 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
+Older saves migrate automatically, retaining existing parameters and envelope mode. The current version uses a lossless **8,670-byte** v13 packed song, two checksummed banks with commit records written last, plus one Undo snapshot. Old v5 saves and user presets gain **Drive Off**. Together the snapshots use about 24 KiB, within the tested firmware's 1 MiB capacity. The previous bank remains valid through migration until the new commit succeeds. Delay's µ-law storage makes echoes slightly different from older PCM fixtures: the v0.3 fixture measures **0.109% RMS difference**. Stop or exit normally to save; force-quitting before saving can lose recent edits.
 
 ## Build and install
 
@@ -26,7 +26,7 @@ pebble install --cloudpebble build/pebble-groove.pbw
 
 The bundle includes the watchapp, foreground phone player and native file-access helper. Playback remains mono 16 kHz. The stopped audio engine lends memory to load/import/save operations; live Undo checkpoints stream one chunk at a time so they never overwrite audio state. See the release validation file for the measured watch memory footprint and test results.
 
-The latest committed installable bundle is [releases/pebble-groove-0.19.0.pbw](../releases/pebble-groove-0.19.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
+The latest development bundle is [releases/pebble-groove-0.20.0.pbw](../releases/pebble-groove-0.20.0.pbw). Open it with the Pebble mobile app, or build `build/pebble-groove.pbw` from source. Older builds and raw recordings remain local and are excluded from Git.
 
 ## Tests and previews
 
@@ -38,7 +38,7 @@ sh tests/run.sh
 
 Native tests run the actual DSP, editor geometry and storage code under AddressSanitizer/UndefinedBehaviorSanitizer. They cover timing at every supported tempo, swing, block-size invariance, eight-track output, extended chords, all four effects, effect isolation and tails, mute/solo, extreme settings, EQ frequency response, exact flat EQ bypass, digital master level, unclipped-bus compression, maximum EQ/makeup headroom, lossless save round trips, every interrupted-write position, corrupted-bank fallback, storage quota, and migration from real v0.1/v0.2/v0.3/v0.4 save fixtures. Additional synthesis tests check v0.3 audio regression within 1% RMS after echo compression, oscillator tuning/mixing, FM algorithms/feedback, all LFO routes and timing/retrigger, block invariance with active modulation, measured PolyBLEP alias reduction, and eight fully loaded Analog/FM4 engines.
 
-`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](../docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](../releases/validation-0.19.0.json) identifies the tested bundle and source.
+`artifacts/demo.wav` (generated locally) is a 16-second render of the four new eight-track patterns. Screenshots and [artifacts/preview.gif](../docs/previews/preview.gif) are from the Time 2 emulator. `artifacts/synthesis-audio.wav` (generated locally) records actual emulator audio during Analog/FM4/LFO editing; [artifacts/validation.json](../releases/validation-0.20.0.json) identifies the tested bundle and source.
 
 For an isolated emulator that does not disturb another project:
 
@@ -81,3 +81,6 @@ The build rejects stale phone DSP/page assets. Browser tests exercise foreground
 The 0.17.0 publishing kit includes listing copy, release notes, a launcher icon, both store icons, five native-size screenshots and a banner. See [PUBLISHING.md](../PUBLISHING.md) for assets, verification details and the submission command. This candidate is prepared locally; it has not been published.
 
 Fixed watch menu labels are packed into flash resources from `resources/ui-labels.json`. Run `python3 tools/build_ui_labels.py` after editing them; the watch build checks for stale resources.
+
+
+Chord banks are compiled from `resources/chord-banks.json` by `python3 tools/build_chord_banks.py`. The watch reads compact note/name records from flash only when selecting or triggering a chord; native and WASM use the same generated note table. Bank 0 preserves legacy free-chord audio. v13 adds one bank byte per track and user preset; v1–v12 imports default it to zero. Rebuild generated assets in order: chord banks, demos, blank song, phone player, then `pebble build`. Menu-only inlining is restricted to retain RAM headroom; DSP optimization flags are unchanged.

@@ -79,7 +79,7 @@ static bool track_patch_valid(const Track *tr){
         v->resonance > 100 || v->fm > 100 || v->ratio < 1 || v->ratio > 8 ||
         v->level > 100 || v->tune < -24 || v->tune > 24 || v->chord >= CHORD_COUNT) return false;
     if(tr->drive.type>=DRIVE_TYPE_COUNT || tr->drive.amount>100 || tr->drive.tone>100 || tr->drive.mix>100)return false;
-    if(tr->timbre.sub>100 || tr->timbre.noise>100 || tr->timbre.filter>=FILTER_COUNT || tr->timbre.perc>4)return false;
+    if(tr->timbre.sub>100 || tr->timbre.noise>100 || tr->timbre.filter>=FILTER_COUNT || tr->timbre.perc>4 || tr->timbre.bank>100)return false;
     if(!eq_valid(&tr->eq) || !synthesis_valid(&tr->synth) || !workflow_valid(&tr->workflow) || !arp_valid(&tr->arp))return false;
     const uint8_t *fx=(const uint8_t *)&tr->fx;
     for(size_t i=0;i<sizeof(tr->fx);++i) if(fx[i]>100) return false;
@@ -143,7 +143,7 @@ static int following_pattern(const Engine *e){
   return pattern;
 }
 static void trigger_notes(Engine *e,int t,const Track *tr,const Step *st,int note,uint32_t gate,bool arpeggiated){
-    int8_t intervals[7]={0};int tones=(!arpeggiated && (tr->patch.instrument==INST_CHORD || tr->workflow.chord_enabled))?chord_intervals(tr->patch.chord,&tr->workflow,intervals):1;
+    int8_t intervals[7]={0};int tones=1;if(!arpeggiated && (tr->patch.instrument==INST_CHORD || tr->workflow.chord_enabled)){int root=st->note;tones=track_chord(tr,st->note,intervals,&root);note+=root-st->note;}
     bool internal=!arpeggiated && tr->patch.instrument==INST_CHORD;int cap=tr->workflow.voice_mode==VOICE_POLY?tr->workflow.polyphony:1;
     if(!internal && tones>cap)cap=tones;
     if(tr->workflow.voice_mode!=VOICE_POLY)for(int i=0;i<EXTRA_VOICES;++i)if(e->extra[i].track==t)e->extra[i].voice.velocity=0;
@@ -167,6 +167,13 @@ static void trigger_notes(Engine *e,int t,const Track *tr,const Step *st,int not
         else if(v->patch.instrument==INST_ANALOG3 || v->patch.instrument==INST_FM4){memcpy(v->osc_phase,previous.osc_phase,sizeof(v->osc_phase));memcpy(v->op_phase,previous.op_phase,sizeof(v->op_phase));}}
     }
     e->last_pitch[t]=note*100;synthesis_retrigger(e,t);
+}
+void engine_audition(Engine *e,int t,int step,int pattern){
+ e->pattern=pattern;e->step=step;e->song_done=1;e->remaining=SAMPLE_RATE*2;e->step_span=e->remaining;e->solo=t;
+ const Track *tr=&e->song->patterns[pattern].tracks[t];const Step *st=&tr->steps[step];
+ int note=st->note;
+ if(tr->patch.instrument==INST_ARP){int8_t intervals[7];track_chord(tr,st->note,intervals,&note);}
+ trigger_notes(e,t,tr,st,note+tr->patch.tune+((st->lock_mask&(1<<LOCK_PITCH))?st->locks[LOCK_PITCH]:0),SAMPLE_RATE/2,tr->patch.instrument==INST_ARP);
 }
 void engine_trigger_arp(Engine *e,int t,const Track *tr,const Step *st,int note,uint32_t gate){trigger_notes(e,t,tr,st,note,gate,true);}
 static void advance(Engine *e) {

@@ -65,3 +65,12 @@ int32_t pluck_sample(Engine *e,Voice *v,int t){
   v->noise_low+=(value-v->noise_low)*(256-damping*2)/256;
   return v->noise_low;
 }
+
+#include "chord_banks_data.h"
+int track_chord(const Track *tr,int step_note,int8_t out[MAX_CHORD_NOTES],int *root){
+ if(!tr->timbre.bank || tr->timbre.bank>CHORD_BANK_COUNT)return chord_intervals(tr->patch.chord,&tr->workflow,out);
+ uint8_t raw[5];bank_read(tr->timbre.bank,step_note%12,raw);
+ *root=raw[1]+(step_note/12-5)*12;
+ for(int i=0;i<raw[0];++i)out[i]=raw[i+1]-raw[1];
+ return raw[0];
+}

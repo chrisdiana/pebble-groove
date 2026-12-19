@@ -45,6 +45,14 @@ def build(ctx):
     if subprocess.call([sys.executable, 'tools/build_ui_labels.py', '--check']):
         ctx.fatal('UI labels are stale: run python3 tools/build_ui_labels.py')
 
+    with open('resources/data/blank.json') as blank_file:
+        blank = json.load(blank_file)
+    for group in blank.values():
+        for filename, digest in group.items():
+            with open(filename, 'rb') as source_file:
+                if hashlib.sha256(source_file.read()).hexdigest() != digest:
+                    ctx.fatal('Blank song is stale: run python3 tools/build_blank.py')
+
     build_worker = os.path.exists('worker_src')
     binaries = []
 

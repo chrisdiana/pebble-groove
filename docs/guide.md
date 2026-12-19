@@ -47,7 +47,7 @@ Each step has a note (C0–C7), velocity (0–127; zero means rest), cutoff lock
 
 **Session → Backup → Send to phone** captures a song snapshot. In PebbleGroove’s settings in the phone app, use **Get song from watch**, then **Save backup file** and choose a folder. **Import backup file** opens a file picker and restores a validated JSON backup to the watch. The phone app asks for access only to the file or folder you choose. A text fallback remains under Text fallback for older workflows. Song transfers stop watch playback; restoring stops phone playback as well.
 
-Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v12 (8,634 bytes)**, with v5–v11 JSON import and v1–v11 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
+Backups include all patterns, tracks, patches, FX/EQ/master, arrangement and user presets. Transfers acknowledge offsets and retry; invalid or incomplete imports leave the song unchanged. The current format is **v13 (8,670 bytes)**, with v5–v12 JSON import and v1–v12 on-watch save migration. Audio output and touch are device preferences and are not changed by importing a song.
 
 ## Phone output and touch
 
@@ -103,3 +103,22 @@ In Song mode, Home follows the pattern currently playing, including its step str
 Turn **Pattern sounds On** to edit sounds and levels independently in each pattern, as in earlier releases. This is a saved device editing preference and is excluded from song backups. Changing it alone does not alter any song data or replace Undo. Existing songs, demos, imports and slot loads retain their stored pattern sounds; with the option Off, editing a track or applying a preset copies that track’s complete sound settings to the other patterns. Saving a user-preset slot does not change other patterns. One Undo restores the whole linked edit.
 
 [Pattern sounds setting](../screenshots/emery_pattern_sounds.png) · [Home following a song](../screenshots/emery_song_follow.png).
+
+## Chord banks and progressions
+
+![Chord bank picker](previews/chord-banks.png)
+
+Open **Chords → Chord banks**, choose a style, then a bank. There are 34 styles, 100 banks and 1,200 supplied voicings, including Pop, Jazz, Synthwave, House, Neo Soul, Cinematic and interval stacks. Each bank has 12 chord pads. The supplied note pitches determine playback; their original chord labels are retained even where a label and its notes differ.
+
+- UP/DOWN chooses a pad; SELECT writes that chord to the selected step and auditions it on the watch when stopped. Existing velocity, gate, ties and locks stay intact; a rest becomes a hit.
+- Hold DOWN to advance to the next step. With touch enabled, tap a chord pad to write it and swipe left/right to move between steps.
+- BACK returns to the same 16-step grid, now showing chord names. Hold UP on a step to reopen its chord picker; with touch, tap a grid cell to open it. Physical SELECT on the grid still toggles a rest/hit. Track → Step details retains velocity, gate and lock editing.
+- Hold UP in the picker to choose another style/bank. Choose **Free chords / Off** to return to the original chord-type controls. Editing the free chord-type field also turns the bank off.
+
+A bank is a track sound setting, shared across patterns by default. Each step independently selects one of its 12 pads. Enable Session → Pattern sounds for different banks in different patterns. Pad selection writes neutral C4–B4 selector notes; ordinary note edits can transpose a selected voicing by octaves, and track Tune/pitch locks transpose normally. Bank voicings preserve their supplied inversions and spacing; free-mode inversion/spread controls do not alter them.
+
+Banks also work with the Arp track: its direction, rate and octave settings act on the supplied voicing. Its quick audition plays the first note through the selected arp synth source. Quick auditions are disabled when Audio output is Phone; hold SELECT to hear your sequence through the phone player. Auditions do not interrupt an already playing song.
+
+## Reset the working song
+
+Choose **Session → Reset song**, then select **Reset song** on the confirmation page; Cancel is selected initially. Playback stops, all four patterns become empty, the arrangement returns to pattern mode, tempo returns to 120 BPM, and starter sounds and a flat mix are restored. **Session → Undo** restores the previous song until your next edit. Named song slots, user presets, speaker volume and device preferences are preserved. Save an idea to a song slot before resetting if you want to keep it permanently.

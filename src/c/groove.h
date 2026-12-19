@@ -6,7 +6,7 @@
 #define STEPS 16
 #define PATTERNS 4
 #define SAMPLE_RATE 16000
-#define GROOVE_VERSION 12
+#define GROOVE_VERSION 13
 #define DELAY_SAMPLES 2048
 #define CHORUS_SAMPLES 512
 #define REVERB_SAMPLES (149+211+263+293+71)
@@ -64,7 +64,7 @@ enum { ARP_UP,ARP_DOWN,ARP_BOUNCE,ARP_RANDOM,ARP_DIRECTION_COUNT };
 typedef struct { uint8_t source,rate,direction,octaves,gate,latch; } Arpeggiator;
 typedef struct { Step root;uint32_t next,seed,cursor,window;uint8_t held,rate; } ArpState;
 enum { FILTER_LP2,FILTER_LP4,FILTER_HP,FILTER_BP,FILTER_COUNT };
-typedef struct { uint8_t sub,noise,filter,perc; } Timbre;
+typedef struct { uint8_t sub,noise,filter,perc,bank; } Timbre;
 typedef struct { Patch patch;Effects fx;Equalizer eq;Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp;Timbre timbre; } PatchData;
 typedef struct { Step steps[STEPS]; Patch patch; Effects fx; uint8_t muted; Equalizer eq; Synthesis synth;Workflow workflow;Drive drive;Arpeggiator arp;Timbre timbre; } Track;
 typedef struct { uint8_t pattern,repeats; } ChainSlot;
@@ -216,3 +216,8 @@ void arp_step(Engine *engine,int track,const Track *settings,const Step *step,bo
 void arp_process(Engine *engine);
 void engine_release_track(Engine *engine,int track);
 void engine_trigger_arp(Engine *engine,int track,const Track *settings,const Step *step,int note,uint32_t gate);
+
+/* Bank 0 uses the free chord settings; notes 60..71 select neutral bank pads. */
+int track_chord(const Track *tr,int step_note,int8_t out[MAX_CHORD_NOTES],int *root);
+
+void engine_audition(Engine *e,int track,int step,int pattern);

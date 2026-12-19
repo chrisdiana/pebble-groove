@@ -103,3 +103,7 @@ Physical v0.16.0 timing showed full-mix renders up to 15 ms, callback gaps up to
 Watch playback now submits a 128 ms silent lead-in before its prepared first music block. This builds queue reserve cheaply, retains every music sample, and uses a small temporary zero buffer rather than another permanent PCM allocation. The first redraw waits until priming has completed. Both Normal and Eco use the lead-in; phone playback is unchanged. Starting playback has an extra short delay.
 
 `python3 tests/test_audio_queue.py` exercises the actual pump with synthetic watch-sized render peaks, 26 ms redraws and 28 ms scheduling stalls. v0.16.0 reproduces a post-start silence gap; v0.16.1 passes all 16 render-spike phases with exact PCM ordering. An optional C source path lets the test check an older pump. Emulator playback also passes; physical-watch confirmation remains required. Stop logs now include elapsed milliseconds alongside generated music samples, to distinguish a draining reserve from sustained DSP overload.
+
+### Chord banks and clean-slate songs (0.20.0)
+
+Added 100 chord banks / 1,200 supplied voicings across 34 styles, a 12-pad chord picker, chord names in the existing step grid, button/touch progression entry and finite watch-speaker auditions. Track bank choices follow linked/independent pattern sound settings and persist in slots, patches and v13 backups. Existing songs migrate with free chord mode intact. Session → Reset song has a Cancel-first confirmation, silent starter patterns, preserved slots/user presets/preferences and Undo recovery.

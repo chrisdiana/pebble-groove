@@ -1,7 +1,7 @@
 {
   "name": "pebble-groove",
   "author": "Chris Diana",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "keywords": [
     "pebble-app"
   ],
@@ -60,6 +60,16 @@
           "type": "raw",
           "name": "UI_LABELS",
           "file": "data/ui-labels.bin"
+        },
+        {
+          "type": "raw",
+          "name": "BLANK_SONG",
+          "file": "data/blank-song.bin"
+        },
+        {
+          "type": "raw",
+          "name": "CHORD_BANKS",
+          "file": "data/chord-banks.bin"
         }
       ]
     },

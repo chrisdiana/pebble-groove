@@ -9,7 +9,8 @@
 #define SONG_V8_SIZE 8376
 #define SONG_V9_SIZE 8412
 #define SONG_V10_SIZE 8560
-#define SONG_PACKED_SIZE 8634
+#define SONG_V12_SIZE 8634
+#define SONG_PACKED_SIZE 8670
 typedef struct {
   int (*read)(uint32_t key,void *bytes,size_t size,void *ctx);
   int (*write)(uint32_t key,const void *bytes,size_t size,void *ctx);

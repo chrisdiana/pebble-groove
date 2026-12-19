@@ -46,7 +46,7 @@ def main():
         frames=[];durations=[]
         def frame(name,delay=1200):
             shot(name);frames.append(Image.open(out/name).convert('RGB'));durations.append(delay)
-        click('up');click('select');click('up');click('select');click('down');click('select');click('down');click('select')
+        click('up');click('select');click('up',2);click('select');click('down');click('select');click('down');click('select')
         click('select',hold=.9);time.sleep(1);frame('emery_overview.png',1000)
         frame('overview-live.png',600)
         time.sleep(4.7);frame('emery_song_follow.png',1200)

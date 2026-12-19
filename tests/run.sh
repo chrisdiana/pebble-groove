@@ -57,3 +57,8 @@ build/tests/test_eq_editor
 
 cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c tests/test_track_edit.c -o build/tests/test_track_edit
 build/tests/test_track_edit
+
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -DGROOVE_WATCH -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_song_reset.c -o build/tests/test_song_reset
+build/tests/test_song_reset
+cc -std=c11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc/c src/c/groove.c src/c/workflow.c src/c/engines.c src/c/drive.c src/c/arp.c src/c/synthesis.c src/c/storage.c tests/test_chord_banks.c -o build/tests/test_chord_banks
+build/tests/test_chord_banks

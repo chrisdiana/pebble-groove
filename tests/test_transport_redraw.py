@@ -18,7 +18,7 @@ static struct {uint64_t samples;bool finished;} s_engine;
 static uint64_t s_draw_samples;
 static uint32_t s_audio_queued,s_queue_clock,s_audio_wall_ms,s_prime_pending;
 static uint32_t s_pending,s_offset,s_pump_count,s_zero_writes,s_max_pump_ms,s_last_pump_end,s_max_gap_ms,s_max_render_ms;
-static int16_t s_pcm[512];static bool s_playing,s_audio_ready;static void *s_audio_timer;
+static int16_t s_pcm[512];static bool s_playing,s_audio_ready,s_audition;static void *s_audio_timer;
 static int writes,mode,draws,active_draws,small_blocks,large_blocks,unsafe_draws,unsafe_blocks;static uint32_t clock_ms;
 static uint32_t audio_clock_ms(void){return clock_ms;}
 static uint32_t audio_elapsed(uint32_t start){return clock_ms-start;}

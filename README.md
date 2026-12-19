@@ -11,11 +11,11 @@
 - **Sequence full songs:** four 16-step patterns, tempo and swing, pattern chaining, note velocity, gates, ties and parameter locks.
 - **Explore 8 engines:** Synth, Analog, FM2, FM4, Chords, Wavetable, Pluck and Perc, plus a dedicated arpeggiator with selectable synth sources.
 - **Design your sounds:** three Analog oscillators, four-operator FM, two LFOs per track, filters, amp/filter envelopes and glide.
-- **Play richer harmony:** 30 chord types, custom intervals, inversions and voicings.
+- **Play richer harmony:** 100 chord banks with 1,200 supplied voicings, a touch chord-pad picker, plus 30 free chord types, custom intervals and inversions.
 - **Mix on your wrist:** track levels, mute/solo, chorus, delay, reverb, drive, compression and five-band EQ; master level, compression and EQ.
 - **See and touch your sound:** live waveforms, editable envelope graphs, button controls, optional touch editing, and Condensed or Expanded layouts.
 - **Keep your ideas:** four song save slots, working-song autosave, Undo, four user-patch slots and file backup/import through the phone app.
-- **Start making music:** 61 factory presets and three loadable demos.
+- **Start making music:** 61 factory presets, three loadable demos and a clean-slate song reset with Undo.
 
 ## Screenshots
 

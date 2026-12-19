@@ -1,3 +1,3 @@
-Home now follows the active pattern during Song playback. Stopping holds the current section; playing again restarts the arrangement. The same progress/stop behavior works with phone playback.
+Added 100 chord banks with 1,200 supplied voicings across 34 styles. Pick chords with large touch pads or buttons, write progressions in the existing step grid, and audition on the watch. Bank choices follow the track sound scope setting and persist in patches, slots and backups. Existing songs migrate with free chord mode preserved.
 
-Sound, engine, oscillator/FM, LFO, envelope, effects/EQ, preset, level and mute edits now apply across all patterns of the selected track by default. Enable Session → Pattern sounds for independent per-pattern editing. Notes and step locks remain pattern-specific. Existing songs retain their sounds until edited, and scope changes preserve Undo.
+Session now includes Reset song with a Cancel-first confirmation and Undo. Reset creates four empty starter patterns while preserving named song slots, user patches, speaker volume and device preferences.

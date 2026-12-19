@@ -18,7 +18,7 @@ static int16_t s_pcm[512],fifo[4096];static int head,tail,used;
 static uint64_t s_draw_samples;
 static uint32_t s_pending,s_offset,s_audio_queued,s_queue_clock,s_audio_wall_ms,s_pump_count,s_zero_writes,s_max_pump_ms,s_last_pump_end,s_max_gap_ms,s_max_render_ms;
 static uint32_t clock_ms,next_delay,draw_cost=26;
-static bool s_playing,started;static void *s_audio_timer;
+static bool s_playing,started,s_audition;static void *s_audio_timer;
 static unsigned gaps,heard,expected=1,render_calls;
 static void elapse(unsigned ms){for(unsigned k=0;k<ms*16;++k){int16_t v=0;if(used){v=fifo[head];head=(head+1)%4096;--used;}if(v){started=true;assert(v==(int)expected);expected=expected%30000+1;++heard;}else if(started)++gaps;}clock_ms+=ms;}
 static uint32_t audio_clock_ms(void){return clock_ms%1000;}

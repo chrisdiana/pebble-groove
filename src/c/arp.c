@@ -22,7 +22,7 @@ void arp_process(Engine *e){static const uint8_t periods[]={96,48,24,12,32,16};u
   for(int t=0;t<TRACKS;++t){const Track *tr=&e->song->patterns[e->pattern].tracks[t];ArpState *a=&e->arps[t];if(tr->patch.instrument!=INST_ARP || !a->held)continue;
     int32_t delta=(int32_t)(a->next-start);
     if(delta<=0 || (delta<24 && elapsed*24>=(uint32_t)delta*e->step_span)){
-      int8_t intervals[MAX_CHORD_NOTES];int tones=chord_intervals(tr->patch.chord,&tr->workflow,intervals),count=0;int16_t notes[21];int root=a->root.note+tr->patch.tune+((a->root.lock_mask&(1<<LOCK_PITCH))?a->root.locks[LOCK_PITCH]:0);
+      int8_t intervals[MAX_CHORD_NOTES];int base=a->root.note,tones=track_chord(tr,a->root.note,intervals,&base),count=0;int16_t notes[21];int root=base+tr->patch.tune+((a->root.lock_mask&(1<<LOCK_PITCH))?a->root.locks[LOCK_PITCH]:0);
       for(int o=0;o<tr->arp.octaves;++o)for(int k=0;k<tones;++k){int note=root+intervals[k]+o*12;if(note>=0 && note<=108)notes[count++]=note;}
       for(int i=1;i<count;++i){int16_t n=notes[i];int j=i;while(j>0 && notes[j-1]>n){notes[j]=notes[j-1];--j;}notes[j]=n;}
       int unique=0;for(int i=0;i<count;++i)if(!unique || notes[i]!=notes[unique-1])notes[unique++]=notes[i];count=unique;

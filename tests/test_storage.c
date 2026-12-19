@@ -37,7 +37,7 @@ static void roundtrip(void) {
     a.master.compressor=(Compressor){rand()%101,rand()%101,rand()%101};a.bpm=40+rand()%201;a.swing=rand()%51;a.volume=rand()%101;a.current=rand()%4;
     for(int p=0;p<4;++p)for(int t=0;t<8;++t) {
       Track *tr=&a.patterns[p].tracks[t];Patch *v=&tr->patch;
-      tr->timbre=(Timbre){rand()%101,rand()%101,rand()%FILTER_COUNT,rand()%5};
+      tr->timbre=(Timbre){rand()%101,rand()%101,rand()%FILTER_COUNT,rand()%5,rand()%101};
       tr->eq=(Equalizer){.low=rand()%25-12,.mid=rand()%25-12,.high=rand()%25-12,.low_mid=rand()%25-12,.high_mid=rand()%25-12};
       for(int o=0;o<3;++o)tr->synth.oscillators[o]=(AnalogOsc){rand()%WAVE_COUNT,rand()%5-2,rand()%101-50,rand()%101,5+rand()%91};
       for(int o=0;o<4;++o)tr->synth.operators[o]=(FmOperator){rand()%9,rand()%101,rand()%101};
@@ -162,7 +162,7 @@ static void version_seven(void){
  for(int fail=0;fail<=(SONG_PACKED_SIZE+239)/240+1;++fail){
   reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
   uint32_t header[]={0x50475237,40,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));
-  SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[3].patch.instrument==INST_FM4);a.patterns[0].tracks[0].timbre=(Timbre){80,40,FILTER_HP,0};write_count=0;fail_at=fail;
+  SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[3].patch.instrument==INST_FM4);a.patterns[0].tracks[0].timbre=(Timbre){80,40,FILTER_HP,0,0};write_count=0;fail_at=fail;
   if(fail){assert(!storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert(b.patterns[0].tracks[0].timbre.sub==0);}
   else{assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert(!state.migrated&&!state.upgrade_roles);assert_same(&a,&b);}
   assert(b.patterns[0].tracks[3].patch.instrument==INST_FM4);
@@ -197,14 +197,18 @@ static void version_ten(void){
  uint32_t header[]={0x5047523a,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert(a.patterns[0].tracks[3].patch.instrument==INST_PLUCK);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert_same(&a,&b);
 }
 static void version_eleven(void){
- uint8_t raw[SONG_PACKED_SIZE];FILE *f=fopen("tests/fixtures/song-v11.bin","rb");assert(f);assert(fread(raw,1,sizeof(raw),f)==sizeof(raw));fclose(f);
- assert(raw[0]==11);assert(song_unpack(&a,raw,sizeof(raw)));
+ uint8_t raw[SONG_PACKED_SIZE];FILE *f=fopen("tests/fixtures/song-v11.bin","rb");assert(f);assert(fread(raw,1,SONG_V12_SIZE,f)==SONG_V12_SIZE);fclose(f);
+ assert(raw[0]==11);assert(song_unpack(&a,raw,SONG_V12_SIZE));
  /* Re-encode the migrated song, then treat its tagged channels as old-order data. */
  for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t){Track *tr=&a.patterns[p].tracks[t];tr->steps[0].note=40+t;tr->patch.level=50+t;tr->fx.makeup=60+t;tr->eq.low=t;tr->muted=t%2;}
  assert(song_pack(&a,raw));raw[0]=11;
- assert(song_unpack(&b,raw,sizeof(raw)));const int old[]={0,1,2,7,3,4,5,6};
+ /* Strip the v13 bank byte from each track/preset to construct an actual v11 record. */
+ for(int i=0;i<32;++i)memmove(raw+32+i*249,raw+32+i*250,249);
+ for(int i=0;i<4;++i)memmove(raw+32+32*249+i*109,raw+32+32*250+i*110,109);
+ memmove(raw+SONG_V12_SIZE-198,raw+SONG_PACKED_SIZE-198,198);
+ assert(song_unpack(&b,raw,SONG_V12_SIZE));const int old[]={0,1,2,7,3,4,5,6};
  for(int p=0;p<PATTERNS;++p)for(int t=0;t<TRACKS;++t)assert(!memcmp(&b.patterns[p].tracks[t],&a.patterns[p].tracks[old[t]],sizeof(Track)));
- reset();for(size_t off=0;off<sizeof(raw);off+=240){size_t n=sizeof(raw)-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
- uint32_t header[]={0x5047523b,45,hash(raw,sizeof(raw)),sizeof(raw)};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert_same(&a,&b);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert(!state.migrated);assert_same(&a,&b);
+ reset();for(size_t off=0;off<SONG_V12_SIZE;off+=240){size_t n=SONG_V12_SIZE-off;if(n>240)n=240;assert(write_value(401+off/240,raw+off,n,NULL)==(int)n);}
+ uint32_t header[]={0x5047523b,45,hash(raw,SONG_V12_SIZE),SONG_V12_SIZE};assert(write_value(400,header,sizeof(header),NULL)==sizeof(header));SaveState state;assert(storage_load(&state,&a,&io));assert(state.migrated&&!state.upgrade_roles);assert_same(&a,&b);assert(storage_save(&state,&a,&io));assert(storage_load(&state,&b,&io));assert(!state.migrated);assert_same(&a,&b);
 }
 int main(void) {storage_set_buffer(io_scratch);streamed_undo();version_eleven();version_eight();version_nine();version_ten();storage_set_workspace(&workspace);version_seven();version_five();storage_set_workspace(NULL);undo();roundtrip();atomic_saves();legacy();version_two();version_three();puts("PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations");}

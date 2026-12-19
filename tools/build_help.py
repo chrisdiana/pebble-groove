@@ -47,12 +47,13 @@ metallic sounds. Try bass,
 harp or guitar-like notes.
 Engine settings: damping,
 decay, brightness and pick.''',
-'''One step triggers a chord
-of up to seven tones. Good
-for stabs and soft pads.
-Hold UP in Steps to choose
-chord type beside the root.
-Voice / chord sets voicing.''',
+'''30 types and custom chords.
+Track > Chord banks:
+100 banks / 1,200 voicings.
+Pick a style, bank and pad.
+SELECT writes / hold DOWN next.
+Tap pads / swipe steps.
+Hold UP: change bank.''',
 '''Drums and percussion:
 kick, snare, hat, toms and
 metal. Pick a Drum model in
