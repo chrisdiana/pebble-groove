@@ -1,1 +1,1 @@
-Improved audio refill scheduling after slow screen draws and system delays. Playback now reuses the complete existing PCM buffer to rebuild its audio reserve faster, addressing reproduced audio gaps and frozen Song-mode playhead updates without changing the sample rate, synth engines, voices or effects.
+Reduced CPU work for LFO clocks using exact 32-bit arithmetic. Tempo sync, modulation timing, phase continuity, sample-and-hold behavior and rendered audio remain unchanged. Includes the improved playback buffering and Song playhead scheduling from v0.20.1.

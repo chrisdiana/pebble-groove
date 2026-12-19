@@ -56,8 +56,12 @@ void synthesis_tick(Engine *e){
       for(int l=0;l<2;++l){const Lfo *p=&e->song->patterns[e->pattern].tracks[t].synth.lfos[l];LfoState *s=&e->lfos[t][l];int32_t wave=lfo_value(s,p->shape);
         if(p->depth && p->target!=LFO_OFF){int32_t value=p->target==LFO_LEVEL?(wave-32767)*p->depth/200:wave*p->depth/100;m->target[p->target-1]+=value;}
         uint32_t increment;
-        if(p->sync){uint32_t steps=1u<<(p->sync-1);increment=(uint64_t)4294967296ull*e->song->bpm*16/(SAMPLE_RATE*15ull*steps);}
-        else increment=(uint64_t)4294967296ull*p->rate/(10000); /* rate / 10 Hz, 1 kHz control tick. */
+        /* 2^32 = 286331*15000+2296 = 429496*10000+7296.
+           Quotient/remainder scaling stays exact using bounded 32-bit products.
+           Dividing by a power of two after truncation gives the same synced tick. */
+        _Static_assert(SAMPLE_RATE==16000,"LFO clock assumes a 1kHz control rate");
+        if(p->sync){uint32_t base=286331u*e->song->bpm+2296u*e->song->bpm/15000u;increment=base>>(p->sync-1);}
+        else increment=429496u*p->rate+7296u*p->rate/10000u; /* rate / 10 Hz. */
         uint32_t old=s->phase;s->phase+=increment;if(s->phase<old)s->held=(int16_t)(random_next(&s->seed)>>16);
       }
       m->moving=0;

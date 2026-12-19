@@ -5,7 +5,7 @@
     "src/c/engines.c": "addace2a8674a424ffc09760058ab4ed03c1c99b1ac538e13a4e5000f18c76fa",
     "src/c/drive.c": "976b8079a8bf8a21c11eb58f16850ac1ed6d86f39a4b3fc5366c863e46d8de3f",
     "src/c/arp.c": "a125454823b140ee13e5c359fe0ed1bc84c979725ea26a95b308492a94f309c5",
-    "src/c/synthesis.c": "da1f08e5079d99693dd56640f9242aa2522347cea15e725cba43e11e33b8331a",
+    "src/c/synthesis.c": "c5f60bbbc3131be4c3f3b564c5e1f839823516e80c0cfde0beaa5f5946b6bc25",
     "src/c/storage.c": "7206b6767976e53f4efbbdee912a99ce1258139ab77aedf883d580dbefabe5ee",
     "src/c/chord_banks_data.h": "f71fd822aa0ac6fdf1e37328b16bdd98b36bf65fad59e2ee61ccb9c4d9523dfc",
     "resources/chord-banks.json": "254a9776c10dd8722ae68e2b3aa000fab014a2d9f12cbb9eefd794bb01239a71",
