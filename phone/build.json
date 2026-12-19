@@ -8,7 +8,7 @@
     "tools/build_phone.sh": "ebc240a0c1a632e8a3e3955b05cf47686182622829aa886dd6373b2223fea71b",
     "tools/build_phone.py": "53450e61a3c8508d5bb57543cec9f87da156c4499a06ad8e088b159ffa8d1ef3",
     "src/c/chord_banks_data.h": "f71fd822aa0ac6fdf1e37328b16bdd98b36bf65fad59e2ee61ccb9c4d9523dfc",
-    "src/c/groove.c": "ba05095a56fe6c9379dba49dfe0ae31c0386f3694c93a36960b8b19925ae8354",
+    "src/c/groove.c": "53a6395b4cad95146c28ddd5d75e164fc4bf7446449f3a113755a9d9fde80a49",
     "src/c/groove.h": "77532584b234accde383399daf8d34e035c93fd82badf71cec448008cd8b9a54",
     "src/c/workflow.c": "e297639e1cc9e5c38431880bf9bc0d56b6afa71656db648ae818071796fe3295",
     "src/c/engines.c": "addace2a8674a424ffc09760058ab4ed03c1c99b1ac538e13a4e5000f18c76fa",
@@ -21,5 +21,5 @@
     "src/c/wavetables.h": "5106ee4f2feb4a64d21e9f69534f0cb6d848e13f50790d31302d392da0844145",
     "src/c/pitch_residuals.h": "3004467c26a6a2eeb220fc1b2f9406d0d7ed6c08929f086b2e7186e4e0eb7520"
   },
-  "config_sha256": "e538896345951a5fc1fdb1dc54498e38bc411febbbeb3ddc91c40dab9d964424"
+  "config_sha256": "0f5261c8752d44baa362e7efb0b68c701603d064a7325dbcf28c535a7b3118e2"
 }

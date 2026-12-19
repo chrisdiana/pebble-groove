@@ -236,13 +236,13 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
     case INST_WAVETABLE:value=wavetable_sample(e,v,t);break;
     case INST_PLUCK:value=pluck_sample(e,v,t);break;
     case INST_KICK: {
-      uint32_t sweep = age < 1200 ? 1200 - age : 0;
-      inc += (uint32_t)((uint64_t)inc * sweep * sweep / 720000);
+      if(age<1200){uint32_t sweep=1200-age;
+        inc+=(uint32_t)((uint64_t)inc*sweep*sweep/720000);
+      }
       value = sine_sample(v->phase >> 24); break;
     }
     case INST_TOM: {
-      uint32_t sweep=age<640?640-age:0;
-      inc+=(uint32_t)((uint64_t)inc*sweep/1280);
+      if(age<640)inc+=(uint32_t)((uint64_t)inc*(640-age)/1280);
       value=(sine_sample(v->phase>>24)*3+osc(v->phase,WAVE_TRIANGLE))/4;
       if(age<80)value+=noise/8;
       break;
@@ -270,7 +270,7 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
   /* Two bounded low-pass poles with feedback. Coefficient remains below one. */
   int32_t coefficient=256+v->cutoff*v->cutoff*3;
   int32_t cutoff_mod=e->modulation[t].value[LFO_CUTOFF-1]+filter_env*v->workflow.filter_amount/100;
-  if(cutoff_mod){int32_t cutoff=clamp(v->cutoff*256+cutoff_mod*12800/32767,256,25600);coefficient=256+(int64_t)cutoff*cutoff*3/65536;}
+  if(cutoff_mod){int32_t cutoff=clamp(v->cutoff*256+cutoff_mod*12800/32767,256,25600);coefficient=256+cutoff*cutoff*3/65536;}
   int32_t resonance=clamp(p->resonance+e->modulation[t].value[LFO_RESONANCE-1]*50/32767,0,100);
   int32_t feedback=v->low2;
   int32_t input = clamp(value - feedback * resonance / 120, -32767, 32767);
@@ -285,8 +285,10 @@ static int32_t voice_sample(Engine *e, Voice *v, int t) {
   value = clamp(filtered,-32767,32767) * env / 32768;
   value=value*v->velocity/127;
   int32_t gain=clamp(32767+e->modulation[t].value[LFO_LEVEL-1],0,32767);
-  if(v->mix_gain && v->mix_gain!=32767)value=(int64_t)value*v->mix_gain/32767;
-  return gain==32767?value:(int64_t)value*gain/32767;
+  /* Filter/envelope/velocity output is within +/-32767 and both gains are
+     bounded by 32767, so these products fit signed 32-bit exactly. */
+  if(v->mix_gain && v->mix_gain!=32767)value=value*v->mix_gain/32767;
+  return gain==32767?value:value*gain/32767;
 }
 static const uint16_t EQ_HZ[4][8]={{250,63,100,160,400,630,1000,1600},{800,250,400,630,1000,1600,2500,3500},{2500,800,1200,1800,3200,4000,5000,6300},{5000,1600,2500,4000,5500,6300,7000,7500}};
 static const int16_t EQ_COEFFICIENT[4][8]={{1534,400,631,998,2391,3624,5437,8036},{4480,1534,2391,3624,5437,8036,11414,14770},{11414,4480,6344,8831,13789,16384,19643,24331},{19643,8036,11414,16384,21354,24331,27331,29830}};
@@ -300,30 +302,44 @@ bool equalizer_frequency_step(Equalizer *eq,int split,int delta){static const ui
    one final Q23 division makes flat settings bit-exact, including startup.
    Bilinear one-pole crossovers default to 250, 800, 2500 and 5000 Hz,
    zero response at Nyquist and complementary low/mid/high bands. */
-int32_t equalizer_process(EqualizerState *state,const Equalizer *eq,int32_t input) {
-  static const int32_t gain[]={8231,9235,10362,11627,13045,14637,16423,18427,
+typedef struct {int16_t coefficients[4];int32_t gain[6];uint8_t flat,bypass;} EqualizerConfig;
+static const int32_t EQ_GAIN[]={8231,9235,10362,11627,13045,14637,16423,18427,
     20675,23198,26029,29205,32768,36766,41252,46286,51934,58271,65381,73358,
     82309,92353,103622,116265,130452};
+static void equalizer_config(const Equalizer *eq,EqualizerConfig *config){
+ for(int i=0;i<4;++i)config->coefficients[i]=EQ_COEFFICIENT[i][eq_index(eq,i)];
+ static const uint8_t fields[]={0,3,1,4,2,5};const int8_t *values=(const int8_t *)eq;
+ for(int i=0;i<6;++i)config->gain[i]=EQ_GAIN[values[fields[i]]+12];
+ config->flat=!(eq->low|eq->low_mid|eq->mid|eq->high_mid|eq->high);config->bypass=eq->bypass;
+}
+static int32_t equalizer_sample(EqualizerState *state,const EqualizerConfig *config,int32_t input) {
   int64_t x=(int64_t)input*256;
-  int a=EQ_COEFFICIENT[0][eq_index(eq,0)],b=EQ_COEFFICIENT[1][eq_index(eq,1)],c=EQ_COEFFICIENT[2][eq_index(eq,2)],d=EQ_COEFFICIENT[3][eq_index(eq,3)];
-  state->low=((x+state->previous)*a+state->low*(32768-2*a))/32768;
-  state->middle=((x+state->previous)*b+state->middle*(32768-2*b))/32768;
-  state->upper=((x+state->previous)*c+state->upper*(32768-2*c))/32768;
-  state->top=((x+state->previous)*d+state->top*(32768-2*d))/32768;
+  int a=config->coefficients[0],b=config->coefficients[1],c=config->coefficients[2],d=config->coefficients[3];
+  /* Algebraically identical recurrence: one wide multiply per crossover.
+     Keep the complete numerator before division to preserve signed rounding. */
+  int64_t sum=x+state->previous;
+  state->low=(state->low*32768+(sum-2*state->low)*a)/32768;
+  state->middle=(state->middle*32768+(sum-2*state->middle)*b)/32768;
+  state->upper=(state->upper*32768+(sum-2*state->upper)*c)/32768;
+  state->top=(state->top*32768+(sum-2*state->top)*d)/32768;
   state->previous=x;
   /* Keep crossover history warm for live edits, but flat bands telescope to
      the input exactly. Avoid five 64-bit multiplies per channel/sample. */
-  if(eq->bypass)return input;
-  if(!(eq->low|eq->low_mid|eq->mid|eq->high_mid|eq->high)){
-    if(!eq->preamp)return input;
-    int64_t result=(int64_t)input*gain[eq->preamp+12]/32768;
+  if(config->bypass)return input;
+  if(config->flat){
+    if(config->gain[5]==32768)return input;
+    int64_t result=(int64_t)input*config->gain[5]/32768;
     return result>INT32_MAX?INT32_MAX:result<INT32_MIN?INT32_MIN:(int32_t)result;
   }
-  int64_t result=state->low*gain[eq->low+12]+(state->middle-state->low)*gain[eq->low_mid+12]+(state->upper-state->middle)*gain[eq->mid+12]+(state->top-state->upper)*gain[eq->high_mid+12]+(x-state->top)*gain[eq->high+12];
+  int64_t result=state->low*config->gain[0]+(state->middle-state->low)*config->gain[1]+(state->upper-state->middle)*config->gain[2]+(state->top-state->upper)*config->gain[3]+(x-state->top)*config->gain[4];
   result/=8388608;
-  result=result*gain[eq->preamp+12]/32768;
+  result=result*config->gain[5]/32768;
   return result>INT32_MAX?INT32_MAX:result<INT32_MIN?INT32_MIN:(int32_t)result;
 }
+int32_t equalizer_process(EqualizerState *state,const Equalizer *eq,int32_t input){
+ EqualizerConfig config;equalizer_config(eq,&config);return equalizer_sample(state,&config,input);
+}
+
 /* Exact signed percentage scaling without a software 64-bit divide. Valid
    DSP signals (including master EQ/makeup headroom) keep the result in int32. */
 static int32_t percent(int32_t value,int32_t amount){
@@ -354,8 +370,9 @@ int32_t compressor_process(CompressorState *state,const Compressor *p,int32_t in
    averaged input and smoothed reconstruction to keep eight independent FX
    chains inside watch RAM. All rings are per track, never shared audio. */
 typedef struct {uint32_t chorus_step;uint16_t delay_length,feedback,room_feedback;} EffectConfig;
-static void effect_config(Engine *e,EffectConfig *config){
- for(int t=0;t<TRACKS;++t){const Effects *p=&e->song->patterns[e->pattern].tracks[t].fx;config[t]=(EffectConfig){(10u+p->chorus_rate)*2684u,p->delay_time*(e->eco?20:40),p->feedback*327,18000+p->room*100};}
+static void render_config(Engine *e,EffectConfig *config,EqualizerConfig *eq){
+ for(int t=0;t<TRACKS;++t){const Effects *p=&e->song->patterns[e->pattern].tracks[t].fx;config[t]=(EffectConfig){(10u+p->chorus_rate)*2684u,p->delay_time*(e->eco?20:40),p->feedback*327,18000+p->room*100};equalizer_config(&e->song->patterns[e->pattern].tracks[t].eq,&eq[t]);}
+ equalizer_config(&e->song->master.eq,&eq[TRACKS]);
 }
 static int32_t effects_sample(Engine *e,int t,int32_t dry,const Effects *p,const EffectConfig *config,const uint16_t *positions) {
   EffectState *f=&e->fx[t];uint32_t pos=(uint32_t)e->samples&(CHORUS_SAMPLES-1);
@@ -410,13 +427,13 @@ static int32_t effects_sample(Engine *e,int t,int32_t dry,const Effects *p,const
   return compress(&f->compressor,&settings,mixed,true);
 }
 void engine_render(Engine *e, int16_t *out, size_t count) {
-  EffectConfig config[TRACKS];effect_config(e,config);int configured_pattern=e->pattern;
+  EffectConfig config[TRACKS];EqualizerConfig eq[TRACKS+1];render_config(e,config,eq);int configured_pattern=e->pattern;
   for(int t=0;t<TRACKS;++t)e->meters[t]-=e->meters[t]/8;
   e->master_meter-=e->master_meter/8;
   for (size_t n = 0; n < count; ++n) {
     if(e->finished){out[n]=0;continue;}
     if (!e->remaining){if(e->song_done){e->finished=1;out[n]=0;continue;}advance(e);}
-    if(configured_pattern!=e->pattern){effect_config(e,config);configured_pattern=e->pattern;}
+    if(configured_pattern!=e->pattern){render_config(e,config,eq);configured_pattern=e->pattern;}
     uint16_t positions[5]={0};unsigned fx_mask=e->eco?7:3;
     if((e->samples&fx_mask)==fx_mask){static const uint16_t lengths[]={149,211,263,293,71};uint32_t tick=(uint32_t)(e->samples>>(e->eco?3:2));for(int c=0;c<5;++c)positions[c]=tick%(e->eco?(lengths[c]+1)/2:lengths[c]);}
     if(!e->song_done)arp_process(e);
@@ -446,14 +463,14 @@ void engine_render(Engine *e, int16_t *out, size_t count) {
       }
       dry=drive_process(&e->drive[t],&tr->drive,dry);
       int32_t value=effects_sample(e,t,dry,&tr->fx,&config[t],positions);
-      value=equalizer_process(&e->eq[t],&tr->eq,value);
+      value=equalizer_sample(&e->eq[t],&eq[t],value);
       value=value*(e->step_level[t]>=0?e->step_level[t]:tr->patch.level)/100;
       int32_t peak=value<0?-value:value;
       if(peak>e->meters[t])e->meters[t]=clamp(peak,0,32767);
       if(e->scope_track==t && !(e->samples&7))e->scope[e->scope_pos++&63]=clamp(value/256,-127,127);
       mix+=value;
     }
-    int32_t bus=equalizer_process(&e->master_eq,&e->song->master.eq,mix/4);
+    int32_t bus=equalizer_sample(&e->master_eq,&eq[TRACKS],mix/4);
     bus=compressor_process(&e->master_compressor,&e->song->master.compressor,bus);
     bus=percent(bus,e->song->master.level);
     int32_t peak=bus<0?-bus:bus;

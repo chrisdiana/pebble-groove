@@ -12,6 +12,8 @@ stubs=r'''
 #include <stdio.h>
 #include <stdlib.h>
 #define APP_LOG(...) ((void)0)
+#define SAMPLE_RATE 16000
+static uint32_t s_render_total_ms,s_render_blocks,s_render_late;
 #define ARRAY_LENGTH(a) (sizeof(a)/sizeof(*(a)))
 enum {PCM_BLOCK_SAMPLES=256};
 static struct {uint64_t samples;bool finished;} s_engine;

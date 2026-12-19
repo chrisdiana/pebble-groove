@@ -35,6 +35,7 @@ static uint64_t s_draw_samples;
 static uint32_t s_audio_queued,s_queue_clock,s_audio_wall_ms;
 static uint32_t s_pump_count, s_zero_writes, s_max_pump_ms;
 static uint32_t s_last_pump_end,s_max_gap_ms,s_max_render_ms,s_max_draw_ms;
+static uint32_t s_render_total_ms,s_render_blocks,s_render_late;
 /* time_ms fraction is reliable across the SDK's separately updated seconds
    field. These per-callback measurements are bounded below one second. */
 static uint32_t audio_clock_ms(void){return time_ms(NULL,NULL);}
@@ -114,8 +115,9 @@ static void stop_audio(void) {
     APP_LOG(APP_LOG_LEVEL_INFO, "Audio stop: %lu samples / %lu ms, %lu pumps, %lu full, max %lu ms",
       (unsigned long)s_engine.samples, (unsigned long)wall, (unsigned long)s_pump_count,
       (unsigned long)s_zero_writes, (unsigned long)s_max_pump_ms);
-    APP_LOG(APP_LOG_LEVEL_INFO,"Audio timing: render %lu ms, callback gap %lu ms, draw %lu ms",
-      (unsigned long)s_max_render_ms,(unsigned long)s_max_gap_ms,(unsigned long)s_max_draw_ms);
+    APP_LOG(APP_LOG_LEVEL_INFO,"Audio: render avg %lu max %lu ms, late %lu/%lu, gap %lu draw %lu ms",
+      (unsigned long)(s_render_blocks?s_render_total_ms/s_render_blocks:0),(unsigned long)s_max_render_ms,
+      (unsigned long)s_render_late,(unsigned long)s_render_blocks,(unsigned long)s_max_gap_ms,(unsigned long)s_max_draw_ms);
   }
   notice(save_song() ? "Stopped / saved" : "Save failed - try Save again");
 }
@@ -149,6 +151,8 @@ static void audio_pump(void *unused) {
       engine_render(&s_engine,s_pcm,samples);
       uint32_t elapsed=audio_elapsed(render_start);
       if(elapsed>s_max_render_ms)s_max_render_ms=elapsed;
+      s_render_total_ms+=elapsed;++s_render_blocks;
+      if(elapsed>ARRAY_LENGTH(s_pcm)*1000/SAMPLE_RATE)++s_render_late;
       s_pending=samples*sizeof(s_pcm[0]);s_offset=0;
     }
     written=speaker_stream_write((uint8_t *)s_pcm+s_offset,s_pending);
@@ -186,6 +190,7 @@ static void toggle_play(void) {
   s_playing = true;s_pending=sizeof(s_pcm);s_offset=0;s_prime_pending=4096;
   s_pump_count = s_zero_writes = s_max_pump_ms = 0;
   s_last_pump_end=s_max_gap_ms=s_max_render_ms=s_max_draw_ms=0;
+  s_render_total_ms=s_render_blocks=s_render_late=0;
   s_draw_samples = 0;s_audio_queued=0;s_audio_wall_ms=0;s_queue_clock=audio_clock_ms();
   s_notice[0] = 0;
   APP_LOG(APP_LOG_LEVEL_INFO, "Audio start: 16k mono, Eco %u, heap %lu", (unsigned)s_eco, (unsigned long)heap_bytes_free());
@@ -260,7 +265,7 @@ static void home_draw(GContext *ctx, int w, int h) {
   header(ctx,w,"PebbleGroove",GColorWhite);
   EditorList list=track_layout(s_home);
   for(int row=list.first;row<=TRACKS&&row<list.first+list.visible;++row){
-    int top=32+(row-list.first)*list.height,y=top+(list.height-20)/2;fill(ctx,GRect(5,top,w-10,list.height-1),s_home==row?s_panel:s_bg,2);
+    int top=32+(row-list.first)*list.height,y=top+(list.height-20)/2;if(s_home==row)fill(ctx,GRect(5,top,w-10,list.height-1),s_panel,2);
     if(row==TRACKS){
       graphics_context_set_stroke_color(ctx,s_home==row?GColorCyan:GColorWhite);graphics_context_set_stroke_width(ctx,1);
       GPoint center=GPoint(16,y+9);graphics_draw_circle(ctx,center,4);graphics_draw_circle(ctx,center,1);
@@ -286,7 +291,7 @@ static void mixer_draw(GContext *ctx,int w,int h) {
     int level=master?s_song.master.level:tr->patch.level;
     int meter=master?s_engine.master_meter:s_engine.meters[t];
     GColor accent=master?GColorCyan:s_accent[t];
-    fill(ctx,GRect(5,top,w-13,list.height-1),s_mixer_row==t?s_panel:s_bg,2);
+    if(s_mixer_row==t)fill(ctx,GRect(5,top,w-13,list.height-1),s_panel,2);
     char name[20],value[8],flags[8];if(master)snprintf(name,sizeof(name),"MASTER");else snprintf(name,sizeof(name),"%d %s",t+1,track_name(t));
     snprintf(value,sizeof(value),"%d",level);snprintf(flags,sizeof(flags),"%s%s",!master&&tr->muted?"M":"",!master&&s_solo==t?"S":"");
     text(ctx,name,10,y-3,75,22,FONT_KEY_GOTHIC_18_BOLD,accent);
@@ -565,7 +570,7 @@ static void list_draw(GContext *ctx,int w,int h) {
   for(int row=first;row<total && row<first+visible;++row) {
     int top=list.start+(row-first)*list.height,y=top+(list.height-22)/2;
     bool selected=row==s_row;
-    fill(ctx,GRect(5,top,w-13,list.height),selected?(s_editing?GColorCyan:s_panel):s_bg,3);
+    if(selected)fill(ctx,GRect(5,top,w-13,list.height),s_editing?GColorCyan:s_panel,3);
     char label[28],value[24]; row_text(row,label,sizeof(label),value,sizeof(value));
     GColor color=selected && s_editing?GColorBlack:GColorWhite;
   if(s_screen==SOUND && field_row(SOUND,row)==0)engine_icon(ctx,track()->patch.instrument,94,y+5,color);
