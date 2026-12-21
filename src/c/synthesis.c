@@ -1,3 +1,4 @@
+#include "ui_names.h"
 #include "groove.h"
 #include <string.h>
 #include "tables.h"
@@ -6,11 +7,41 @@ static int clamp(int v,int lo,int hi){return v<lo?lo:v>hi?hi:v;}
 /* Exact affine residuals: all 801 original Q20 pitch ratios, using half
    the table RAM. No interpolation or pitch approximation is introduced. */
 #include "pitch_residuals.h"
-const char *fm_algorithm_name(uint8_t i){static const char *n[]={"Stack","Pairs","Branch","Mixed","Additive"};return n[i<FM_ALGORITHM_COUNT?i:0];}
-const char *lfo_shape_name(uint8_t i){static const char *n[]={"Sine","Triangle","Ramp","Square","S&H"};return n[i<LFO_SHAPE_COUNT?i:0];}
-const char *lfo_target_name(uint8_t i){static const char *n[]={"Off","Pitch","Cutoff","Level","Pulse","FM amt","Reson.","Osc1 lvl","Osc2 lvl","Osc3 lvl","Sub lvl","Noise lvl"};return n[i<LFO_TARGET_COUNT?i:0];}
-const char *lfo_sync_name(uint8_t i){static const char *n[]={"Free","1/16","1/8","1/4","1/2","1 bar","2 bars","4 bars"};return n[i<8?i:0];}
-const char *filter_name(uint8_t i){static const char *n[]={"LP 2-pole","LP 4-pole","High-pass","Band-pass"};return n[i<FILTER_COUNT?i:0];}
+const char *fm_algorithm_name(uint8_t i){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(23,i<FM_ALGORITHM_COUNT?i:0);
+#else
+static const char *n[]={"Stack","Pairs","Branch","Mixed","Additive"};return n[i<FM_ALGORITHM_COUNT?i:0];
+#endif
+}
+const char *lfo_shape_name(uint8_t i){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(24,i<LFO_SHAPE_COUNT?i:0);
+#else
+static const char *n[]={"Sine","Triangle","Ramp","Square","S&H"};return n[i<LFO_SHAPE_COUNT?i:0];
+#endif
+}
+const char *lfo_target_name(uint8_t i){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(25,i<LFO_TARGET_COUNT?i:0);
+#else
+static const char *n[]={"Off","Pitch","Cutoff","Level","Pulse","FM amt","Reson.","Osc1 lvl","Osc2 lvl","Osc3 lvl","Sub lvl","Noise lvl"};return n[i<LFO_TARGET_COUNT?i:0];
+#endif
+}
+const char *lfo_sync_name(uint8_t i){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(26,i<8?i:0);
+#else
+static const char *n[]={"Free","1/16","1/8","1/4","1/2","1 bar","2 bars","4 bars"};return n[i<8?i:0];
+#endif
+}
+const char *filter_name(uint8_t i){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(27,i<FILTER_COUNT?i:0);
+#else
+static const char *n[]={"LP 2-pole","LP 4-pole","High-pass","Band-pass"};return n[i<FILTER_COUNT?i:0];
+#endif
+}
 void track_synthesis_default(Track *t){
   t->timbre=(Timbre){0};
   t->synth=(Synthesis){.oscillators={{WAVE_SAW,0,0,100,50},{WAVE_SAW,0,-7,70,50},{WAVE_SQUARE,0,7,50,50}},

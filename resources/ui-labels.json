@@ -171,5 +171,224 @@
     "ARRANGEMENT",
     "CHAIN SLOT",
     "PHONE BACKUP"
+  ],
+  [
+    "Perc",
+    "Perc",
+    "Perc",
+    "Synth",
+    "FM 2",
+    "Chords",
+    "Perc",
+    "Perc",
+    "Analog",
+    "FM 4",
+    "Wavetable",
+    "Pluck",
+    "Arp"
+  ],
+  [
+    "Sine",
+    "Triangle",
+    "Saw",
+    "Square"
+  ],
+  [
+    "Lead",
+    "Bass",
+    "Chords",
+    "Arp",
+    "Kick",
+    "Snare",
+    "Hat",
+    "Perc"
+  ],
+  [
+    "Minor",
+    "Major",
+    "Sus2",
+    "Sus4",
+    "Dim",
+    "Aug",
+    "Power",
+    "Major 6",
+    "Minor 6",
+    "Dom 7",
+    "Maj 7",
+    "Min 7",
+    "MinMaj7",
+    "HalfDim7",
+    "Dim 7",
+    "Dom 9",
+    "Maj 9",
+    "Min 9",
+    "Add 9",
+    "MinAdd9",
+    "Dom 11",
+    "Min 11",
+    "Maj 11",
+    "Dom 13",
+    "Maj 13",
+    "Min 13",
+    "7 Sus4",
+    "Quartal",
+    "Cluster",
+    "Custom"
+  ],
+  [
+    "Close",
+    "Open",
+    "Drop 2",
+    "Wide"
+  ],
+  [
+    "Stack",
+    "Pairs",
+    "Branch",
+    "Mixed",
+    "Additive"
+  ],
+  [
+    "Sine",
+    "Triangle",
+    "Ramp",
+    "Square",
+    "S&H"
+  ],
+  [
+    "Off",
+    "Pitch",
+    "Cutoff",
+    "Level",
+    "Pulse",
+    "FM amt",
+    "Reson.",
+    "Osc1 lvl",
+    "Osc2 lvl",
+    "Osc3 lvl",
+    "Sub lvl",
+    "Noise lvl"
+  ],
+  [
+    "Free",
+    "1/16",
+    "1/8",
+    "1/4",
+    "1/2",
+    "1 bar",
+    "2 bars",
+    "4 bars"
+  ],
+  [
+    "LP 2-pole",
+    "LP 4-pole",
+    "High-pass",
+    "Band-pass"
+  ],
+  [
+    "Synth",
+    "Analog",
+    "FM2",
+    "FM4",
+    "Wave",
+    "Pluck"
+  ],
+  [
+    "1/4",
+    "1/8",
+    "1/16",
+    "1/32",
+    "1/8 T",
+    "1/16 T"
+  ],
+  [
+    "Up",
+    "Down",
+    "Up/down",
+    "Random"
+  ],
+  [
+    "Shapes",
+    "Hollow",
+    "Vocal",
+    "Metal"
+  ],
+  [
+    "Bank",
+    "Position",
+    "Scan depth",
+    "Scan rate",
+    "Brightness"
+  ],
+  [
+    "Damping",
+    "String decay",
+    "Brightness",
+    "Pick position",
+    "Noise mix"
+  ],
+  [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+  ],
+  [
+    "Neon Causeway",
+    "Afterglow",
+    "Cloud Station"
+  ],
+  [
+    "Metal",
+    "Toms",
+    "Kick",
+    "Snare",
+    "Hat"
+  ],
+  [
+    "Mode",
+    "Attack",
+    "Decay",
+    "Sustain",
+    "Release"
+  ],
+  [
+    "Amount",
+    "Attack",
+    "Decay",
+    "Sustain",
+    "Release"
+  ],
+  [
+    "Mono",
+    "Legato",
+    "Poly"
+  ],
+  [
+    "Resonance",
+    "Level",
+    "Pitch shift",
+    "FM amount",
+    "Pulse width",
+    "Delay wet"
+  ],
+  [
+    "Sin",
+    "Tri",
+    "Saw",
+    "Pulse"
+  ],
+  [
+    "Original",
+    "Synthwave",
+    "Ambient"
   ]
 ]

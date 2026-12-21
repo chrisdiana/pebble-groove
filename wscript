@@ -45,6 +45,9 @@ def build(ctx):
     if subprocess.call([sys.executable, 'tools/build_ui_labels.py', '--check']):
         ctx.fatal('UI labels are stale: run python3 tools/build_ui_labels.py')
 
+    if subprocess.call([sys.executable, 'tools/build_track_labels.py', '--check']):
+        ctx.fatal('Track-label cache is stale: run tools/build_track_labels.py')
+
     with open('resources/data/blank.json') as blank_file:
         blank = json.load(blank_file)
     for group in blank.values():
@@ -64,7 +67,7 @@ def build(ctx):
         ctx.env.append_unique('LINKFLAGS', ['-flto'])
         app_elf = '{}/pebble-app.elf'.format(ctx.env.BUILD_DIR)
         ctx.pbl_build(source=ctx.path.ant_glob('src/c/**/*.c'),
-                      target=app_elf, bin_type='app', defines=['GROOVE_WATCH','GROOVE_WATCH_UI'])
+                      target=app_elf, bin_type='app', defines=['GROOVE_WATCH','GROOVE_WATCH_UI','GROOVE_RELEASE=\"'+json.load(open('package.json'))['version']+'\"'])
 
         if build_worker:
             worker_elf = '{}/pebble-worker.elf'.format(ctx.env.BUILD_DIR)

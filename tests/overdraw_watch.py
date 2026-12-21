@@ -32,6 +32,7 @@ def tap(x,y):touch(x,y,True);touch(x,y,False);time.sleep(.15)
 names=[]
 def capture(name):names.append(name);shot('overdraw-'+tag+'-'+name)
 try:
+ click('up');click('select');click('down',4);click('select');click('down',3);click('select');click('back');click('down')
  capture('home');click('down',2);capture('chords');click('up',3);click('select');capture('session');click('select');capture('mixer');click('down',4);capture('mixer-kick');click('back')
  click('up',5);click('select');click('up');click('select');click('back');click('down');capture('expanded-home');click('select');capture('expanded-track');click('back');click('up');click('select');capture('expanded-session')
  click('up',5);click('select');click('down');click('select');click('back');click('back');time.sleep(.4)

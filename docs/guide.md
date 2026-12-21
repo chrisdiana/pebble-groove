@@ -122,3 +122,5 @@ Banks also work with the Arp track: its direction, rate and octave settings act 
 ## Reset the working song
 
 Choose **Session → Reset song**, then select **Reset song** on the confirmation page; Cancel is selected initially. Playback stops, all four patterns become empty, the arrangement returns to pattern mode, tempo returns to 120 BPM, and starter sounds and a flat mix are restored. **Session → Undo** restores the previous song until your next edit. Named song slots, user presets, speaker volume and device preferences are preserved. Save an idea to a song slot before resetting if you want to keep it permanently.
+
+Watch playback has a short 384 ms startup lead-in (128 ms for auditions). The playhead follows the estimated speaker position; animation refresh adapts to drawing cost. Session Help shows the installed version on its first page.

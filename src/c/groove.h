@@ -114,7 +114,7 @@ typedef struct {
   Voice voices[TRACKS];ExtraVoice extra[EXTRA_VOICES];
   ArpState arps[TRACKS];uint32_t step_span;
   uint32_t serial;int32_t last_pitch[TRACKS];int16_t step_level[TRACKS],step_delay[TRACKS];
-  uint8_t chain_pos,chain_repeat,finished,song_done;uint32_t tail_samples;
+  uint8_t chain_pos,chain_repeat,finished,song_done;struct PlaybackClock *playback;
   LfoState lfos[TRACKS][2];Modulation modulation[TRACKS];
   EffectState fx[TRACKS];DriveState drive[TRACKS];
   EqualizerState eq[TRACKS], master_eq;

@@ -1,0 +1,69 @@
+{
+  "version": "0.20.4",
+  "status": "development candidate; not published",
+  "pbw": "releases/pebble-groove-0.20.4.pbw",
+  "pbw_bytes": 266135,
+  "pbw_sha256": "3d42a82c6fc3c0aefb81b8b4b812f0a1715b7b9b49e2659c15a78685f71c6d5f",
+  "saved_format_version": 13,
+  "packed_song_bytes": 8670,
+  "heap_capacity_bytes": 2191,
+  "checks": {
+    "clock-native-tests.txt": [
+      "PASS: validation, tempo/swing, bar queue, block invariance, mute/solo, pitch/locks, synth extremes, chorus/delay/reverb/compressor, FX isolation, chords, master level/compressor/EQ, track EQ response, eight-track stress",
+      "PASS: synthesis/LFO snapshots, 32 KiB quota, interrupted writes, corruption recovery, v1/v2/v3 migrations",
+      "PASS: v3 audio within 1% RMS with compressed echo; exact disabled-LFO regression, 3-osc tuning/mix, 4-op algorithms/feedback, LFO timing/routing/retrigger, block invariance, PolyBLEP alias reduction, eight-engine stress",
+      "PASS: 30 chord types/all inversions/spreads, ADSR/gates/ties/legato/glide, 20-voice bounds, zero-valued locks, arrangements, presets, v4 migration and mu-law codec (Song 10192 / Engine 50000 bytes)",
+      "PASS: canonical backup JSON/checksum, 34-chunk round trip, lost BEGIN/DATA ACK/COMMIT retries, truncated import rejection",
+      "PASS: new engine tuning/decay, wavetable morph/brightness, chord/poly/glide/LFO block invariance and save/preset round trips",
+      "PASS: Drive exact bypass/extremes, four distinct modes, symmetry/DC/silence/type resets, channel isolation, chunk invariance, preset/save round trips, factory bypass and workspace borrowing",
+      "PASS: Arp directions/octaves/custom voicing, swing/triplet sample clock, roots/ties/gates/latch, mute phase, independent random, all six backends, chunk/save invariance, song completion, pattern stop and role migration",
+      "PASS: 24 distinct audible melodic presets, sequencer/mute preservation, v9 patch round trips",
+      "PASS: sub octave/noise, four filter responses/extremes, five new LFO targets, v9/preset round trips and v7/v8 defaults",
+      "PASS: touch grid hit boundaries and reversible bounded ADSR geometry",
+      "PASS: phone snapshot/start/stop/pattern/session isolation and native backup file import/export/revoked permission",
+      "PASS: enabling flat/bypassed EQ retains exact warmed crossover history",
+      "PASS: all ordered frequency combinations flat-exact, audible crossover shifts, boundaries, v10 migration/v11 preset round trips, all 801 pitch scales unchanged",
+      "PASS: five bands, bypass/preamp, integer extremes, exact legacy EQ audio, v9 migration and v11 song/user-preset round trips",
+      "PASS: four musical patterns, eight audible tracks, eight-bar progression, finite tail, no clipping and file backup round trip",
+      "PASS: real audio pump refreshes playback state for full, partial and zero-return speakers; defers repeated redraws under load",
+      "PASS: unused FX leave rings untouched, safe re-enable without stale tails, Normal/Eco delay timing and Eco block invariance and unclipped complete arrangement",
+      "PASS: every sine and wavetable sample reconstructed exactly from compressed tables",
+      "PASS: real pump maintains PCM order and no post-start gaps under render/draw/scheduler stalls",
+      "PASS: all 16 render-spike phases remain gap-free",
+      "PASS: real pump maintains PCM order and no post-start gaps under render/draw/scheduler stalls",
+      "PASS: all 16 render-spike phases have uninterrupted PCM and playhead refresh gaps <=400 ms",
+      "PASS: four isolated slots, full snapshot round trips, every interrupted overwrite, corruption fallback, quota failure, version migration and autosave/Undo independence",
+      "PASS: canonical Neon resource, distinct Analog/Juno and ambient demos, full eight-track chains, file round trips, audible wet effects and unclipped Normal/Eco output",
+      "PASS: 11927279 exact PWM width comparisons across every valid base width and summed LFO value",
+      "PASS: frequency-aware gain dots, separate split hit targets, bounded ordered touch drags",
+      "PASS: linked instrument/oscillator/LFO/envelope/FX/EQ/level edits, independent opt-in, mute scope, untouched sequences/locks/other tracks/master/arrangement",
+      "PASS: clean/silent four-pattern song, default mix and arrangement, preserved user presets/volume, exact Undo and untouched save slots",
+      "PASS: all 1,200 supplied voicings, octave transpose, 101 bank round trips, validation and finite single-track audition",
+      "PASS: 482400 LFO clock cases across all tempos/rates/syncs, phase wrap and sample-and-hold RNG; inactive LFO clocks preserved",
+      "PASS: 276864 EQ samples across 1442 valid frequency combinations, full-range inputs, gain/preamp changes, flat/bypass transitions and exact filter state",
+      "PASS: actual UI uses audible watch/phone position and preserves stopped selection",
+      "PASS: audible cursor excludes pending PCM and lead-in, exact Song boundary timing, timestamp wrap and bounded marker retention"
+    ],
+    "clock-phone-tests.txt": [
+      "PASS: native phone DSP reference generated",
+      "PASS: WASM/native audio byte-for-byte, queued pattern transition; SHA256 d1365bc7ef57f5b7329e766bbc1bcc7525a1087dc7d646fcbd030ffe71978441",
+      "PASS: phone snapshot/start/stop/pattern/session isolation and native backup file import/export/revoked permission",
+      "PASS: native file picker bridges/import validation, foreground WebAudio+WASM playback, watch pattern queue, stop, browser file import/download; no page errors"
+    ],
+    "clock-labels-watch-tests.txt": [
+      "PASS: eight Condensed/Expanded Home, Mixer and menu captures are pixel-identical after removing redundant fills"
+    ],
+    "clock-watch-tests.txt": [
+      "Playhead: 141 changes, 16 step positions, 4 pattern labels, longest hold 0.174s",
+      "PASS: ongoing audible-position display across Song patterns, bounded refresh, stop holds section and clean exit"
+    ],
+    "clock-timing-tests.txt": [
+      "PASS: real pump maintains PCM order and no post-start gaps under render/draw/scheduler stalls",
+      "PASS: all 16 render-spike phases have uninterrupted PCM and playhead refresh gaps <=400 ms"
+    ]
+  },
+  "physical_device_checks_remaining": [
+    "Confirm install version, listen to all three demos and capture render/drawing/queue diagnostics"
+  ],
+  "publication": null
+}

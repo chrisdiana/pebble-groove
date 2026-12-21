@@ -1,10 +1,23 @@
+#include "ui_names.h"
 #include "groove.h"
 #include "tables.h"
 #include "wavetables.h"
 static int clamp(int v,int lo,int hi){return v<lo?lo:v>hi?hi:v;}
-const char *wavetable_bank_name(uint8_t bank){static const char *n[]={"Shapes","Hollow","Vocal","Metal"};return n[bank<4?bank:0];}
+const char *wavetable_bank_name(uint8_t bank){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(31,bank<4?bank:0);
+#else
+static const char *n[]={"Shapes","Hollow","Vocal","Metal"};return n[bank<4?bank:0];
+#endif
+}
 int engine_parameter_count(uint8_t i){return i==INST_WAVETABLE?5:i==INST_PLUCK?5:0;}
-const char *engine_parameter_name(uint8_t i,int r){static const char *wt[]={"Bank","Position","Scan depth","Scan rate","Brightness"};static const char *pl[]={"Damping","String decay","Brightness","Pick position","Noise mix"};return (i==INST_WAVETABLE?wt:pl)[r];}
+const char *engine_parameter_name(uint8_t i,int r){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(i==INST_WAVETABLE?32:33,r);
+#else
+static const char *wt[]={"Bank","Position","Scan depth","Scan rate","Brightness"};static const char *pl[]={"Damping","String decay","Brightness","Pick position","Noise mix"};return (i==INST_WAVETABLE?wt:pl)[r];
+#endif
+}
 uint8_t engine_parameter_get(const Synthesis *s,uint8_t i,int r){
   if(i==INST_WAVETABLE){switch(r){case 0:return s->oscillators[0].wave;case 1:return s->oscillators[0].level;case 2:return s->operators[0].level;case 3:return s->operators[1].level;default:return s->operators[2].level;}}
   switch(r){case 0:return s->operators[0].level;case 1:return s->operators[3].level;case 2:return s->operators[1].level;case 3:return s->oscillators[0].pulse;default:return s->operators[2].level;}

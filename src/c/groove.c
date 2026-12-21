@@ -1,25 +1,45 @@
+#include "ui_names.h"
 #include "groove.h"
 #include <string.h>
 #include "tables.h"
+#include "playback_clock.h"
 #ifdef GROOVE_WATCH_UI
 #include <pebble.h>
 #include "storage.h"
 #endif
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 const char *instrument_name(uint8_t i) {
+#ifdef GROOVE_WATCH_UI
+ return ui_name(18,i < INST_COUNT ? i : 0);
+#else
+
   static const char *names[] = {"Perc", "Perc", "Perc", "Synth", "FM 2", "Chords", "Perc", "Perc", "Analog", "FM 4", "Wavetable", "Pluck", "Arp"};
   return names[i < INST_COUNT ? i : 0];
+
+#endif
 }
 uint8_t instrument_next(uint8_t i,int delta){
  int n=i<3||i==INST_TOM?INST_PERC:i;do{n+=delta>0?1:-1;if(n<INST_SYNTH)return INST_SYNTH;if(n>=INST_COUNT)return INST_ARP;}while(n==INST_TOM);return n;
 }
 const char *wave_name(uint8_t i) {
+#ifdef GROOVE_WATCH_UI
+ return ui_name(19,i < WAVE_COUNT ? i : 0);
+#else
+
   static const char *names[] = {"Sine", "Triangle", "Saw", "Square"};
   return names[i < WAVE_COUNT ? i : 0];
+
+#endif
 }
 const char *track_name(uint8_t t) {
+#ifdef GROOVE_WATCH_UI
+ return ui_name(20,t < TRACKS ? t : 0);
+#else
+
   static const char *names[] = {"Lead", "Bass", "Chords", "Arp", "Kick", "Snare", "Hat", "Perc"};
   return names[t < TRACKS ? t : 0];
+
+#endif
 }
 /* v1-v11 stored Arp last. Rotate complete tracks without a second Track
    buffer; sequencer data, patch, FX, EQ and mute travel together. */
@@ -185,6 +205,7 @@ static void advance(Engine *e) {
   }
   if(e->step==0 && e->queued>=0){e->pattern=e->queued;e->song->current=e->pattern;e->queued=-1;}
   e->next_step=(e->step+1)%STEPS;e->remaining=engine_step_duration(e->song,e->step,&e->fraction);e->step_span=e->remaining;++e->steps_played;
+  if(e->playback)playback_mark(e->playback,e->samples,e->pattern,e->step);
   for(int t=0;t<TRACKS;++t){Track *tr=&e->song->patterns[e->pattern].tracks[t];Step *st=&tr->steps[e->step];
     e->step_level[t]=st->lock_mask&(1<<LOCK_LEVEL)?st->locks[LOCK_LEVEL]:-1;e->step_delay[t]=st->lock_mask&(1<<LOCK_DELAY)?st->locks[LOCK_DELAY]:-1;
     uint32_t gate=e->remaining*(st->gate?st->gate:100)/100;

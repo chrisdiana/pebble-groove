@@ -1,9 +1,22 @@
+#include "ui_names.h"
 #include "groove.h"
 #include <string.h>
 void workflow_default(Workflow *s){*s=(Workflow){.sustain=65,.release=15,.filter_decay=30,.filter_release=10,.polyphony=3,.custom_count=3,.intervals={0,4,7,10,14,17,21}};}
 bool workflow_valid(const Workflow *s){if(s->amp_mode>1 || s->voice_mode>VOICE_POLY || s->sustain>100 || s->release>100 || s->filter_attack>100 || s->filter_decay>100 || s->filter_sustain>100 || s->filter_release>100 || s->filter_amount<-100 || s->filter_amount>100 || s->glide>100 || s->glide_mode>1 || s->polyphony<1 || s->polyphony>7 || s->chord_enabled>1 || s->inversion>6 || s->spread>3 || s->custom_count<1 || s->custom_count>7)return false;for(int i=0;i<7;++i)if(s->intervals[i]<-24 || s->intervals[i]>36)return false;return true;}
-const char *chord_name(uint8_t i){static const char *names[]={"Minor","Major","Sus2","Sus4","Dim","Aug","Power","Major 6","Minor 6","Dom 7","Maj 7","Min 7","MinMaj7","HalfDim7","Dim 7","Dom 9","Maj 9","Min 9","Add 9","MinAdd9","Dom 11","Min 11","Maj 11","Dom 13","Maj 13","Min 13","7 Sus4","Quartal","Cluster","Custom"};return names[i<CHORD_COUNT?i:0];}
-const char *voicing_name(uint8_t i){static const char *names[]={"Close","Open","Drop 2","Wide"};return names[i<4?i:0];}
+const char *chord_name(uint8_t i){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(21,i<CHORD_COUNT?i:0);
+#else
+static const char *names[]={"Minor","Major","Sus2","Sus4","Dim","Aug","Power","Major 6","Minor 6","Dom 7","Maj 7","Min 7","MinMaj7","HalfDim7","Dim 7","Dom 9","Maj 9","Min 9","Add 9","MinAdd9","Dom 11","Min 11","Maj 11","Dom 13","Maj 13","Min 13","7 Sus4","Quartal","Cluster","Custom"};return names[i<CHORD_COUNT?i:0];
+#endif
+}
+const char *voicing_name(uint8_t i){
+#ifdef GROOVE_WATCH_UI
+ return ui_name(22,i<4?i:0);
+#else
+static const char *names[]={"Close","Open","Drop 2","Wide"};return names[i<4?i:0];
+#endif
+}
 static void sort(int8_t *v,int n){for(int i=1;i<n;++i){int8_t x=v[i];int j=i;while(j>0 && v[j-1]>x){v[j]=v[j-1];--j;}v[j]=x;}}
 int chord_intervals(uint8_t c,const Workflow *s,int8_t out[7]){
   static const int8_t notes[][7]={{0,3,7},{0,4,7},{0,2,7},{0,5,7},{0,3,6},{0,4,8},{0,7},{0,4,7,9},{0,3,7,9},{0,4,7,10},{0,4,7,11},{0,3,7,10},{0,3,7,11},{0,3,6,10},{0,3,6,9},{0,4,7,10,14},{0,4,7,11,14},{0,3,7,10,14},{0,4,7,14},{0,3,7,14},{0,4,7,10,14,17},{0,3,7,10,14,17},{0,4,7,11,14,17},{0,4,7,10,14,17,21},{0,4,7,11,14,17,21},{0,3,7,10,14,17,21},{0,5,7,10},{0,5,10,15},{0,1,2,7}};
