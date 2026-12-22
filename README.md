@@ -4,7 +4,7 @@
 
 ![PebbleGroove](screenshots/banner.png)
 
-[Get PebbleGroove on the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) · [GitHub release v0.19.0](https://github.com/chrisdiana/pebble-groove/releases/tag/v0.19.0)
+[Get PebbleGroove on the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) · [GitHub release v0.20.4](https://github.com/chrisdiana/pebble-groove/releases/tag/v0.20.4)
 
 ## Features
 
@@ -37,7 +37,7 @@
 
 ## Get started
 
-Install [PebbleGroove from the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) for Pebble Time 2, or download the [v0.19.0 PBW](releases/pebble-groove-0.19.0.pbw) and open it with the Pebble mobile app.
+Install [PebbleGroove from the Pebble Store](https://apps.repebble.com/f764d05b13db437bad4a0173) for Pebble Time 2, or download the [v0.20.4 PBW](releases/pebble-groove-0.20.4.pbw) and open it with the Pebble mobile app.
 
 Hold **SELECT** to play or stop. **UP/DOWN** selects a track or setting; **SELECT** opens it; **BACK** returns. In Steps, SELECT toggles a hit and holding UP opens note editing. Find the mixer, song slots and demos in **SESSION**.
 

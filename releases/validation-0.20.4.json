@@ -1,6 +1,6 @@
 {
   "version": "0.20.4",
-  "status": "development candidate; not published",
+  "status": "published; public version and download verified",
   "pbw": "releases/pebble-groove-0.20.4.pbw",
   "pbw_bytes": 266135,
   "pbw_sha256": "3d42a82c6fc3c0aefb81b8b4b812f0a1715b7b9b49e2659c15a78685f71c6d5f",
@@ -63,7 +63,16 @@
     ]
   },
   "physical_device_checks_remaining": [
-    "Confirm install version, listen to all three demos and capture render/drawing/queue diagnostics"
+    "Listen to all three demos and capture diagnostics for remaining stutter"
   ],
-  "publication": null
+  "publication": {
+    "app_id": "f764d05b13db437bad4a0173",
+    "listing_url": "https://apps.repebble.com/f764d05b13db437bad4a0173",
+    "version": "0.20.4",
+    "published_at": "2026-12-22T18:25:16.225",
+    "download_url": "https://appstore-api.repebble.com/api/assets/pbw/f764d05b13db437bad4a0173/0.20.4/e16a39af-8ee3-4192-88b8-6de324cfe715.pbw",
+    "download_sha256": "3d42a82c6fc3c0aefb81b8b4b812f0a1715b7b9b49e2659c15a78685f71c6d5f",
+    "download_matches_release": true,
+    "watch_installation_confirmed": true
+  }
 }
